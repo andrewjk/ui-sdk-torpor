@@ -1,0 +1,29 @@
+import {
+	Accordion,
+	AccordionHeader,
+	AccordionItem,
+	AccordionPanel,
+	AccordionTrigger,
+} from "../../src/accordion.ts";
+
+export default function AccordionApp($props: { multiple?: boolean }) {
+	let $state = $watch({ value: [] as string[] });
+
+	@render {
+		<Accordion &value={$state.value} multiple={$props.multiple}>
+			<AccordionItem value="one">
+				<AccordionHeader>
+					<AccordionTrigger>Header 1</AccordionTrigger>
+				</AccordionHeader>
+				<AccordionPanel>Content 1</AccordionPanel>
+			</AccordionItem>
+			<AccordionItem value="two">
+				<AccordionHeader>
+					<AccordionTrigger>Header 2</AccordionTrigger>
+				</AccordionHeader>
+				<AccordionPanel>Content 2</AccordionPanel>
+			</AccordionItem>
+		</Accordion>
+		<p data-testid="value">{$state.value.join(",")}</p>
+	}
+}

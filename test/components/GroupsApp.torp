@@ -1,0 +1,19 @@
+import { Checkbox, CheckboxGroup } from "../../src/checkbox.ts";
+import { Toggle, ToggleGroup } from "../../src/toggle.ts";
+
+export default function GroupsApp() {
+	let $state = $watch({ formats: ["bold"] as string[], fruits: [] as string[] });
+
+	@render {
+		<ToggleGroup &value={$state.formats} multiple aria-label="Formatting">
+			<Toggle value="bold">Bold</Toggle>
+			<Toggle value="italic">Italic</Toggle>
+		</ToggleGroup>
+		<p data-testid="formats">{$state.formats.join(",")}</p>
+		<CheckboxGroup &value={$state.fruits} aria-label="Fruits">
+			<Checkbox value="apple" aria-label="Apple" />
+			<Checkbox value="pear" aria-label="Pear" />
+		</CheckboxGroup>
+		<p data-testid="fruits">{$state.fruits.join(",")}</p>
+	}
+}

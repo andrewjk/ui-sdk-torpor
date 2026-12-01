@@ -1,0 +1,17 @@
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "../../src/slider.ts";
+
+export default function SliderApp() {
+	let $state = $watch({ value: 50 as number | number[] });
+
+	@render {
+		<Slider &value={$state.value} min={0} max={100} step={10} name="volume">
+			<SliderControl>
+				<SliderTrack>
+					<SliderIndicator />
+					<SliderThumb aria-label="Volume" />
+				</SliderTrack>
+			</SliderControl>
+		</Slider>
+		<p data-testid="value">{String($state.value)}</p>
+	}
+}

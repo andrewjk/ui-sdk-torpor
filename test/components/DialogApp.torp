@@ -1,0 +1,24 @@
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogTitle,
+	DialogTrigger,
+} from "../../src/dialog.ts";
+
+export default function DialogApp($props: { log?: (open: boolean) => void }) {
+	let $state = $watch({ open: false });
+
+	@render {
+		<Dialog &open={$state.open} onOpenChange={(open: boolean) => $props.log?.(open)}>
+			<DialogTrigger>Open dialog</DialogTrigger>
+			<DialogContent>
+				<DialogTitle>Settings</DialogTitle>
+				<DialogDescription>Change your settings.</DialogDescription>
+				<DialogClose>Done</DialogClose>
+			</DialogContent>
+		</Dialog>
+		<p data-testid="open">{$state.open ? "open" : "closed"}</p>
+	}
+}

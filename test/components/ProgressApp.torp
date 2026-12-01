@@ -1,0 +1,13 @@
+import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "../../src/progress.ts";
+
+export default function ProgressApp($props: { value: number | null }) {
+	@render {
+		<Progress value={$props.value} max={200}>
+			<ProgressLabel>Uploading</ProgressLabel>
+			<ProgressValue />
+			<ProgressTrack>
+				<ProgressIndicator />
+			</ProgressTrack>
+		</Progress>
+	}
+}

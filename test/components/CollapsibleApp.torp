@@ -1,0 +1,14 @@
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../../src/collapsible.ts";
+
+export default function CollapsibleApp() {
+	let $state = $watch({ open: false });
+
+	@render {
+		<Collapsible &open={$state.open}>
+			<CollapsibleTrigger>Toggle</CollapsibleTrigger>
+			<CollapsiblePanel>Hidden content</CollapsiblePanel>
+		</Collapsible>
+		<p data-testid="open">{$state.open ? "open" : "closed"}</p>
+		<button type="button" onclick={() => ($state.open = true)}>Open from outside</button>
+	}
+}

@@ -1,0 +1,14 @@
+import { Radio, RadioGroup } from "../../src/radio.ts";
+
+export default function RadioApp() {
+	let $state = $watch({ value: "b" });
+
+	@render {
+		<RadioGroup &value={$state.value} name="size" aria-label="Size">
+			<Radio value="a">Small</Radio>
+			<Radio value="b">Medium</Radio>
+			<Radio value="c">Large</Radio>
+		</RadioGroup>
+		<p data-testid="value">{$state.value}</p>
+	}
+}

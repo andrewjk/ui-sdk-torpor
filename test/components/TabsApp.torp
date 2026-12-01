@@ -1,0 +1,20 @@
+import { Tabs, TabsList, TabsPanel, TabsTab } from "../../src/tabs.ts";
+
+export default function TabsApp($props: { log?: (value: string) => void }) {
+	let $state = $watch({ value: "b" });
+
+	@render {
+		<Tabs &value={$state.value} onValueChange={(value: string) => $props.log?.(value)}>
+			<TabsList aria-label="Sections">
+				<TabsTab value="a">Tab A</TabsTab>
+				<TabsTab value="b">Tab B</TabsTab>
+				<TabsTab value="c" disabled>Tab C</TabsTab>
+			</TabsList>
+			<TabsPanel value="a">Panel A</TabsPanel>
+			<TabsPanel value="b">Panel B</TabsPanel>
+			<TabsPanel value="c">Panel C</TabsPanel>
+		</Tabs>
+		<p data-testid="value">{$state.value}</p>
+		<button type="button" onclick={() => ($state.value = "a")}>Pick A</button>
+	}
+}

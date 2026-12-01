@@ -1,0 +1,14 @@
+import { Switch, SwitchThumb } from "../../src/switch.ts";
+
+export default function SwitchApp() {
+	let $state = $watch({ checked: false });
+
+	@render {
+		<form>
+			<Switch &checked={$state.checked} name="wifi" aria-label="Wi-Fi">
+				<SwitchThumb />
+			</Switch>
+		</form>
+		<p data-testid="checked">{$state.checked ? "on" : "off"}</p>
+	}
+}

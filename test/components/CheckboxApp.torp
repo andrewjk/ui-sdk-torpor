@@ -1,0 +1,12 @@
+import { Checkbox, CheckboxIndicator } from "../../src/checkbox.ts";
+
+export default function CheckboxApp($props: { disabled?: boolean }) {
+	let $state = $watch({ checked: false as boolean | "indeterminate" });
+
+	@render {
+		<Checkbox &checked={$state.checked} disabled={$props.disabled} aria-label="Accept">
+			<CheckboxIndicator>✓</CheckboxIndicator>
+		</Checkbox>
+		<p data-testid="checked">{String($state.checked)}</p>
+	}
+}

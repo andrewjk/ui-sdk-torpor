@@ -1,0 +1,14 @@
+import { type ButtonActionDetails, Button } from "../../src/button.ts";
+
+export default function ButtonApp($props: { log: (entry: string) => void; disabled?: boolean }) {
+	@render {
+		<Button
+			class="primary"
+			aria-label="Save it"
+			disabled={$props.disabled}
+			onclick={(_event: MouseEvent, details: ButtonActionDetails) => $props.log(`click:${details.source}`)}
+		>
+			Save
+		</Button>
+	}
+}

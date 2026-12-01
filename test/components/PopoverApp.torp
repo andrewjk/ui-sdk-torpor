@@ -1,0 +1,14 @@
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "../../src/popover.ts";
+
+export default function PopoverApp() {
+	@render {
+		<Popover>
+			<PopoverTrigger>Details</PopoverTrigger>
+			<PopoverContent>
+				<PopoverTitle>More</PopoverTitle>
+				<p>Popover body</p>
+			</PopoverContent>
+		</Popover>
+		<button type="button">Outside</button>
+	}
+}

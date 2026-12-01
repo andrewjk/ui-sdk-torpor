@@ -1,0 +1,5 @@
+minimumReleaseAgeExclude:
+  - "@torpor/check@1.0.21"
+  - "@torpor/unplugin@1.2.16"
+  - "@torpor/view@1.4.2"
+  - "@ui-sdk/core@0.1.0-beta.23"
