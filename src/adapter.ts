@@ -33,7 +33,7 @@ import {
 	takeOwnId,
 	yieldToAuthor,
 } from "@ui-sdk/core/renderer";
-import { $peek, $run, $unwrap, $watch } from "@torpor/view";
+import { $cache, $peek, $run, $unwrap, $watch } from "@torpor/view";
 
 /** A component's `$context`, which `provideInstance` and `usePart` read and write. */
 type Context = Record<PropertyKey, any>;
@@ -80,9 +80,16 @@ const noop = () => {};
 // `preventDefault()` the built-in behavior, as in the Svelte renderer.
 const refOptions = { by: "framework", attaches: "all" } as const;
 
-// Torpor's derivations live in getters, which a renderer can't make at run
-// time, so lists are read again each time. They're small.
-const memo = <Value>(compute: () => Value) => compute;
+// A cached derivation, like Svelte's `$derived.by`: a `$cache` in a watched
+// getter runs `compute` again only once something it read changed.
+const memo = <Value>(compute: () => Value) => {
+	const cached = $watch({
+		get value() {
+			return $cache(compute);
+		},
+	});
+	return (): Value => cached.value;
+};
 
 // The primitive each instance was made from, for a part given only its handle.
 const primitives = new WeakMap<object, Primitive>();
@@ -383,8 +390,9 @@ function useHandlePart<P extends Primitive, S extends SlotName<P>>(
 			};
 
 			// Writes the merged attributes whenever the part's attributes or the
-			// user's props change.
-			const effect = $run(() => {
+			// user's props change. The element's region owns the effect, so it
+			// stops when the element goes.
+			$run(() => {
 				const part = current();
 				latest = readUser(user(), omit);
 				$peek(() => {
@@ -397,8 +405,6 @@ function useHandlePart<P extends Primitive, S extends SlotName<P>>(
 			});
 
 			return () => {
-				effect.cleanup?.();
-				effect.run = noop;
 				for (const cleanup of cleanups) {
 					cleanup();
 				}
@@ -513,14 +519,12 @@ function plainPart<State>(state: State): PartBinding<State> {
 		attrs: {},
 		state,
 		attach(el, user, omit) {
-			const effect = $run(() => {
+			// The element's region owns the effect, so it stops when the element goes.
+			$run(() => {
 				const latest = readUser(user(), omit);
 				$peek(() => applyAttrs(el, mergeAttrs(latest, {}), "torpor"));
 			});
-			return () => {
-				effect.cleanup?.();
-				effect.run = noop;
-			};
+			return noop;
 		},
 	};
 }
