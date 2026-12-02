@@ -34,6 +34,7 @@ import {
 	takeOwnId,
 	yieldToAuthor,
 } from "@ui-sdk/core/renderer";
+import * as view from "@torpor/view";
 import { $cache, $peek, $run, $unwrap, $watch } from "@torpor/view";
 
 /** A component's `$context`, which `provideInstance` and `usePart` read and write. */
@@ -86,7 +87,10 @@ type PartBinding<State = unknown> = {
 const emptyObject: Record<string, unknown> = Object.freeze({});
 const emptyProps = () => emptyObject;
 const noop = () => {};
-const onServer = typeof document === "undefined";
+// Whether this is Torpor's server runtime, which the server build resolves
+// `@torpor/view` to. HACK: Torpor has no flag for it, so this looks for an
+// export only the server runtime has.
+const onServer = "t_render_context" in view;
 // The framework attaches every listener, so the user's can run first and
 // `preventDefault()` the built-in behavior, as in the Svelte renderer.
 const refOptions = { by: "framework", attaches: "all" } as const;

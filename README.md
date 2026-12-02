@@ -119,13 +119,15 @@ rest of the renderer for custom parts.
 ### Tests
 
 The upstream tests are written against Svelte (`mount`, `flushSync`, Svelte
-apps and SSR output), so they were rewritten, not ported: 81 vitest
+apps and SSR output), so they were rewritten, not ported: 85 vitest
 tests over the renderer and representative families (button, tabs, accordion,
 collapsible, switch, checkbox, radio group, toggle and checkbox groups, dialog,
 popover, progress, slider), covering roles and ARIA wiring, keyboard
 behavior, two-way `&` bindings, controlled values, hidden form inputs and
 group membership, the `as` prop and `$slot.state`, plus a smoke test that
-mounts and unmounts every root and a server render of tabs.
+mounts and unmounts every root. Server rendering and hydration are tested
+with tabs, the button and a switch: `test/hydrate.test.ts` renders a
+component with a Vite SSR server and hydrates it with the client build.
 
 ## How it differs from the Svelte version
 
@@ -133,8 +135,9 @@ mounts and unmounts every root and a server render of tabs.
   parts' attributes (roles, ids, ARIA), spread by `<Part>`. On the client,
   `<Part>` writes them after its element mounts, and again when they change,
   with the core's `applyAttrs`: a spread would replace the whole `style`
-  attribute, which the core's own channels write too. Hydration isn't tested,
-  and the upstream `*-ssr` tests weren't ported.
+  attribute, which the core's own channels write too. Torpor has no flag for
+  the server, so the adapter tells by an export only Torpor's server runtime
+  has. The upstream `*-ssr` tests weren't ported.
 - **Ids come from Torpor's `$id()`** in place of Svelte's `$props.id()`, so
   they match between the server and the client.
 - **`render` snippets are `as`.** Svelte parts take a `render` snippet to
