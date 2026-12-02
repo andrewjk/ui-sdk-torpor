@@ -1,0 +1,30 @@
+import { DateInput } from "../../src/date-input.ts";
+import { TimeInput } from "../../src/time-input.ts";
+
+export default function DateInputApp($props: {
+	which: "date" | "time" | "bound-time";
+	onValueChange?: (value: string | null) => void;
+}) {
+	let $state = $watch({ time: "09:30" as string | null });
+
+	@render {
+		@if ($props.which === "date") {
+			<DateInput
+				name="start"
+				defaultValue="2026-11-02"
+				locale="en-US"
+				onValueChange={(value: string | null) => $props.onValueChange?.(value)}
+			/>
+		} else if ($props.which === "time") {
+			<TimeInput
+				defaultValue="09:30"
+				hourCycle={24}
+				locale="en-US"
+				onValueChange={(value: string | null) => $props.onValueChange?.(value)}
+			/>
+		} else {
+			<TimeInput &value={$state.time} hourCycle={24} locale="en-US" />
+			<output>{$state.time}</output>
+		}
+	}
+}

@@ -23,6 +23,6 @@ export default function TimeInput($props: PartProps<TimeInputState> &
 	const primitive = timeInput as unknown as typeof dateInput
 
 	@render {
-		<SegmentedInput {primitive} Segment={TimeInputSegment} &value {...rest} $slots={$slots} />
+		<SegmentedInput {primitive} Segment={TimeInputSegment} &value={$props.value} {...rest} $slots={$slots} />
 	}
 }
