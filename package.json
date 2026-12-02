@@ -1,7 +1,7 @@
 {
-	"name": "@ui-sdk/torpor",
+	"name": "ui-sdk-torpor",
 	"version": "0.1.0",
-	"description": "UI SDK for Torpor: a port of @ui-sdk/svelte to .torp components.",
+	"description": "UI SDK for Torpor: a port of @ui-sdk/svelte.",
 	"type": "module",
 	"torpor": true,
 	"license": "Apache-2.0",
