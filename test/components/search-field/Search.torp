@@ -1,0 +1,10 @@
+import { SearchField, SearchFieldClear, SearchFieldInput } from "./search-field-parts.ts";
+
+export default function Search() {
+	@render {
+		<SearchField>
+			<SearchFieldInput placeholder="Search" />
+			<SearchFieldClear>Clear</SearchFieldClear>
+		</SearchField>
+	}
+}
