@@ -39,7 +39,8 @@ export default function SchemaPart($props: { config: PartConfig; props: Record<s
 	const part = config.tag
 		? useHandlePart(useHandle($context, config.primitive as Primitive), config.slot as never, slotProps.props as any)
 		: undefined;
-	const omit = [...ownNames(options, slotProps.schema), ...(config.forward ?? [])];
+	// The user's props it doesn't take for itself, which go on its element.
+	const attributes = $rest(own, ...ownNames(options, slotProps.schema), ...(config.forward ?? []));
 	// What it renders when given no content: a key of its state, if any.
 	const fallback = $watch({
 		get text() {
@@ -73,7 +74,7 @@ export default function SchemaPart($props: { config: PartConfig; props: Record<s
 
 	@render {
 		@if (part) {
-			<Part tag={config.tag!} part={part} props={own} omit={omit}>
+			<Part tag={config.tag!} part={part} props={attributes}>
 				@for (let extra of inside) {
 					@key = extra.tag
 					<Part tag={extra.tag} part={extra.part} props={forwarded.props} />

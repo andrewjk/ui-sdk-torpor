@@ -32,5 +32,8 @@ test("`as` renders another element with the part's attributes", () => {
 	expect(tab).toHaveAttribute("role", "tab");
 	// Content receives the part's state as `$slot.state`.
 	expect(tab).toHaveTextContent("Selected");
+	// Props the parts take for themselves aren't attributes.
+	expect(tab).not.toHaveAttribute("value");
+	expect(container.querySelector("[data-slot='tabs']")).not.toHaveAttribute("defaultValue");
 	cleanup();
 });

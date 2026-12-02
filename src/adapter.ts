@@ -67,20 +67,13 @@ type PartBinding<State = unknown> = {
 	 * spread on the server. On the client it's `undefined`, since `attach`
 	 * writes them.
 	 */
-	serverAttrs: (
-		user: Record<string, unknown> | undefined,
-		omit?: readonly string[],
-	) => Attrs | undefined;
+	serverAttrs: (user: Record<string, unknown> | undefined) => Attrs | undefined;
 	/**
 	 * Binds an element to the part: the core's ref and listeners, with the
 	 * user's props merged in, written now and whenever they change. Returns the
 	 * cleanup. `<Part>` calls it from its element's `onmount`.
 	 */
-	attach: (
-		el: HTMLElement,
-		user: () => Record<string, unknown> | undefined,
-		omit?: readonly string[],
-	) => () => void;
+	attach: (el: HTMLElement, user: () => Record<string, unknown> | undefined) => () => void;
 };
 
 const emptyObject: Record<string, unknown> = Object.freeze({});
@@ -326,14 +319,14 @@ function useHandlePart<P extends Primitive, S extends SlotName<P>>(
 			const part = current();
 			return $peek(() => partState(part)) as StateOf<P, S>;
 		},
-		serverAttrs(user, omit) {
+		serverAttrs(user) {
 			if (!isServer) {
 				return undefined;
 			}
 			const part = $peek(partOf);
-			return $peek(() => mergeAttrs(readUser(user, omit), partAttrs(part)));
+			return $peek(() => mergeAttrs(readUser(user), partAttrs(part)));
 		},
-		attach(el, user, omit) {
+		attach(el, user) {
 			// The user's props from the last render, for the listeners.
 			let latest: Record<string, unknown> = emptyObject;
 			const part = $peek(partOf);
@@ -401,7 +394,7 @@ function useHandlePart<P extends Primitive, S extends SlotName<P>>(
 			// stops when the element goes.
 			$run(() => {
 				const part = current();
-				latest = readUser(user(), omit);
+				latest = readUser(user());
 				$peek(() => {
 					if (latest.id != null) {
 						takeOwnId(part, latest.id);
@@ -425,15 +418,15 @@ function useHandlePart<P extends Primitive, S extends SlotName<P>>(
 	return binding;
 }
 
-// The user's props without the ones the component took for itself, read so
-// that a change to any of them is tracked.
-function readUser(user: Record<string, unknown> | undefined, omit?: readonly string[]) {
+// The user's props, which `$rest` has already left the component's own out
+// of, without `as`, read so that a change to any of them is tracked.
+function readUser(user: Record<string, unknown> | undefined) {
 	if (!user) {
 		return emptyObject;
 	}
 	const result: Record<string, unknown> = {};
 	for (const key of Object.keys(user)) {
-		if (key !== "as" && !omit?.includes(key)) {
+		if (key !== "as") {
 			result[key] = user[key];
 		}
 	}
@@ -525,11 +518,11 @@ function plainPart<State>(state: State): PartBinding<State> {
 		present: true,
 		attrs: {},
 		state,
-		serverAttrs: (user, omit) => (isServer ? mergeAttrs(readUser(user, omit), {}) : undefined),
-		attach(el, user, omit) {
+		serverAttrs: (user) => (isServer ? mergeAttrs(readUser(user), {}) : undefined),
+		attach(el, user) {
 			// The element's region owns the effect, so it stops when the element goes.
 			$run(() => {
-				const latest = readUser(user(), omit);
+				const latest = readUser(user());
 				$peek(() => applyAttrs(el, mergeAttrs(latest, {}), "torpor"));
 			});
 			return noop;

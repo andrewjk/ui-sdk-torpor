@@ -19,6 +19,8 @@ test("the server renders the parts' attributes", async () => {
 		/<div data-slot="tabs-panel" role="tabpanel" id="ui-sdk-t-s\d+-panel-b" aria-labelledby="ui-sdk-t-s\d+-tab-b"/,
 	);
 	expect(html).not.toContain("Panel A");
+	// Props the parts take for themselves aren't attributes.
+	expect(html).not.toMatch(/ value="/);
 });
 
 test("the server writes each instance's id for hydration to read back", async () => {

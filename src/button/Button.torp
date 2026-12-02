@@ -33,20 +33,22 @@ export default function Button($props: {
 			$props.onclick?.(event as MouseEvent, details),
 	}));
 	const root = useHandlePart(button, "root", () => ({}));
+	// The props the button doesn't take for itself, which go on its element.
+	const attributes = $rest(
+		$props,
+		"disabled",
+		"focusableWhenDisabled",
+		"type",
+		"pendingAnnouncement",
+		"debug",
+		"onclick",
+	);
 
 	@render {
 		<Part
 			tag="button"
 			part={root}
-			props={$props}
-			omit={[
-				"disabled",
-				"focusableWhenDisabled",
-				"type",
-				"pendingAnnouncement",
-				"debug",
-				"onclick",
-			]}
+			props={attributes}
 		>
 			<slot />
 		</Part>
