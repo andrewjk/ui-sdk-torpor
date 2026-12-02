@@ -1,5 +1,5 @@
 import type { SliderValueState } from "@ui-sdk/core/slider";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useSlider } from "./context.ts";
 
@@ -14,7 +14,7 @@ export default function SliderValue($props: PartProps<SliderValueState>) {
 		<Part
 		  tag="output"
 		  part={value}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		@const state = $slot.state as SliderValueState
 		<slot state={state}>
 		{state.text}

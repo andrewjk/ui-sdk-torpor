@@ -1,5 +1,5 @@
 import { progress, type ProgressValueState } from "@ui-sdk/core/progress";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -11,7 +11,7 @@ export default function ProgressValue($props: PartProps<ProgressValueState>) {
 	const value = usePart($context, progress, "value")
 
 	@render {
-		<Part tag="span" part={value} props={rest} slots={$slots}>
+		<Part tag="span" part={value} props={rest} $slots={$slots}>
 		@const state = $slot.state as ProgressValueState
 		<slot state={state}>
 		{state.text}

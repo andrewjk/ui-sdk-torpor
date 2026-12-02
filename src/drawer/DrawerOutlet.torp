@@ -2,7 +2,7 @@ import type {
   DrawerOutletProps,
   DrawerOutletState,
 } from "@ui-sdk/core/drawer";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useControllerTarget } from "../popup.ts";
 import { plainPart, type PartProps } from "../use-primitive.ts";
 import { DrawerKey, type DrawerContext } from "./context.ts";
@@ -25,14 +25,12 @@ export default function DrawerOutlet($props: PartProps<DrawerOutletState> & Draw
 		  @// A binding takes its drawer once, so another drawer gets a new one.
 
 		  @replace (drawer()) {
-		    <OutletBinding owner={drawer()!} keyframes={$props.keyframes} {...rest} slots={$slots} />
+		    <OutletBinding owner={drawer()!} keyframes={$props.keyframes} {...rest} $slots={$slots} />
 		  }
 		} else {
 		  @/* Until the drawer it names mounts, an outlet outside the drawer is a plain
 		  element with the user's attributes alone, which nothing binds. */
-		  <Part tag="div" part={plainPart({ open: false })} props={rest} slots={$slots} />
+		  <Part tag="div" part={plainPart({ open: false })} props={rest} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

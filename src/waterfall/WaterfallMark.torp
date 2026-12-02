@@ -3,7 +3,7 @@ import {
   type WaterfallTimeProps,
   type WaterfallTimeState,
 } from "@ui-sdk/core/waterfall";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -16,8 +16,6 @@ export default function WaterfallMark($props: PartProps<WaterfallTimeState> & Wa
 	const mark = usePart($context, waterfall, "mark", () => ({ time: $props.time }))
 
 	@render {
-		<Part tag="span" part={mark} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="span" part={mark} props={rest} $slots={$slots} />
 	}
 }

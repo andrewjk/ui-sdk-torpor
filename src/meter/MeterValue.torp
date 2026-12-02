@@ -1,5 +1,5 @@
 import { meter, type MeterValueState } from "@ui-sdk/core/meter";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -11,7 +11,7 @@ export default function MeterValue($props: PartProps<MeterValueState>) {
 	const value = usePart($context, meter, "value")
 
 	@render {
-		<Part tag="span" part={value} props={rest} slots={$slots}>
+		<Part tag="span" part={value} props={rest} $slots={$slots}>
 		@const state = $slot.state as MeterValueState
 		<slot state={state}>
 		{state.text}

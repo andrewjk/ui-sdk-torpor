@@ -1,5 +1,5 @@
 import { command as commandPrimitive } from "@ui-sdk/core/command";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { GroupKey } from "./context.ts";
@@ -14,8 +14,6 @@ export default function CommandGroup($props: PartProps) {
 	const group = useHandlePart(command, "group", () => ({ id }))
 
 	@render {
-		<Part tag="div" part={group} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={group} props={$props} $slots={$slots} />
 	}
 }

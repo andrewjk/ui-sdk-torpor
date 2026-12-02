@@ -2,7 +2,7 @@ import {
   scrollArea,
   type ScrollAreaThumbState,
 } from "@ui-sdk/core/scroll-area";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 import { OrientationKey, type OrientationContext } from "./context.ts";
@@ -20,8 +20,6 @@ export default function ScrollAreaThumb($props: PartProps<ScrollAreaThumbState>)
 	}))
 
 	@render {
-		<Part tag="div" part={thumb} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={thumb} props={$props} $slots={$slots} />
 	}
 }

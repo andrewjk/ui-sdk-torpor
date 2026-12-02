@@ -9,8 +9,6 @@ export default function ToastRegion($props: ToastRegionProps) {
 	/** Shows a toaster's toasts. Place it once, or let `<OverlayHost />` render it. */
 
 	@render {
-		<Region {...props} placed slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Region {...props} placed $slots={$slots} />
 	}
 }

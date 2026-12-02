@@ -51,7 +51,7 @@ IMPORT_MAP = {
     "shortcuts.svelte": "shortcut-hooks.ts",
     "preferences.svelte": "preference-hooks.ts",
     "async-options.svelte": "async-options-hook.ts",
-    "part.svelte": "part/Part.ts",
+    "part.svelte": "part/Part.torp",
 }
 
 
@@ -665,7 +665,7 @@ def inline_snippets(tpl):
             content = const + content
         head = tag.rstrip()[:-2].rstrip()
         if "slots=" not in head and _forwards_props(head):
-            head += " slots={$slots}"
+            head += " $slots={$slots}"
         return head + ">\n" + content + "\n</Part>"
 
     tpl2 = re.sub(r"<Part\b(?:[^>{]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*?/>", part, tpl)
@@ -927,7 +927,7 @@ def convert_tag(tag, names, report, path):
         end = len(result) - (2 if result.endswith("/>") else 1)
         while end > 0 and result[end - 1] in " \t\n":
             end -= 1
-        result = result[:end] + " slots={$slots}" + result[end:]
+        result = result[:end] + " $slots={$slots}" + result[end:]
     if bound or attachments:
         # An attachment runs again when what it reads changes, like Svelte's.
         calls = [f"{b}.attach(el)" for b in bound] + [f"$run(() => ({a})(el))" for a in attachments]
@@ -942,7 +942,7 @@ def convert_tag(tag, names, report, path):
         result = result[:end] + f" onmount={{{handler}}}" + result[end:]
     # A Part given the component's props gets its slots too.
     if name == "Part" and "slots=" not in result and _forwards_props(tag):
-        result = re.sub(r"\s*/>$", " slots={$slots} />", result) if result.rstrip().endswith("/>") else result
+        result = re.sub(r"\s*/>$", " $slots={$slots} />", result) if result.rstrip().endswith("/>") else result
     return result
 
 
@@ -996,9 +996,6 @@ def convert_component(src_path, family, report, context_funcs):
         pass
 
     gen = f"<{generics}>" if generics else ""
-    if "$slots" in tpl and "<slot" not in tpl:
-        # HACK: Torpor only declares `$slots` for a component with a `<slot>`
-        tpl += "\n@// HACK: Torpor declares $slots only beside a <slot>\n@if ($slots?.__never) { <slot /> }"
     out = []
     out.extend(imports)
     if module_body.strip():

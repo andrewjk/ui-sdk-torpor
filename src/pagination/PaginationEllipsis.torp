@@ -1,4 +1,4 @@
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { usePagination } from "./context.ts";
 
@@ -17,7 +17,7 @@ export default function PaginationEllipsis($props: PartProps<{}>) {
 		<Part
 		  tag="span"
 		  part={ellipsis}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		…
 		</slot>

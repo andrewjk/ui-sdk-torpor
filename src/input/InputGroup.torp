@@ -3,7 +3,7 @@ import {
   type InputGroupOptions,
   type InputGroupState,
 } from "@ui-sdk/core/input";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   useHandlePart,
   usePrimitive,
@@ -23,8 +23,6 @@ export default function InputGroup($props: PartProps<InputGroupState> & InputGro
 	const root = useHandlePart(group, "group")
 
 	@render {
-		<Part tag="div" part={root} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={root} props={rest} $slots={$slots} />
 	}
 }

@@ -2,7 +2,7 @@ import type {
   PopoverShortcutProps,
   PopoverShortcutState,
 } from "@ui-sdk/core/popover";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import type { PopoverContext } from "./context.ts";
 
@@ -17,7 +17,7 @@ export default function PopoverShortcutBinding($props: PartProps<PopoverShortcut
 	)
 
 	@render {
-		<Part tag="span" {part} props={rest} slots={$slots}>
+		<Part tag="span" {part} props={rest} $slots={$slots}>
 		@const state = $slot.state as PopoverShortcutState
 		<slot state={state}>
 		{state.text}

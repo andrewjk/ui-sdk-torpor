@@ -3,7 +3,7 @@ import {
   type ComboboxItemProps,
   type ComboboxItemState,
 } from "@ui-sdk/core/combobox";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { GroupKey, ItemKey, type ItemContext } from "./context.ts";
@@ -31,8 +31,6 @@ export default function ComboboxItem($props: PartProps<ComboboxItemState> & Comb
 	}))
 
 	@render {
-		<Part tag="div" part={item} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={item} props={rest} $slots={$slots} />
 	}
 }

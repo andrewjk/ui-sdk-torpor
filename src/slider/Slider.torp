@@ -7,7 +7,7 @@ import {
   type SliderValueCommitDetails,
 } from "@ui-sdk/core/slider";
 import { useFieldControl, useFieldControlId } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   useHandlePart,
   usePrimitive,
@@ -120,10 +120,8 @@ export default function Slider($props: PartProps<SliderState> & {
 	  : undefined
 
 	@render {
-		<Part tag="div" part={wrapPart(root, control)} props={rest} slots={$slots} /><input
+		<Part tag="div" part={wrapPart(root, control)} props={rest} $slots={$slots} /><input
 		  {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)}
 		/>
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

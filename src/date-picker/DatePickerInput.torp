@@ -2,7 +2,7 @@ import type {
   DatePickerInputProps,
   DatePickerInputState,
 } from "@ui-sdk/core/date-picker";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, wrapPart } from "../use-primitive.ts";
 import type { TextPartProps } from "../text-control.ts";
 import { useDatePicker } from "./context.ts";
@@ -30,8 +30,6 @@ export default function DatePickerInput($props: TextPartProps<DatePickerInputSta
 	    )
 
 	@render {
-		<Part tag="input" part={wrapPart(input, field)} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="input" part={wrapPart(input, field)} props={rest} $slots={$slots} />
 	}
 }

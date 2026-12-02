@@ -7,7 +7,7 @@ import CalendarHeading from "../calendar/CalendarHeading.torp";
 import CalendarNext from "../calendar/CalendarNext.torp";
 import CalendarPrevious from "../calendar/CalendarPrevious.torp";
 import { monthOffsets } from "../calendar/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   portalTo,
   providePopupContainer,
@@ -64,7 +64,7 @@ export default function DatePickerContent($props: PartProps<DatePickerContentSta
 		    <div {...viewport.slot()} onmount={(el: HTMLElement) => viewport.attach(el)}>  <Part
 		    tag="div"
 		    part={content}
-		    props={rest} slots={$slots}>
+		    props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		  <div>
 		    <CalendarPrevious />
@@ -81,7 +81,7 @@ export default function DatePickerContent($props: PartProps<DatePickerContentSta
 		      <Part
 		    tag="div"
 		    part={content}
-		    props={rest} slots={$slots}>
+		    props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		  <div>
 		    <CalendarPrevious />

@@ -1,5 +1,5 @@
 import type { CalendarStepState } from "@ui-sdk/core/calendar";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useCalendar } from "./context.ts";
 
@@ -14,7 +14,7 @@ export default function CalendarPrevious($props: PartProps<CalendarStepState>) {
 		<Part
 		  tag="button"
 		  part={step}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		‹
 		</slot>

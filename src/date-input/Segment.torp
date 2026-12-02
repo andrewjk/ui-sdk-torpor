@@ -4,7 +4,7 @@ import type {
   DateInputSegmentState,
 } from "@ui-sdk/core/date-input";
 import { usePart } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import type { PartProps } from "../use-primitive.ts";
 
 /**
@@ -25,9 +25,9 @@ export default function Segment($props: PartProps<DateInputSegmentState> & {
 
 	@render {
 		@if (editable) {
-		  <Part tag="input" {part} props={rest} slots={$slots} />
+		  <Part tag="input" {part} props={rest} $slots={$slots} />
 		} else {
-		  <Part tag="span" {part} props={rest} slots={$slots}>
+		  <Part tag="span" {part} props={rest} $slots={$slots}>
 		@const state = $slot.state as DateInputSegmentState
 		<slot state={state}>
 		{state.text}

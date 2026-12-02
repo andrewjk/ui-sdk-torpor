@@ -4,7 +4,7 @@ import type {
   DialogTriggerProps,
   DialogTriggerState,
 } from "@ui-sdk/core/dialog";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useControllerTarget } from "../popup.ts";
 import { plainPart, type PartProps } from "../use-primitive.ts";
 import {
@@ -44,7 +44,7 @@ export default function DialogTrigger($props: PartProps<DialogTriggerState> &
 		    focusableWhenDisabled={$props.focusableWhenDisabled}
 		    payload={$props.payload}
 		    shortcut={$props.shortcut}
-		    {...rest} slots={$slots}
+		    {...rest} $slots={$slots}
 		  />
 		} else {
 		  @// Until the dialog it names mounts, a trigger outside the dialog is a plain button.
@@ -59,9 +59,7 @@ export default function DialogTrigger($props: PartProps<DialogTriggerState> &
 		        "aria-disabled": ($props.disabled && $props.focusableWhenDisabled) || undefined,
 		      }
 		    )}
-		    props={rest} slots={$slots} />
+		    props={rest} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

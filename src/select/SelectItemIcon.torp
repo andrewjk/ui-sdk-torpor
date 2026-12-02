@@ -21,8 +21,6 @@ export default function SelectItemIcon($props: PartProps<SelectItemIconState> & 
 	const item = ($context[ItemKey] as ItemContext | undefined)
 
 	@render {
-		<ItemIcon owner={select} partName="item-icon" {item} {...rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<ItemIcon owner={select} partName="item-icon" {item} {...rest} $slots={$slots} />
 	}
 }

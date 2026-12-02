@@ -3,7 +3,7 @@ import {
   type SelectTriggerProps,
   type SelectTriggerState,
 } from "@ui-sdk/core/select";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { provideInstance } from "../instance.ts";
 import {
   useHandlePart,
@@ -48,7 +48,7 @@ export default function SelectTriggerBinding($props: PartProps<SelectTriggerStat
 		<Part
 		  tag="button"
 		  part={wrapPart(trigger, $props.control)}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		<SelectValue />
 		</slot>

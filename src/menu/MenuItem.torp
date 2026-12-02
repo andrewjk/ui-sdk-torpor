@@ -4,7 +4,7 @@ import {
   type MenuItemProps,
   type MenuItemState,
 } from "@ui-sdk/core/menu";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import MenuShortcut from "./MenuShortcut.torp";
@@ -34,7 +34,7 @@ export default function MenuItem($props: PartProps<MenuItemState> & MenuItemProp
 	const apple = memo(() => (platform.tick, menu.state.apple))
 
 	@render {
-		<Part tag="div" part={item} props={rest} slots={$slots}>
+		<Part tag="div" part={item} props={rest} $slots={$slots}>
 		@const state = $slot.state as MenuItemState
 		  <slot state={state} />
 		  @if ($props.shortcut) {<MenuShortcut>{formatShortcut($props.shortcut, apple())}</MenuShortcut

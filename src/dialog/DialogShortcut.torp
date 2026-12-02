@@ -43,10 +43,8 @@ export default function DialogShortcut($props: PartProps<DialogShortcutState> & 
 		  <ShortcutBinding
 		    owner={dialog()!}
 		    shortcut={$props.shortcut ?? trigger?.shortcut()}
-		    {...rest} slots={$slots}
+		    {...rest} $slots={$slots}
 		  />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

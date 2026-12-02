@@ -54,7 +54,7 @@ utility entries re-exported from the core.
   `src/part/`) is the equivalent of Svelte's `use-primitive.svelte.ts`,
   `instance.ts` and `part.svelte`, written with `$watch`, `$run`, `$peek` and
   `$context`. Core instances are kept out of Torpor's deep proxies with
-  `opaque()`, since proxying them breaks their internals.
+  `$raw`, since proxying them breaks their internals.
 - **Components** were converted from the Svelte sources with
   `scripts/svelte2torp.py`, then fixed by hand where the conversion couldn't
   follow (item lists, calendars, toasts, token inputs, preferences…).
@@ -67,22 +67,21 @@ These follow from Torpor's syntax, not from missing behavior:
 
 - `bind:value` is `&value={$state.value}`.
 - A part's `render` snippet is a `render` fill, which receives
-  `$slot.props` to spread on your element, `$slot.attach` for its `onmount`,
+  `$slot.props` to spread on your element (its `onmount` binds the element)
   and `$slot.state`:
 
   ```torp
   <Button>
   	<fill name="render">
-  		<a href="/home" {...$slot.props} onmount={$slot.attach}>Home</a>
+  		<a href="/home" {...$slot.props}>Home</a>
   	</fill>
   </Button>
   ```
 
 - Content receives the part's state as `$slot.state`, not as a snippet
   argument.
-- Torpor can't forward a component's slots in a template, so components pass
-  theirs to `<Part>` as `slots={$slots}`, and to components they wrap the same
-  way.
+- Svelte passes snippets as props; here a component passes its slots on to
+  `<Part>`, or to a component it wraps, with `$slots={$slots}`.
 
 ## Tests
 
@@ -96,6 +95,3 @@ membership, `render` fills and `$slot.state`. A smoke test mounts and
 unmounts every exported component. Server rendering and hydration are tested
 with tabs, the button and a switch: `test/hydrate.test.ts` renders a
 component with a Vite SSR server and hydrates it with the client build.
-
-Torpor shortcomings found while porting are recorded in
-`~/Source/torpor/FOLLOWUP.md`.

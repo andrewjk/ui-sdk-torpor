@@ -1,4 +1,4 @@
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import Content from "./Content.torp";
 import { useToast } from "./context.ts";
@@ -19,7 +19,7 @@ export default function ToastTitle($props: PartProps) {
 		  <Part
 		    tag="div"
 		    part={title}
-		    props={rest} slots={$slots}>
+		    props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		<Content content={content()!} />
 		</slot>

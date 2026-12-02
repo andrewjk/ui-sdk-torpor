@@ -1,5 +1,5 @@
 import { menu as menuPrimitive } from "@ui-sdk/core/menu";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { GroupKey, RadioGroupKey, type RadioGroupContext } from "./context.ts";
@@ -20,8 +20,6 @@ export default function MenuGroupLabel($props: PartProps) {
 	const label = useHandlePart(menu, "group-label", () => ({ id: group, group }))
 
 	@render {
-		<Part tag="div" part={label} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={label} props={$props} $slots={$slots} />
 	}
 }

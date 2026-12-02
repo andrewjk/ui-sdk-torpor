@@ -1,5 +1,5 @@
 import type { CalendarGridCell } from "@ui-sdk/core/calendar";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart } from "../use-primitive.ts";
 import CalendarDay from "./CalendarDay.torp";
 import { useCalendar, useCalendarGrid } from "./context.ts";

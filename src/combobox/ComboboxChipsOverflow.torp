@@ -3,7 +3,7 @@ import {
   type ComboboxChipsOverflowState,
 } from "@ui-sdk/core/combobox";
 import { comboboxChips } from "@ui-sdk/core/renderer";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 
@@ -21,7 +21,7 @@ export default function ComboboxChipsOverflow($props: PartProps<ComboboxChipsOve
 		<Part
 		  tag="span"
 		  part={overflow}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		@const state = $slot.state as ComboboxChipsOverflowState
 		<slot state={state}>
 		+{state.count} more

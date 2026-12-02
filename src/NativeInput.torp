@@ -1,4 +1,4 @@
-import Part from "./part/Part.ts";
+import Part from "./part/Part.torp";
 import { plainPart, type SlotAttributes } from "./use-primitive.ts";
 
 /**
@@ -11,15 +11,14 @@ export default function NativeInput($props: {
 	props: SlotAttributes;
 	state: unknown;
 	attach: (el: HTMLElement) => void;
-	slots?: Record<string, any>;
 }) {
 	@render {
-		@if ($props.slots?.render) {
+		@if ($slots?.render) {
 			<Part
 				tag="input"
 				part={plainPart($props.state, {}, $props.attach)}
 				props={$props.props}
-				slots={$props.slots}
+				$slots={$slots}
 			/>
 		} else {
 			<input {...$props.props} onmount={(el: HTMLElement) => $props.attach(el)} />

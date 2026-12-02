@@ -15,8 +15,6 @@ export default function TabsTabIcon($props: PartProps<TabsTabIconState> & TabsTa
 	const owner = useHandle($context, tabs)
 
 	@render {
-		<ItemIcon {owner} partName="tab-icon" {...$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<ItemIcon {owner} partName="tab-icon" {...$props} $slots={$slots} />
 	}
 }

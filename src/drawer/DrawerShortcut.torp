@@ -41,10 +41,8 @@ export default function DrawerShortcut($props: PartProps<DialogShortcutState> & 
 		  <ShortcutBinding
 		    owner={drawer()!}
 		    shortcut={$props.shortcut ?? trigger?.shortcut()}
-		    {...rest} slots={$slots}
+		    {...rest} $slots={$slots}
 		  />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

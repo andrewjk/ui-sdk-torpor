@@ -3,7 +3,7 @@ import {
   type AutocompleteInputState,
 } from "@ui-sdk/core/autocomplete";
 import { useFieldControl } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { portalTo } from "../popup.ts";
 import { useInSheetHeader } from "../sheet-header.ts";
@@ -36,8 +36,6 @@ export default function AutocompleteInput($props: PartProps<AutocompleteInputSta
 		<Part
 		  tag="input"
 		  part={wrapPart(input, control)}
-		  props={{ ...$props, children: undefined }} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		  props={{ ...$props, children: undefined }} $slots={$slots} />
 	}
 }

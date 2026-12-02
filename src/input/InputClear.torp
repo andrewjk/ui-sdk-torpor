@@ -1,5 +1,5 @@
 import type { InputGroupState } from "@ui-sdk/core/input";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useInputGroup } from "./context.ts";
 
@@ -11,9 +11,7 @@ export default function InputClear($props: PartProps<InputGroupState>) {
 
 	@render {
 		@if (clear.present) {
-		  <Part tag="button" part={clear} props={$props} slots={$slots} />
+		  <Part tag="button" part={clear} props={$props} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

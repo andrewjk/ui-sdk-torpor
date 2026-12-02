@@ -6,7 +6,7 @@ import {
   type OTPInputValueChangeReason,
 } from "@ui-sdk/core/otp-input";
 import { useFieldControl } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { provideInstance } from "../instance.ts";
 import { readOnlyOf } from "../text-control.ts";
 import {
@@ -85,7 +85,7 @@ export default function OtpInput($props: PartProps<OTPInputState> &
 	const bound = wrapPart(control, fieldControl)
 
 	@render {
-		<Part tag="div" part={root} props={{ ...split().own }} slots={$slots}>
+		<Part tag="div" part={root} props={{ ...split().own }} $slots={$slots}>
 		@const state = $slot.state as OTPInputState
 		  <slot state={state} />
 		  <input {...bound.slot(split().named)} onmount={(el: HTMLElement) => bound.attach(el)} />

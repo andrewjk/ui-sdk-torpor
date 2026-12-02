@@ -1,6 +1,6 @@
 import { colorPicker, type ColorPickerState } from "@ui-sdk/core/color-picker";
 import { usePart } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import type { PartProps } from "../use-primitive.ts";
 
 /**
@@ -11,8 +11,6 @@ export default function ColorPickerSwatch($props: PartProps<ColorPickerState>) {
 	const part = usePart($context, colorPicker, "swatch")
 
 	@render {
-		<Part tag="div" {part} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" {part} props={$props} $slots={$slots} />
 	}
 }

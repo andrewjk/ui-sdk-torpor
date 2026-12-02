@@ -1,5 +1,5 @@
 import type { FieldState } from "@ui-sdk/core/field";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { outsidePart, useField } from "./context.ts";
 
@@ -14,8 +14,6 @@ export default function FieldLabel($props: PartProps<FieldState>) {
 	  : outsidePart("label")
 
 	@render {
-		<Part tag="label" part={label} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="label" part={label} props={$props} $slots={$slots} />
 	}
 }

@@ -10,7 +10,7 @@ import {
 } from "@ui-sdk/core/color-picker";
 import { useFieldControl } from "../field/context.ts";
 import { provideInstance } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   useHandlePart,
   usePrimitive,
@@ -96,10 +96,8 @@ export default function ColorPicker($props: PartProps<ColorPickerState> & {
 	)
 
 	@render {
-		<Part tag="div" part={wrapPart(root, fieldControl)} props={rest} slots={$slots} /><input
+		<Part tag="div" part={wrapPart(root, fieldControl)} props={rest} $slots={$slots} /><input
 		  {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)}
 		/>
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

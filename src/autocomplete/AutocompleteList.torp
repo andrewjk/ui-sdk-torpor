@@ -2,7 +2,7 @@ import {
   autocomplete as autocompletePrimitive,
   type AutocompleteContentState,
 } from "@ui-sdk/core/autocomplete";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import AutocompleteItems from "./AutocompleteItems.torp";
@@ -16,7 +16,7 @@ export default function AutocompleteList($props: PartProps<AutocompleteContentSt
 	const list = useHandlePart(autocomplete, "list")
 
 	@render {
-		<Part tag="div" part={list} props={rest} slots={$slots}>
+		<Part tag="div" part={list} props={rest} $slots={$slots}>
 		@const state = $slot.state as AutocompleteContentState
 		<slot state={state}>
 		  @if (autocomplete.state.items) {<AutocompleteItems items={state.items} />}

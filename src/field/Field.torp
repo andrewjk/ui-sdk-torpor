@@ -1,5 +1,5 @@
 import { field as fieldPrimitive, type FieldState } from "@ui-sdk/core/field";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   useHandlePart,
   usePrimitive,
@@ -39,8 +39,6 @@ export default function Field($props: PartProps<FieldState> & {
 	const root = useHandlePart(field, "root")
 
 	@render {
-		<Part tag="div" part={root} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={root} props={rest} $slots={$slots} />
 	}
 }

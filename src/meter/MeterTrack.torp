@@ -1,5 +1,5 @@
 import { meter, type MeterState } from "@ui-sdk/core/meter";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -10,8 +10,6 @@ export default function MeterTrack($props: PartProps<MeterState>) {
 	const track = usePart($context, meter, "track")
 
 	@render {
-		<Part tag="div" part={track} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={track} props={$props} $slots={$slots} />
 	}
 }

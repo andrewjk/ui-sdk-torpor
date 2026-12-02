@@ -1,8 +1,5 @@
-import { forwardSlots } from "../forward-slots.ts";
 import CalendarWeek from "./CalendarWeek.torp";
 import { useCalendarGrid } from "./context.ts";
-
-const Week = forwardSlots(CalendarWeek);
 
 /**
  * The weeks of the grid's month, a row each, with a day in each cell. Its
@@ -17,10 +14,8 @@ export default function CalendarWeeks($props: Record<string, any>) {
 		<tbody {...$props}>
 			@for (let [index, week] of grid.state.weeks.entries()) {
 				@key = week[0]!.date
-				<@component self={Week} week={week} index={index} slots={$slots} />
+				<CalendarWeek week={week} index={index} $slots={$slots} />
 			}
 		</tbody>
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

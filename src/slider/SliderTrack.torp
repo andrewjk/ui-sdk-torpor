@@ -1,5 +1,5 @@
 import type { SliderState } from "@ui-sdk/core/slider";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useSlider } from "./context.ts";
 
@@ -10,8 +10,6 @@ export default function SliderTrack($props: PartProps<SliderState>) {
 	const track = useHandlePart(useSlider($context, "SliderTrack"), "track")
 
 	@render {
-		<Part tag="div" part={track} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={track} props={$props} $slots={$slots} />
 	}
 }

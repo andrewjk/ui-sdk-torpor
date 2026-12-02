@@ -2,7 +2,7 @@ import type {
   DatePickerPresetState,
   DatePickerValue,
 } from "@ui-sdk/core/date-picker";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useDatePicker } from "./context.ts";
 
@@ -24,8 +24,6 @@ export default function DatePickerPreset($props: PartProps<DatePickerPresetState
 	)
 
 	@render {
-		<Part tag="button" part={preset} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="button" part={preset} props={rest} $slots={$slots} />
 	}
 }

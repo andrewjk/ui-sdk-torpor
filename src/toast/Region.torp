@@ -5,7 +5,7 @@ import {
   type ToastRegionState,
 } from "@ui-sdk/core/toast";
 import type { ToastRegionInternalOptions } from "@ui-sdk/core/renderer";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { portalTo } from "../popup.ts";
 import { useHandlePart, usePrimitive } from "../use-primitive.ts";
 import type { ToastContent, ToastRegionProps } from "./context.ts";
@@ -46,7 +46,7 @@ export default function Region($props: ToastRegionProps & {
 
 	@render {
 		@// Each toast renders from the content, else from its data.
-		<Part tag="section" {part} props={rest} slots={$slots}>
+		<Part tag="section" {part} props={rest} $slots={$slots}>
 		@const state = $slot.state as ToastRegionState
 		  <ol {...list.slot()} onmount={(el: HTMLElement) => list.attach(el)}>
 		    @for (let item of state.toasts) {

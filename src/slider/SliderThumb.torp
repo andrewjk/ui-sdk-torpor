@@ -1,5 +1,5 @@
 import type { SliderThumbProps, SliderThumbState } from "@ui-sdk/core/slider";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps, wrapPart } from "../use-primitive.ts";
 import { useSlider } from "./context.ts";
 import { memo } from "../use-primitive.ts";
@@ -34,7 +34,7 @@ export default function SliderThumb($props: PartProps<SliderThumbState> & Slider
 	}))
 
 	@render {
-		<Part tag="div" part={thumb} props={rest} slots={$slots}>
+		<Part tag="div" part={thumb} props={rest} $slots={$slots}>
 		@const state = $slot.state as SliderThumbState
 		  <slot state={state} />
 		  <input {...bound.slot(named())} onmount={(el: HTMLElement) => bound.attach(el)} />

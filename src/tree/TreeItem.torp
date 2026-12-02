@@ -3,7 +3,7 @@ import {
   type TreeItemProps,
   type TreeItemState,
 } from "@ui-sdk/core/tree";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { ItemKey, type ItemContext } from "./context.ts";
@@ -45,8 +45,6 @@ export default function TreeItem($props: PartProps<TreeItemState> & Omit<TreeIte
 	}))
 
 	@render {
-		<Part tag="div" part={item} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={item} props={rest} $slots={$slots} />
 	}
 }

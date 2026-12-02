@@ -10,7 +10,7 @@ import {
   type FileRejection,
 } from "@ui-sdk/core/file-input";
 import { useFieldControl } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { provideInstance } from "../instance.ts";
 import { useControllerEntry } from "../popup.ts";
 import {
@@ -110,10 +110,10 @@ export default function FileInput($props: PartProps<FileInputState> & {
 		@// The hidden input lives inside the root. A render fill gets only your
 		@// content, so the input goes beside it then.
 		@if ($slots?.render) {
-			<Part tag="div" part={root} props={rest} slots={$slots} />
+			<Part tag="div" part={root} props={rest} $slots={$slots} />
 			<input {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)} />
 		} else {
-			<Part tag="div" part={root} props={rest} slots={$slots}>
+			<Part tag="div" part={root} props={rest} $slots={$slots}>
 				<slot state={$slot.state} />
 				<input {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)} />
 			</Part>

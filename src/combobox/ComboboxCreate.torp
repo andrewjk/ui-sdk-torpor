@@ -4,7 +4,7 @@ import {
   type ComboboxCreateState,
 } from "@ui-sdk/core/combobox";
 import { comboboxCreate } from "@ui-sdk/core/renderer";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 
@@ -26,7 +26,7 @@ export default function ComboboxCreate($props: PartProps<ComboboxCreateState> & 
 		  <Part
 		    tag="div"
 		    part={create}
-		    props={rest} slots={$slots}>
+		    props={rest} $slots={$slots}>
 		@const state = $slot.state as ComboboxCreateState
 		<slot state={state}>
 		Create “{state.query}”

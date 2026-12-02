@@ -11,7 +11,7 @@ import {
 } from "@ui-sdk/core/date-picker";
 import { CalendarKey, type CalendarContext } from "../calendar/context.ts";
 import { useFieldControl } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import type { PopupContainer } from "../popup.ts";
 import { readOnlyOf } from "../text-control.ts";
 import {
@@ -146,7 +146,7 @@ export default function DatePicker($props: PartProps<DatePickerState> &
 		<Part
 		  tag="div"
 		  part={root}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		@const state = $slot.state as DatePickerState
 		  @if ($slots?._) {<slot state={state} />} else {  <DatePickerInput />
 		  @if (range()) {<DatePickerInput end />}

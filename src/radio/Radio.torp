@@ -1,6 +1,6 @@
 import type { RadioProps, RadioState } from "@ui-sdk/core/radio";
 import { useField, useFieldControl } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   useHandlePart,
   wrapPart,
@@ -28,10 +28,8 @@ export default function Radio($props: PartProps<RadioState> & RadioProps) {
 	)
 
 	@render {
-		<Part tag="button" part={wrapPart(root, control)} props={rest} slots={$slots} /><input
+		<Part tag="button" part={wrapPart(root, control)} props={rest} $slots={$slots} /><input
 		  {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)}
 		/>
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

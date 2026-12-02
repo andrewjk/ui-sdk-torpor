@@ -1,5 +1,5 @@
 import { waterfall } from "@ui-sdk/core/waterfall";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -11,8 +11,6 @@ export default function WaterfallColumnHeader($props: PartProps) {
 	const part = usePart($context, waterfall, "column-header")
 
 	@render {
-		<Part tag="div" {part} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" {part} props={$props} $slots={$slots} />
 	}
 }

@@ -16,8 +16,6 @@ export default function CommandItemIcon($props: PartProps<CommandItemIconState> 
 	const command = useHandle($context, commandPrimitive)
 
 	@render {
-		<ItemIcon owner={command} partName="item-icon" {...rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<ItemIcon owner={command} partName="item-icon" {...rest} $slots={$slots} />
 	}
 }

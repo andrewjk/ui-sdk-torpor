@@ -16,9 +16,7 @@ export default function SelectValueIcon($props: PartProps) {
 
 	@render {
 		@if (select) {
-		  <ValueIcon owner={select} {...rest} slots={$slots} />
+		  <ValueIcon owner={select} {...rest} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

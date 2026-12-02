@@ -7,7 +7,7 @@ import {
   type CheckedState,
 } from "@ui-sdk/core/checkbox";
 import { useField, useFieldControl } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import type { ToggleProps } from "../toggle-props.ts";
 import { readOnlyOf } from "../text-control.ts";
 import {
@@ -78,10 +78,8 @@ export default function Checkbox($props: PartProps<CheckboxState> &
 	)
 
 	@render {
-		<Part tag="button" part={wrapPart(root, control)} props={rest} slots={$slots} /><input
+		<Part tag="button" part={wrapPart(root, control)} props={rest} $slots={$slots} /><input
 		  {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)}
 		/>
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

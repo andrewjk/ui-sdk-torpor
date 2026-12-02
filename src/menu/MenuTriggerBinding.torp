@@ -1,5 +1,5 @@
 import type { MenuTriggerProps } from "@ui-sdk/core/menu";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart } from "../use-primitive.ts";
 import type { Feature } from "@ui-sdk/core/renderer";
 import type { MenuContext } from "./context.ts";
@@ -35,8 +35,6 @@ export default function MenuTriggerBinding($props: MenuTriggerProps & {
 	)
 
 	@render {
-		<Part tag={$props.tag} part={trigger} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag={$props.tag} part={trigger} props={rest} $slots={$slots} />
 	}
 }

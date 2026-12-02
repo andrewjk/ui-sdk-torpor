@@ -3,7 +3,7 @@ import {
   type SelectValueProps,
   type SelectValueState,
 } from "@ui-sdk/core/select";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   plainPart,
   useHandlePart,
@@ -33,7 +33,7 @@ export default function SelectValue($props: PartProps<SelectValueState> & Select
 	    })
 
 	@render {
-		<Part tag="span" part={value} props={rest} slots={$slots}>
+		<Part tag="span" part={value} props={rest} $slots={$slots}>
 		@const state = $slot.state as SelectValueState
 		<slot state={state}>
 		  {state.placeholder

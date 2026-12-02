@@ -4,7 +4,7 @@ import {
   type ButtonOptions,
   type ButtonState,
 } from "@ui-sdk/core/button";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   useHandlePart,
   usePrimitive,
@@ -41,8 +41,6 @@ export default function Button($props: PartProps<ButtonState, "type" | "onclick"
 	const root = useHandlePart(button, "root")
 
 	@render {
-		<Part tag="button" part={root} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="button" part={root} props={rest} $slots={$slots} />
 	}
 }

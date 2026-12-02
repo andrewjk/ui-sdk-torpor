@@ -17,8 +17,6 @@ export default function NavigationMenuLinkIcon($props: PartProps<NavigationMenuL
 	const menu = useHandle($context, navigationMenu)
 
 	@render {
-		<ItemIcon owner={menu} partName="link-icon" {...rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<ItemIcon owner={menu} partName="link-icon" {...rest} $slots={$slots} />
 	}
 }

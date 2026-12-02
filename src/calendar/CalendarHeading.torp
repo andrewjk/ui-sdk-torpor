@@ -1,5 +1,5 @@
 import type { CalendarHeadingState } from "@ui-sdk/core/calendar";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useCalendar } from "./context.ts";
 
@@ -14,7 +14,7 @@ export default function CalendarHeading($props: PartProps<CalendarHeadingState>)
 		<Part
 		  tag="h2"
 		  part={heading}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		@const state = $slot.state as CalendarHeadingState
 		<slot state={state}>
 		{state.label}

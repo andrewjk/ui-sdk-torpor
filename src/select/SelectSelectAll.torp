@@ -3,7 +3,7 @@ import {
   select as selectPrimitive,
   type SelectSelectAllState,
 } from "@ui-sdk/core/select";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { GroupKey } from "./context.ts";
@@ -20,9 +20,7 @@ export default function SelectSelectAll($props: PartProps<SelectSelectAllState>)
 
 	@render {
 		@if (part.present) {
-		  <Part tag="div" {part} props={$props} slots={$slots} />
+		  <Part tag="div" {part} props={$props} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

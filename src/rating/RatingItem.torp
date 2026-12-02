@@ -4,7 +4,7 @@ import {
   type RatingItemState,
 } from "@ui-sdk/core/rating";
 import { usePart } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import type { PartProps } from "../use-primitive.ts";
 import { useRatingItem } from "./context.ts";
 import RatingRadio from "./RatingRadio.torp";
@@ -20,7 +20,7 @@ export default function RatingItem($props: PartProps<RatingItemState>) {
 	const part = usePart($context, rating, "item", () => ({ index: item.index }))
 
 	@render {
-		<Part tag="span" {part} props={rest} slots={$slots}>
+		<Part tag="span" {part} props={rest} $slots={$slots}>
 		@const state = $slot.state as RatingItemState
 		  <slot state={state} />@for (let score of ratingItemValues(item.index, item.step())) {
 		@key = score

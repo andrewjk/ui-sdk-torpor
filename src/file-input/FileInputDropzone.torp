@@ -3,7 +3,7 @@ import {
   type FileInputDropzoneProps,
   type FileInputDropzoneState,
 } from "@ui-sdk/core/file-input";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -21,8 +21,6 @@ export default function FileInputDropzone($props: PartProps<FileInputDropzoneSta
 	}))
 
 	@render {
-		<Part tag="div" part={zone} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={zone} props={rest} $slots={$slots} />
 	}
 }

@@ -2,7 +2,7 @@ import type {
   RadioIndicatorProps,
   RadioIndicatorState,
 } from "@ui-sdk/core/radio";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { RadioKey, useRadioGroup } from "./context.ts";
 
@@ -23,9 +23,7 @@ export default function RadioIndicator($props: PartProps<RadioIndicatorState> & 
 
 	@render {
 		@if (indicator.present) {
-		  <Part tag="span" part={indicator} props={rest} slots={$slots} />
+		  <Part tag="span" part={indicator} props={rest} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

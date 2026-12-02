@@ -1,6 +1,6 @@
 import { fileInput, type FileInputState } from "@ui-sdk/core/file-input";
 import { fileKey } from "@ui-sdk/core/renderer";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 import FileScope from "./FileInputFileScope.torp";
@@ -14,7 +14,7 @@ export default function FileInputList($props: PartProps<FileInputState>) {
 	const list = usePart($context, fileInput, "list")
 
 	@render {
-		<Part tag="div" part={list} props={rest} slots={$slots}>
+		<Part tag="div" part={list} props={rest} $slots={$slots}>
 		@const state = $slot.state as FileInputState
 		  @for (let file of state.value) {
 		@key = fileKey(file)

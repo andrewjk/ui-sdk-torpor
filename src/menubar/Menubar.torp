@@ -5,7 +5,7 @@ import {
   type MenubarState,
 } from "@ui-sdk/core/menubar";
 import { MenubarKey, type MenubarContext } from "../menubar-context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   useHandlePart,
   usePrimitive,
@@ -45,8 +45,6 @@ export default function Menubar($props: PartProps<MenubarState> & {
 	const root = useHandlePart(menubar, "root")
 
 	@render {
-		<Part tag="div" part={root} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={root} props={rest} $slots={$slots} />
 	}
 }

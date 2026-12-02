@@ -3,7 +3,7 @@ import {
   type TooltipTriggerProps,
   type TooltipTriggerState,
 } from "@ui-sdk/core/tooltip";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useControllerTarget } from "../popup.ts";
 import { plainPart, type PartProps } from "../use-primitive.ts";
 import {
@@ -29,16 +29,14 @@ export default function TooltipTrigger($props: PartProps<TooltipTriggerState> & 
 
 	@render {
 		@if (tooltip()) {
-		  <TriggerBinding owner={tooltip()!} payload={$props.payload} {...rest} slots={$slots} />
+		  <TriggerBinding owner={tooltip()!} payload={$props.payload} {...rest} $slots={$slots} />
 		} else {
 		  @// Until the tooltip it names mounts, a trigger outside the tooltip is a plain button.
 
 		  <Part
 		    tag="button"
 		    part={plainPart({ open: false }, { type: "button" })}
-		    props={rest} slots={$slots} />
+		    props={rest} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

@@ -1,5 +1,5 @@
 import type { DatePickerClearState } from "@ui-sdk/core/date-picker";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useDatePicker } from "./context.ts";
 
@@ -10,8 +10,6 @@ export default function DatePickerClear($props: PartProps<DatePickerClearState>)
 	const clear = useHandlePart(useDatePicker($context, "DatePickerClear"), "clear")
 
 	@render {
-		<Part tag="button" part={clear} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="button" part={clear} props={$props} $slots={$slots} />
 	}
 }

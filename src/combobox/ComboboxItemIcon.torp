@@ -21,8 +21,6 @@ export default function ComboboxItemIcon($props: PartProps<ComboboxItemIconState
 	const item = ($context[ItemKey] as ItemContext | undefined)
 
 	@render {
-		<ItemIcon owner={combobox} partName="item-icon" {item} {...rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<ItemIcon owner={combobox} partName="item-icon" {item} {...rest} $slots={$slots} />
 	}
 }

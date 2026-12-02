@@ -65,9 +65,7 @@ export default function Input($props: TextPartProps<InputState> & TextControlPro
 		  props={bound.slot(element())}
 		  state={bound.state}
 		  attach={bound.attach}
-		  slots={$slots}
+		  $slots={$slots}
 		/>
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

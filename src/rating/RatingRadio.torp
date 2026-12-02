@@ -1,6 +1,6 @@
 import { rating } from "@ui-sdk/core/rating";
 import { usePart } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 
 export default function RatingRadio($props: { value: string }) {
 	const radio = usePart($context, rating, "radio", () => ({ value: $props.value }))

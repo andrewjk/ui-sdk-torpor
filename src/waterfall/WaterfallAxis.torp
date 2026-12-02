@@ -3,7 +3,7 @@ import {
   type WaterfallAxisProps,
   type WaterfallAxisState,
 } from "@ui-sdk/core/waterfall";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 import WaterfallTick from "./WaterfallTick.torp";
@@ -17,7 +17,7 @@ export default function WaterfallAxis($props: PartProps<WaterfallAxisState> & Wa
 	const axis = usePart($context, waterfall, "axis", () => ({ maxTicks: $props.maxTicks }))
 
 	@render {
-		<Part tag="div" part={axis} props={rest} slots={$slots}>
+		<Part tag="div" part={axis} props={rest} $slots={$slots}>
 		@const state = $slot.state as WaterfallAxisState
 		<slot state={state}>
 		  @for (let tick of state.ticks) {

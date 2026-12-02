@@ -3,7 +3,7 @@ import {
   type HoverCardContentProps,
   type HoverCardContentState,
 } from "@ui-sdk/core/hover-card";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import {
   portalTo,
@@ -50,9 +50,7 @@ export default function HoverCardContent<Payload = unknown>($props: PartProps<Ho
 		  <Part
 		    tag="div"
 		    part={content}
-		    props={rest as PartProps<HoverCardContentState>} slots={$slots} />
+		    props={rest as PartProps<HoverCardContentState>} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

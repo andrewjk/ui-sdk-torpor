@@ -2,7 +2,7 @@ import {
   triggerMenu,
   type TriggerMenuEmptyState,
 } from "@ui-sdk/core/trigger-menu";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -14,7 +14,7 @@ export default function TriggerMenuEmpty($props: PartProps<TriggerMenuEmptyState
 	const empty = usePart($context, triggerMenu, "empty")
 
 	@render {
-		<Part tag="div" part={empty} props={rest} slots={$slots}>
+		<Part tag="div" part={empty} props={rest} $slots={$slots}>
 		@const state = $slot.state as TriggerMenuEmptyState
 		  @if (state.empty) {<slot state={state} />}
 		</Part>

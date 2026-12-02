@@ -6,7 +6,7 @@ import {
   type RadioGroupValueChangeReason,
 } from "@ui-sdk/core/radio";
 import { useField, useFieldControl } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { readOnlyOf } from "../text-control.ts";
 import {
   useHandlePart,
@@ -79,8 +79,6 @@ export default function RadioGroup<T extends string = string>($props: PartProps<
 	)
 
 	@render {
-		<Part tag="div" part={wrapPart(root, control)} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={wrapPart(root, control)} props={rest} $slots={$slots} />
 	}
 }

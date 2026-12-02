@@ -7,7 +7,7 @@ import {
 } from "@ui-sdk/core/rating";
 import { useFieldControl } from "../field/context.ts";
 import { provideInstance } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { readOnlyOf } from "../text-control.ts";
 import {
   useHandlePart,
@@ -99,7 +99,7 @@ export default function Rating($props: PartProps<RatingState> & {
 		<Part
 		  tag="div"
 		  part={wrapPart(root, fieldControl)}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		@const state = $slot.state as RatingState
 		  @for (let index of stars()) {
 		@key = index

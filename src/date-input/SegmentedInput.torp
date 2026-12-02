@@ -9,7 +9,7 @@ import type {
 } from "@ui-sdk/core/date-input";
 import { useFieldControl } from "../field/context.ts";
 import { provideInstance } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { readOnlyOf } from "../text-control.ts";
 import {
   useHandlePart,
@@ -75,7 +75,7 @@ export default function SegmentedInput($props: PartProps<DateInputState> &
 		<Part
 		  tag="div"
 		  part={wrapPart(root, group)}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		@const state = $slot.state as DateInputState
 		  @if ($slots?._) {
 		    <slot state={state} />

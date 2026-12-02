@@ -5,14 +5,14 @@ export default function LinkButtonApp() {
 	@render {
 		<Button>
 			<fill name="render">
-				<a href="/docs" {...$slot.props} onmount={$slot.attach}>Docs</a>
+				<a href="/docs" {...$slot.props}>Docs</a>
 			</fill>
 		</Button>
 		<Tabs defaultValue="a">
 			<TabsList>
 				<TabsTab value="a">
 					<fill name="render">
-						<a href="#a" {...$slot.props} onmount={$slot.attach}>
+						<a href="#a" {...$slot.props}>
 							<span>{$slot.state.selected ? "Selected" : "Not selected"}</span>
 						</a>
 					</fill>

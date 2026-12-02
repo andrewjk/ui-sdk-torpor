@@ -4,7 +4,7 @@ import {
   type SelectContentState,
 } from "@ui-sdk/core/select";
 import { claimOwnPart } from "../own-part.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import {
   portalTo,
@@ -69,7 +69,7 @@ export default function SelectContent($props: PartProps<SelectContentState> &
 		    <div {...viewport.slot()} onmount={(el: HTMLElement) => viewport.attach(el)}>  <Part
 		    tag="div"
 		    part={content}
-		    props={rest} slots={$slots}>
+		    props={rest} $slots={$slots}>
 		@const state = $slot.state as SelectContentState
 		<slot state={state}>
 		  @if (select.state.items) {<SelectItems items={state.items} />}
@@ -79,7 +79,7 @@ export default function SelectContent($props: PartProps<SelectContentState> &
 		      <Part
 		    tag="div"
 		    part={content}
-		    props={rest} slots={$slots}>
+		    props={rest} $slots={$slots}>
 		@const state = $slot.state as SelectContentState
 		<slot state={state}>
 		  @if (select.state.items) {<SelectItems items={state.items} />}

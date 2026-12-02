@@ -4,7 +4,7 @@ import {
   type TriggerMenuContentState,
 } from "@ui-sdk/core/trigger-menu";
 import { claimOwnPart } from "../own-part.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import {
   portalTo,
@@ -59,7 +59,7 @@ export default function TriggerMenuContent($props: PartProps<TriggerMenuContentS
 		  <Part
 		    tag="div"
 		    part={content}
-		    props={rest} slots={$slots}>
+		    props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		  <TriggerMenuList />
 		</slot>

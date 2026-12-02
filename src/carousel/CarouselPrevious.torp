@@ -3,7 +3,7 @@ import {
   type CarouselControlProps,
   type CarouselPreviousState,
 } from "@ui-sdk/core/carousel";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useControllerTarget } from "../popup.ts";
 import { plainPart, type PartProps } from "../use-primitive.ts";
 import Connected from "./CarouselConnected.torp";
@@ -27,7 +27,7 @@ export default function CarouselPrevious($props: PartProps<CarouselPreviousState
 		  @// A new carousel needs a new part, bound to its instance.
 
 		  @replace (carousel()!.instance.id) {
-		    <Connected owner={carousel()!} partName="previous" tag="button" {...rest} slots={$slots} />
+		    <Connected owner={carousel()!} partName="previous" tag="button" {...rest} $slots={$slots} />
 		  }
 		} else {
 		  @// Until the carousel it names mounts, a control outside the carousel is a plain element.
@@ -35,9 +35,7 @@ export default function CarouselPrevious($props: PartProps<CarouselPreviousState
 		  <Part
 		    tag="button"
 		    part={plainPart({ disabled: true }, { type: "button" })}
-		    props={rest} slots={$slots} />
+		    props={rest} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

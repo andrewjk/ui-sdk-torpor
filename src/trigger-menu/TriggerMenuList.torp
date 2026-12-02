@@ -2,7 +2,7 @@ import {
   triggerMenu,
   type TriggerMenuContentState,
 } from "@ui-sdk/core/trigger-menu";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 import TriggerMenuItems from "./TriggerMenuItems.torp";
@@ -15,7 +15,7 @@ export default function TriggerMenuList($props: PartProps<TriggerMenuContentStat
 	const list = usePart($context, triggerMenu, "list")
 
 	@render {
-		<Part tag="div" part={list} props={rest} slots={$slots}>
+		<Part tag="div" part={list} props={rest} $slots={$slots}>
 		@const state = $slot.state as TriggerMenuContentState
 		<slot state={state}>
 		  <TriggerMenuItems items={state.items} />

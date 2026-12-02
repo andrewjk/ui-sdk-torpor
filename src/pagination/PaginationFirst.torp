@@ -1,5 +1,5 @@
 import type { PaginationStepState } from "@ui-sdk/core/pagination";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { usePagination } from "./context.ts";
 
@@ -11,8 +11,6 @@ export default function PaginationFirst($props: PartProps<PaginationStepState>) 
 	const step = useHandlePart(pagination, "first")
 
 	@render {
-		<Part tag={pagination.tag()} part={step} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag={pagination.tag()} part={step} props={$props} $slots={$slots} />
 	}
 }

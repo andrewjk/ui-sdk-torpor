@@ -8,7 +8,7 @@ import {
   type CalendarValueChangeReason,
   type ISOMonth,
 } from "@ui-sdk/core/calendar";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { readOnlyOf } from "../text-control.ts";
 import {
   useHandlePart,
@@ -94,7 +94,7 @@ export default function Calendar($props: PartProps<CalendarState> &
 		<Part
 		  tag="div"
 		  part={root}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		  <div>
 		    <CalendarPrevious />

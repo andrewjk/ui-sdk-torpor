@@ -17,8 +17,6 @@ export default function ListboxItemIcon($props: PartProps<ListboxItemIconState> 
 	const item = ($context[ItemKey] as ItemContext | undefined)
 
 	@render {
-		<ItemIcon owner={listbox} partName="item-icon" {item} {...rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<ItemIcon owner={listbox} partName="item-icon" {item} {...rest} $slots={$slots} />
 	}
 }

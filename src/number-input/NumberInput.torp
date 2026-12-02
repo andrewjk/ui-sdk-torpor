@@ -7,7 +7,7 @@ import {
 } from "@ui-sdk/core/number-input";
 import { useControllerEntry } from "../controller-target.ts";
 import { useFieldControl, useFieldControlId } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { readOnlyOf } from "../text-control.ts";
 import {
   useHandlePart,
@@ -71,8 +71,6 @@ export default function NumberInput($props: PartProps<NumberInputState> &
 	const hidden = useHandlePart(numberInput, "hidden-input")
 
 	@render {
-		<Part tag="div" part={root} props={rest} slots={$slots} /><input {...hidden.slot()} onmount={(el: HTMLElement) => hidden.attach(el)} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={root} props={rest} $slots={$slots} /><input {...hidden.slot()} onmount={(el: HTMLElement) => hidden.attach(el)} />
 	}
 }

@@ -2,7 +2,7 @@ import type {
   HoverCardTriggerProps,
   HoverCardTriggerState,
 } from "@ui-sdk/core/hover-card";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import type { HoverCardContext } from "./context.ts";
 
@@ -19,8 +19,6 @@ export default function HoverCardTriggerBinding($props: PartProps<HoverCardTrigg
 	)
 
 	@render {
-		<Part tag="a" part={trigger} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="a" part={trigger} props={rest} $slots={$slots} />
 	}
 }

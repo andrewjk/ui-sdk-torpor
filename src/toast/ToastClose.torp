@@ -1,5 +1,5 @@
 import type { ToastButtonState, ToastCloseProps } from "@ui-sdk/core/toast";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useToast } from "./context.ts";
 
@@ -19,8 +19,6 @@ export default function ToastClose($props: PartProps<ToastButtonState> & ToastCl
 	}))
 
 	@render {
-		<Part tag="button" part={close} props={{ type: "button", ...rest }} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="button" part={close} props={{ type: "button", ...rest }} $slots={$slots} />
 	}
 }

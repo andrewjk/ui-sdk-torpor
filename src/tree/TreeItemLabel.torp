@@ -3,7 +3,7 @@ import {
   type TreeItemPartProps,
   type TreeItemState,
 } from "@ui-sdk/core/tree";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 import { useItem } from "./context.ts";
@@ -15,8 +15,6 @@ export default function TreeItemLabel($props: PartProps<TreeItemState> & TreeIte
 	const label = usePart($context, tree, "label", useItem($context).partProps)
 
 	@render {
-		<Part tag="span" part={label} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="span" part={label} props={$props} $slots={$slots} />
 	}
 }

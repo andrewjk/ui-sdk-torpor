@@ -6,7 +6,7 @@ import {
   type TextareaSubmitDetails,
 } from "@ui-sdk/core/input";
 import { useFieldControl } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   controlProps,
   elementProps,
@@ -97,7 +97,7 @@ export default function Textarea($props: TextPartProps<TextareaState> &
 		  <Part
 		    tag="textarea"
 		    part={bound}
-		    props={element()} slots={$slots}>
+		    props={element()} $slots={$slots}>
 		{controlled() ? $props.value : $props.defaultValue}
 		</Part>
 		} else {
@@ -106,7 +106,5 @@ export default function Textarea($props: TextPartProps<TextareaState> &
 		    {...bound.slot(element())} onmount={(el: HTMLElementTagNameMap["textarea"]) => { bound.attach(el); $run(() => (setDefault)(el)); $run(() => (toStart)(el)) }}>{controlled() ? $props.value : $props.defaultValue}</textarea
 		  >
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

@@ -14,7 +14,7 @@ import {
   type TreeValue,
   type TreeValueChangeReason,
 } from "@ui-sdk/core/tree";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { provideInstance } from "../instance.ts";
 import {
   useHandlePart,
@@ -185,7 +185,7 @@ export default function Tree<Mode extends TreeMode = 'single'>($props: PartProps
 		<Part
 		  tag="div"
 		  part={root}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		  @if (data()) {<TreeItems items={data()!} />}
 		</slot>

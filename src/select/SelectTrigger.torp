@@ -4,7 +4,7 @@ import {
   type SelectTriggerState,
 } from "@ui-sdk/core/select";
 import { useFieldControl } from "../field/context.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useControllerTarget } from "../popup.ts";
 import { plainPart, wrapPart, type PartProps } from "../use-primitive.ts";
 import type { SelectContext } from "./context.ts";
@@ -29,7 +29,7 @@ export default function SelectTrigger($props: PartProps<SelectTriggerState> & Se
 
 	@render {
 		@if (select()) {
-		  <TriggerBinding owner={select()!} {control} disabled={$props.disabled} {...rest} slots={$slots} />
+		  <TriggerBinding owner={select()!} {control} disabled={$props.disabled} {...rest} $slots={$slots} />
 		} else {
 		  @// Until the select it names mounts, a trigger outside the select is a plain button.
 
@@ -48,9 +48,7 @@ export default function SelectTrigger($props: PartProps<SelectTriggerState> & Se
 		      ),
 		      control
 		    )}
-		    props={rest} slots={$slots} />
+		    props={rest} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

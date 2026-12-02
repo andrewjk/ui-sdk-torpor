@@ -3,7 +3,7 @@ import {
   type WaterfallRowPartProps,
   type WaterfallRowState,
 } from "@ui-sdk/core/waterfall";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 import { useRow } from "./context.ts";
@@ -16,8 +16,6 @@ export default function WaterfallBar($props: PartProps<WaterfallRowState> & Wate
 	const part = usePart($context, waterfall, "bar", useRow($context).partProps)
 
 	@render {
-		<Part tag="div" {part} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" {part} props={$props} $slots={$slots} />
 	}
 }

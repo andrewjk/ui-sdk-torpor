@@ -1,6 +1,6 @@
 import type { FieldErrorProps, FieldErrorState } from "@ui-sdk/core/field";
 import { fieldOutsideErrorShown } from "@ui-sdk/core/renderer";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { outsidePart, useField } from "./context.ts";
 import { memo } from "../use-primitive.ts";
@@ -25,7 +25,7 @@ export default function FieldError($props: PartProps<FieldErrorState> & FieldErr
 
 	@render {
 		@if (shown()) {
-		  <Part tag="div" {part} props={rest} slots={$slots}>
+		  <Part tag="div" {part} props={rest} $slots={$slots}>
 		@const state = $slot.state as FieldErrorState
 		<slot state={state}>
 		{state.message}

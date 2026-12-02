@@ -13,8 +13,6 @@ import Segment from "./Segment.torp";
 export default function DateInputSegment($props: PartProps<DateInputSegmentState> & DateInputSegmentProps) {
 
 	@render {
-		<Segment primitive={dateInput} {...$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Segment primitive={dateInput} {...$props} $slots={$slots} />
 	}
 }

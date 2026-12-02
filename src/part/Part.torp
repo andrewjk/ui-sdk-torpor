@@ -1,0 +1,67 @@
+import type { PartBinding, SlotAttributes } from "../use-primitive.ts";
+
+// Boolean attributes the core writes as "", which a `render` fill's
+// component reads as options.
+const booleans = ["hidden", "disabled", "readonly", "required", "inert", "multiple"];
+
+// The props a `render` fill spreads on its element: the part's attributes,
+// with booleans as booleans, and an `onmount` that binds the element.
+function renderProps(attributes: SlotAttributes, attach: (el: HTMLElement) => void) {
+	const result: SlotAttributes = { ...attributes, onmount: attach };
+	for (const name of booleans) {
+		if (result[name] === "") {
+			result[name] = true;
+		}
+	}
+	return result;
+}
+
+/**
+ * Renders a part: its element with the part's attributes merged with the
+ * user's props, bound to the part, or the `render` fill, which receives
+ * `$slot.props` to spread on its element (with an `onmount` that binds it),
+ * `$slot.attach` and `$slot.state`. Content receives the state as
+ * `$slot.state`. A component passes its own slots on with `$slots={$slots}`;
+ * content written inside `<Part>` wins over them.
+ *
+ * @example
+ * <Part tag="button" part={tab} props={rest} $slots={$slots} />
+ *
+ * @example
+ * <Part tag="span" part={value} props={rest} $slots={$slots}>
+ * 	<slot state={$slot.state}>{$slot.state.text}</slot>
+ * </Part>
+ */
+export default function Part($props: {
+	/** The element to render, without a `render` fill. */
+	tag: string;
+	/** The part, from `usePart` or `useHandlePart`. */
+	part: PartBinding<any>;
+	/** The user's props, merged with the part's attributes. */
+	props?: Record<string, unknown>;
+}) {
+	@render {
+		@if ($slots?.render) {
+			<slot
+				name="render"
+				props={renderProps($props.part.slot($props.props), $props.part.attach)}
+				attach={$props.part.attach}
+				state={$props.part.state}
+			/>
+		} else if ($slots?._) {
+			<@element
+				self={$props.tag}
+				{...$props.part.slot($props.props)}
+				onmount={(el: HTMLElement) => $props.part.attach(el)}
+			>
+				<slot state={$props.part.state} />
+			</@element>
+		} else {
+			<@element
+				self={$props.tag}
+				{...$props.part.slot($props.props)}
+				onmount={(el: HTMLElement) => $props.part.attach(el)}
+			/>
+		}
+	}
+}

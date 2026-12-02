@@ -2,7 +2,7 @@ import type {
   PaginationLinkProps,
   PaginationLinkState,
 } from "@ui-sdk/core/pagination";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { usePagination } from "./context.ts";
 
@@ -21,7 +21,7 @@ export default function PaginationLink($props: PartProps<PaginationLinkState> & 
 		<Part
 		  tag={pagination.tag()}
 		  part={link}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		{$props.page}
 		</slot>

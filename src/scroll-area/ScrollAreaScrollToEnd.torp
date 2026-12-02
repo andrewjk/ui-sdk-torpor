@@ -2,7 +2,7 @@ import {
   scrollArea,
   type ScrollAreaScrollToEndState,
 } from "@ui-sdk/core/scroll-area";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -13,8 +13,6 @@ export default function ScrollAreaScrollToEnd($props: PartProps<ScrollAreaScroll
 	const part = usePart($context, scrollArea, "scroll-to-end")
 
 	@render {
-		<Part tag="button" {part} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="button" {part} props={$props} $slots={$slots} />
 	}
 }

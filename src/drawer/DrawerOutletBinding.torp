@@ -2,7 +2,7 @@ import type {
   DrawerOutletProps,
   DrawerOutletState,
 } from "@ui-sdk/core/drawer";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import type { DrawerContext } from "./context.ts";
 
@@ -18,8 +18,6 @@ export default function DrawerOutletBinding($props: PartProps<DrawerOutletState>
 	)
 
 	@render {
-		<Part tag="div" part={outlet} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={outlet} props={rest} $slots={$slots} />
 	}
 }

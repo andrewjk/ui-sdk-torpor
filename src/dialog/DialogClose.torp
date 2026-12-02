@@ -1,5 +1,5 @@
 import type { DialogCloseProps, DialogCloseState } from "@ui-sdk/core/dialog";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useDialog } from "./context.ts";
 
@@ -18,8 +18,6 @@ export default function DialogClose($props: PartProps<DialogCloseState> & Dialog
 	}))
 
 	@render {
-		<Part tag="button" part={close} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="button" part={close} props={rest} $slots={$slots} />
 	}
 }

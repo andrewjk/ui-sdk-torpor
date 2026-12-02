@@ -2,7 +2,7 @@ import {
   label as labelPrimitive,
   type LabelOptions,
 } from "@ui-sdk/core/label";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import {
   useHandlePart,
   usePrimitive,
@@ -22,8 +22,6 @@ export default function Label($props: PartProps & LabelOptions) {
 	const root = useHandlePart(label, "root")
 
 	@render {
-		<Part tag="label" part={root} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="label" part={root} props={rest} $slots={$slots} />
 	}
 }

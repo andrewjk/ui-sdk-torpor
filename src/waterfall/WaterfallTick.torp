@@ -3,7 +3,7 @@ import {
   type WaterfallTimeProps,
   type WaterfallTimeState,
 } from "@ui-sdk/core/waterfall";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -16,7 +16,7 @@ export default function WaterfallTick($props: PartProps<WaterfallTimeState> & Wa
 	const tick = usePart($context, waterfall, "tick", () => ({ time: $props.time }))
 
 	@render {
-		<Part tag="span" part={tick} props={rest} slots={$slots}>
+		<Part tag="span" part={tick} props={rest} $slots={$slots}>
 		@const state = $slot.state as WaterfallTimeState
 		<slot state={state}>
 		{state.label}

@@ -3,7 +3,7 @@ import {
   type AccordionHeaderProps,
   type AccordionHeaderState,
 } from "@ui-sdk/core/accordion";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 import { useItemValue } from "./context.ts";
@@ -16,8 +16,6 @@ export default function AccordionHeader($props: PartProps<AccordionHeaderState> 
 	const header = usePart($context, accordion, "header", () => ({ value: value() }))
 
 	@render {
-		<Part tag="h3" part={header} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="h3" part={header} props={$props} $slots={$slots} />
 	}
 }

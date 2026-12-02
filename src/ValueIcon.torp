@@ -1,4 +1,4 @@
-import Part from "./part/Part.ts";
+import Part from "./part/Part.torp";
 import {
 	type PartBinding,
 	type PartProps,

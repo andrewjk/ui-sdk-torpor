@@ -3,7 +3,7 @@ import {
   type MenuTriggerProps,
   type MenuTriggerState,
 } from "@ui-sdk/core/menu";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useControllerTarget } from "../popup.ts";
 import { plainPart, type PartProps } from "../use-primitive.ts";
 import type { MenuContext } from "./context.ts";
@@ -32,7 +32,7 @@ export default function MenuTrigger($props: PartProps<MenuTriggerState> & MenuTr
 		    focusableWhenDisabled={$props.focusableWhenDisabled}
 		    payload={$props.payload}
 		    shortcut={$props.shortcut}
-		    {...rest} slots={$slots}
+		    {...rest} $slots={$slots}
 		  />
 		} else {
 		  @// Until the menu it names mounts, a trigger outside the menu is a plain button.
@@ -47,9 +47,7 @@ export default function MenuTrigger($props: PartProps<MenuTriggerState> & MenuTr
 		        "aria-disabled": ($props.disabled && $props.focusableWhenDisabled) || undefined,
 		      }
 		    )}
-		    props={rest} slots={$slots} />
+		    props={rest} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

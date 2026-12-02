@@ -5,7 +5,7 @@ import {
   type TogglePressedChangeReason,
   type ToggleState,
 } from "@ui-sdk/core/toggle";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { provideInstance } from "../instance.ts";
 import { useToolbarScope } from "../toolbar-context.ts";
 import {
@@ -67,8 +67,6 @@ export default function Toggle($props: PartProps<ToggleState> & {
 	const root = useHandlePart(toggle, "root")
 
 	@render {
-		<Part tag="button" part={root} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="button" part={root} props={rest} $slots={$slots} />
 	}
 }

@@ -1,5 +1,5 @@
 import type { CalendarGridState } from "@ui-sdk/core/calendar";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import CalendarWeekdays from "./CalendarWeekdays.torp";
 import CalendarWeeks from "./CalendarWeeks.torp";
@@ -36,7 +36,7 @@ export default function CalendarGrid($props: PartProps<CalendarGridState> & {
 		<Part
 		  tag="table"
 		  part={grid}
-		  props={rest} slots={$slots}>
+		  props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		  <CalendarWeekdays />
 		  <CalendarWeeks />

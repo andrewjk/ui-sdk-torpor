@@ -1,5 +1,5 @@
 import type { CalendarDayState } from "@ui-sdk/core/calendar";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useCalendar, useOptionalGrid } from "./context.ts";
 
@@ -19,7 +19,7 @@ export default function CalendarDay($props: PartProps<CalendarDayState> & {
 	}))
 
 	@render {
-		<Part tag="td" part={day} props={rest} slots={$slots}>
+		<Part tag="td" part={day} props={rest} $slots={$slots}>
 		@const state = $slot.state as CalendarDayState
 		<slot state={state}>
 		{state.label}

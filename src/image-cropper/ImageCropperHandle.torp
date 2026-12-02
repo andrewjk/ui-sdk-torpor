@@ -4,7 +4,7 @@ import {
   type ImageCropperHandleState,
 } from "@ui-sdk/core/image-cropper";
 import { usePart } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import type { PartProps } from "../use-primitive.ts";
 
 /**
@@ -17,8 +17,6 @@ export default function ImageCropperHandle($props: PartProps<ImageCropperHandleS
 	const handle = usePart($context, imageCropper, "handle", () => ({ id, position: $props.position }))
 
 	@render {
-		<Part tag="div" part={handle} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={handle} props={rest} $slots={$slots} />
 	}
 }

@@ -1,4 +1,4 @@
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart } from "../use-primitive.ts";
 import CalendarWeekday from "./CalendarWeekday.torp";
 import { useCalendar, useCalendarGrid } from "./context.ts";

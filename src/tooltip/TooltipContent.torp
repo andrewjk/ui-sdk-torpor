@@ -3,7 +3,7 @@ import {
   type TooltipContentProps,
   type TooltipContentState,
 } from "@ui-sdk/core/tooltip";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import {
   portalTo,
@@ -49,8 +49,6 @@ export default function TooltipContent<Payload = unknown>($props: PartProps<Tool
 		<Part
 		  tag="div"
 		  part={content}
-		  props={rest as PartProps<TooltipContentState>} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		  props={rest as PartProps<TooltipContentState>} $slots={$slots} />
 	}
 }

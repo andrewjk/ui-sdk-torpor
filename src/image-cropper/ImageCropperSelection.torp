@@ -3,7 +3,7 @@ import {
   type ImageCropperState,
 } from "@ui-sdk/core/image-cropper";
 import { usePart } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import type { PartProps } from "../use-primitive.ts";
 
 /**
@@ -15,8 +15,6 @@ export default function ImageCropperSelection($props: PartProps<ImageCropperStat
 	const part = usePart($context, imageCropper, "selection")
 
 	@render {
-		<Part tag="div" {part} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" {part} props={$props} $slots={$slots} />
 	}
 }

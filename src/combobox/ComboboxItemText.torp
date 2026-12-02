@@ -3,7 +3,7 @@ import {
 	type ComboboxItemTextState,
 } from "@ui-sdk/core/combobox";
 import { useHandle } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { memo, type PartProps, useHandlePart, wrapPart } from "../use-primitive.ts";
 import { type ItemContext, ItemKey } from "./context.ts";
 
@@ -59,7 +59,7 @@ export default function ComboboxItemText($props: PartProps<ComboboxItemTextState
 	};
 
 	@render {
-		<Part tag="span" part={wrapPart(part, undefined, learn)} props={$props} slots={$slots}>
+		<Part tag="span" part={wrapPart(part, undefined, learn)} props={$props} $slots={$slots}>
 			@if ($slots?._ && !searching()) {
 				<slot state={$slot.state} />
 			} else {

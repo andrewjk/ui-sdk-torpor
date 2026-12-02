@@ -4,7 +4,7 @@ import {
   type AutocompleteContentState,
 } from "@ui-sdk/core/autocomplete";
 import { claimOwnPart } from "../own-part.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandle } from "../instance.ts";
 import {
   portalTo,
@@ -69,7 +69,7 @@ export default function AutocompleteContent($props: PartProps<AutocompleteConten
 
 		@if (content.present) {
 		  @if (viewport.present) {
-		    <div {...viewport.slot()} onmount={(el: HTMLElement) => viewport.attach(el)}>  <Part tag="div" part={content} props={rest} slots={$slots}>
+		    <div {...viewport.slot()} onmount={(el: HTMLElement) => viewport.attach(el)}>  <Part tag="div" part={content} props={rest} $slots={$slots}>
 		@const state = $slot.state as AutocompleteContentState
 		  @if (header.present) {<div {...header.slot()} onmount={(el: HTMLElementTagNameMap["div"]) => { header.attach(el); $run(() => (recordHeader)(el)) }}></div>}
 		  @if ($slots?._) {
@@ -79,7 +79,7 @@ export default function AutocompleteContent($props: PartProps<AutocompleteConten
 		  }
 		</Part></div>
 		  } else {
-		      <Part tag="div" part={content} props={rest} slots={$slots}>
+		      <Part tag="div" part={content} props={rest} $slots={$slots}>
 		@const state = $slot.state as AutocompleteContentState
 		  @if (header.present) {<div {...header.slot()} onmount={(el: HTMLElementTagNameMap["div"]) => { header.attach(el); $run(() => (recordHeader)(el)) }}></div>}
 		  @if ($slots?._) {

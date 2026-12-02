@@ -39,7 +39,7 @@ import {
 	yieldToAuthor,
 } from "@ui-sdk/core/renderer";
 import { trackBindable } from "./bindable.ts";
-import { $cache, $peek, $run, $unwrap, $watch } from "@torpor/view";
+import { $cache, $peek, $raw, $run, $unwrap, $watch } from "@torpor/view";
 
 /**
  * What `usePrimitive` returns, and what a component puts in context for its parts.
@@ -245,7 +245,7 @@ function usePrimitive<P extends Primitive>(
 			instance.setOptions(next);
 		});
 	});
-	return opaque({
+	return $raw({
 		instance,
 		// Read when used, since reading it wakes an asleep instance.
 		get api() {
@@ -256,18 +256,6 @@ function usePrimitive<P extends Primitive>(
 			return instance.get() as TypesOf<P>["state"];
 		},
 	});
-}
-
-/** A class, so Torpor's `$watch` doesn't wrap what has its prototype. */
-class Opaque {}
-
-/**
- * Keeps `object` as it is when it passes through props or reactive state:
- * Torpor deep-watches plain objects, and the core's instances hold internal
- * state that a proxy would hide.
- */
-function opaque<T extends object>(object: T): T {
-	return Object.setPrototypeOf(object, Opaque.prototype) as T;
 }
 
 /**
@@ -608,18 +596,20 @@ function useHandlePart<P extends Primitive, S extends SlotName<P>>(
 			return currentAttrs();
 		},
 		get state() {
-			return (stateProxy ??= new Proxy(opaque({}) as StateOf<P, S>, {
-				get(_, property) {
-					ticks.state;
-					delivery();
-					const current = instanceOf().part(name, props());
-					snapshot = $peek(() => partState(current)) as Record<string, unknown>;
-					if (typeof property === "string") {
-						(read ??= new Set()).add(property);
-					}
-					return snapshot[property as string];
-				},
-			}));
+			return (stateProxy ??= $raw(
+				new Proxy({} as StateOf<P, S>, {
+					get(_, property) {
+						ticks.state;
+						delivery();
+						const current = instanceOf().part(name, props());
+						snapshot = $peek(() => partState(current)) as Record<string, unknown>;
+						if (typeof property === "string") {
+							(read ??= new Set()).add(property);
+						}
+						return snapshot[property as string];
+					},
+				}),
+			));
 		},
 		slot(attributes = emptyObject) {
 			user = attributes;
@@ -664,7 +654,7 @@ function useHandlePart<P extends Primitive, S extends SlotName<P>>(
 			});
 		},
 	};
-	return opaque(part);
+	return $raw(part);
 }
 
 /**
@@ -689,7 +679,7 @@ function plainPart<State>(
 	defaults: Record<string, unknown> = {},
 	attach: (el: HTMLElement) => void = noop,
 ): PartBinding<State> {
-	return opaque({
+	return $raw({
 		slot: (user: Record<string, unknown> = emptyObject) => ({ ...defaults, ...user }),
 		attach,
 		state,
@@ -729,7 +719,7 @@ function wrapPart<State>(
 	if (!wrap && !attach) {
 		return part;
 	}
-	return opaque({
+	return $raw({
 		slot: (user?: Record<string, unknown>) => (wrap ? wrap(part.slot(user)) : part.slot(user)),
 		attach: attach
 			? (el) => {

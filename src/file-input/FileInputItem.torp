@@ -1,6 +1,6 @@
 import { fileInput, type FileInputItemState } from "@ui-sdk/core/file-input";
 import { fileKey } from "@ui-sdk/core/renderer";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 import { FileKey, useItemFile } from "./context.ts";
@@ -22,8 +22,6 @@ export default function FileInputItem($props: PartProps<FileInputItemState> & {
 	}))
 
 	@render {
-		<Part tag="div" part={item} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={item} props={rest} $slots={$slots} />
 	}
 }

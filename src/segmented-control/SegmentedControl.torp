@@ -8,7 +8,7 @@ import {
 } from "@ui-sdk/core/segmented-control";
 import { useFieldControl } from "../field/context.ts";
 import { provideInstance } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { readOnlyOf } from "../text-control.ts";
 import {
   useHandlePart,
@@ -84,8 +84,6 @@ export default function SegmentedControl<T extends string = string>($props: Part
 	)
 
 	@render {
-		<Part tag="div" part={wrapPart(root, fieldControl)} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="div" part={wrapPart(root, fieldControl)} props={rest} $slots={$slots} />
 	}
 }

@@ -11,7 +11,7 @@ import {
   type WaterfallState,
   type WaterfallValueChangeReason,
 } from "@ui-sdk/core/waterfall";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { provideInstance } from "../instance.ts";
 import {
   useHandlePart,
@@ -117,7 +117,7 @@ export default function Waterfall($props: PartProps<WaterfallState> & {
 	})
 
 	@render {
-		<Part tag="div" part={root} props={rest} slots={$slots}>
+		<Part tag="div" part={root} props={rest} $slots={$slots}>
 		<slot state={$slot.state}>
 		  @for (let span of spans()) {
 		@key = span.value

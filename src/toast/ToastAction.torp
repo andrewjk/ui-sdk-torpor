@@ -1,5 +1,5 @@
 import type { ToastActionProps, ToastButtonState } from "@ui-sdk/core/toast";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import Content from "./Content.torp";
 import { useToast } from "./context.ts";
@@ -34,7 +34,7 @@ export default function ToastAction($props: PartProps<ToastButtonState> & ToastA
 		    {part}
 		    props={{
 		      ...(href() ? { href: href() } : { type: "button" }),
-		      ...rest }} slots={$slots}>
+		      ...rest }} $slots={$slots}>
 		<slot state={$slot.state}>
 		@if (action()) {<Content
 		      content={action()!.label}

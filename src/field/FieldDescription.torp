@@ -1,5 +1,5 @@
 import type { FieldDescriptionState } from "@ui-sdk/core/field";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import {
   DescribedKey,
@@ -25,8 +25,6 @@ export default function FieldDescription($props: PartProps<FieldDescriptionState
 	  : outsidePart("description")
 
 	@render {
-		<Part tag="p" part={description} props={$props} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag="p" part={description} props={$props} $slots={$slots} />
 	}
 }

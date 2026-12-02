@@ -1,5 +1,5 @@
 import type { CalendarWeekdayState } from "@ui-sdk/core/calendar";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useCalendar, useCalendarGrid } from "./context.ts";
 
@@ -22,7 +22,7 @@ export default function CalendarWeekday($props: PartProps<CalendarWeekdayState> 
 		<Part
 		  tag="th"
 		  part={weekday}
-		  props={{ scope: "col", ...rest }} slots={$slots}>
+		  props={{ scope: "col", ...rest }} $slots={$slots}>
 		@const state = $slot.state as CalendarWeekdayState
 		<slot state={state}>
 		{state.label}

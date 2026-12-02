@@ -1,6 +1,6 @@
 import type { Primitive } from "@ui-sdk/core";
 import { provideInstance, usePart } from "../instance.ts";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePrimitive } from "../use-primitive.ts";
 import { ownNames, type PartConfig, rootOptions, slotPropsOf } from "./schema.ts";
 
@@ -29,7 +29,7 @@ export default function SchemaPart($props: { config: PartConfig; props: Record<s
 		@if (!part) {
 			<slot />
 		} else if (part.present) {
-			<Part tag={tag!} part={part} props={rest} slots={$slots} />
+			<Part tag={tag!} part={part} props={rest} $slots={$slots} />
 		}
 	}
 }

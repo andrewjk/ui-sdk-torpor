@@ -1,5 +1,5 @@
 import type { DialogBackdropState } from "@ui-sdk/core/dialog";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { portalTo, usePopupContainer } from "../popup.ts";
 import { useHandlePart, type PartProps } from "../use-primitive.ts";
 import { useDialog } from "./context.ts";
@@ -19,9 +19,7 @@ export default function DialogBackdrop($props: PartProps<DialogBackdropState>) {
 
 	@render {
 		@if (backdrop.present) {
-		  <Part tag="div" part={backdrop} props={$props} slots={$slots} />
+		  <Part tag="div" part={backdrop} props={$props} $slots={$slots} />
 		}
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
 	}
 }

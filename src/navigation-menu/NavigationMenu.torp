@@ -5,7 +5,7 @@ import {
   type NavigationMenuState,
   type NavigationMenuValueChangeReason,
 } from "@ui-sdk/core/navigation-menu";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { findHandle, provideInstance } from "../instance.ts";
 import type { PopupContainer } from "../popup.ts";
 import {
@@ -90,8 +90,6 @@ export default function NavigationMenu<T extends string = string>($props: PartPr
 	const root = useHandlePart(menu, "root")
 
 	@render {
-		<Part tag={parent ? "div" : "nav"} part={root} props={rest} slots={$slots} />
-		@// HACK: Torpor declares $slots only beside a <slot>
-		@if ($slots?.__never) { <slot /> }
+		<Part tag={parent ? "div" : "nav"} part={root} props={rest} $slots={$slots} />
 	}
 }

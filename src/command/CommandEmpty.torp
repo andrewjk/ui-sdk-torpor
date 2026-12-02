@@ -1,5 +1,5 @@
 import { command, type CommandEmptyState } from "@ui-sdk/core/command";
-import Part from "../part/Part.ts";
+import Part from "../part/Part.torp";
 import { usePart } from "../instance.ts";
 import type { PartProps } from "../use-primitive.ts";
 
@@ -11,7 +11,7 @@ export default function CommandEmpty($props: PartProps<CommandEmptyState>) {
 	const empty = usePart($context, command, "empty")
 
 	@render {
-		<Part tag="div" part={empty} props={rest} slots={$slots}>
+		<Part tag="div" part={empty} props={rest} $slots={$slots}>
 		@const state = $slot.state as CommandEmptyState
 		  @if (state.empty) {<slot state={state} />}
 		</Part>

@@ -21,7 +21,7 @@ export default function TreeItems($props: { items: TreeItemData[] }) {
 				@if (item.href) {
 					<TreeItemLabel href={item.href}>
 						<fill name="render">
-							<a {...$slot.props} onmount={$slot.attach}>{item.label}</a>
+							<a {...$slot.props}>{item.label}</a>
 						</fill>
 					</TreeItemLabel>
 				} else {
