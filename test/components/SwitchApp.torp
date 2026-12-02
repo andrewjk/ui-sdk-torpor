@@ -5,7 +5,7 @@ export default function SwitchApp() {
 
 	@render {
 		<form>
-			<Switch &checked={$state.checked} name="wifi" aria-label="Wi-Fi">
+			<Switch &{$state.checked} name="wifi" aria-label="Wi-Fi">
 				<SwitchThumb />
 			</Switch>
 		</form>

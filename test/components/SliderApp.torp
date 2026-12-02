@@ -4,7 +4,7 @@ export default function SliderApp() {
 	let $state = $watch({ value: 50 as number | number[] });
 
 	@render {
-		<Slider &value={$state.value} min={0} max={100} step={10} name="volume">
+		<Slider &{$state.value} min={0} max={100} step={10} name="volume">
 			<SliderControl>
 				<SliderTrack>
 					<SliderIndicator />

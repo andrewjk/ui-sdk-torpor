@@ -11,7 +11,7 @@ export default function DialogApp($props: { log?: (open: boolean) => void }) {
 	let $state = $watch({ open: false });
 
 	@render {
-		<Dialog &open={$state.open} onOpenChange={(open: boolean) => $props.log?.(open)}>
+		<Dialog &{$state.open} onOpenChange={(open: boolean) => $props.log?.(open)}>
 			<DialogTrigger>Open dialog</DialogTrigger>
 			<DialogContent>
 				<DialogTitle>Settings</DialogTitle>

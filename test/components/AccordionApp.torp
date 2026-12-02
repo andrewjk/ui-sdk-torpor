@@ -10,7 +10,7 @@ export default function AccordionApp($props: { multiple?: boolean }) {
 	let $state = $watch({ value: [] as string[] });
 
 	@render {
-		<Accordion &value={$state.value} multiple={$props.multiple}>
+		<Accordion &{$state.value} multiple={$props.multiple}>
 			<AccordionItem value="one">
 				<AccordionHeader>
 					<AccordionTrigger>Header 1</AccordionTrigger>

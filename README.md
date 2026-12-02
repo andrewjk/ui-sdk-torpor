@@ -125,7 +125,7 @@ export default function Search() {
 
 The components and their props are the same as in the other adapters. What changes is Torpor's syntax:
 
-- A bound value is `&value={$state.value}`, like Svelte's `bind:value`.
+- A bound value is `&value={$state.value}`, like Svelte's `bind:value`, or `&{$state.value}` when the names match.
 - A part's `render` prop is a `render` fill. It receives `$slot.props` to spread on your own element, with an `onmount` that binds it, and `$slot.state`:
 
   ```torp

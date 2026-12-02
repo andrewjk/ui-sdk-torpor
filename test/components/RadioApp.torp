@@ -4,7 +4,7 @@ export default function RadioApp() {
 	let $state = $watch({ value: "b" });
 
 	@render {
-		<RadioGroup &value={$state.value} name="size" aria-label="Size">
+		<RadioGroup &{$state.value} name="size" aria-label="Size">
 			<Radio value="a">Small</Radio>
 			<Radio value="b">Medium</Radio>
 			<Radio value="c">Large</Radio>

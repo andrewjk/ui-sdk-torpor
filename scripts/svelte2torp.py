@@ -907,14 +907,14 @@ def convert_tag(tag, names, report, path):
         if m2 and body[i - 1 : i] in " \t\n":
             kind, attr = m2.groups()
             if kind == "bind":
-                # A bare `&value` is a literal attribute in Torpor, so the
-                # shorthand `bind:value` gets its value written out, read
-                # from the props like any other expression
+                # Svelte's shorthand `bind:value` becomes Torpor's
+                # `&{$props.value}`, which binds the attribute named by the
+                # value's last part
                 rest = body[i + len(m2.group(0)) :]
                 if re.match(r"\s*=", rest):
                     out.append("&" + attr)
                 else:
-                    out.append("&" + attr + "={" + rewrite_code(attr, names) + "}")
+                    out.append("&{" + rewrite_code(attr, names) + "}")
             else:
                 report.todo(path, f"a {kind}: directive")
                 out.append(m2.group(0))

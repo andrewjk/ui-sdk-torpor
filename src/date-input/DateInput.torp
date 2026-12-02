@@ -24,7 +24,7 @@ export default function DateInput($props: PartProps<DateInputState> &
 		<SegmentedInput
 		  primitive={dateInput}
 		  Segment={DateInputSegment}
-		  &value={$props.value}
+		  &{$props.value}
 		  {...rest} $slots={$slots}
 		/>
 	}
