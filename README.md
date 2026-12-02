@@ -135,9 +135,8 @@ component with a Vite SSR server and hydrates it with the client build.
   parts' attributes (roles, ids, ARIA), spread by `<Part>`. On the client,
   `<Part>` writes them after its element mounts, and again when they change,
   with the core's `applyAttrs`: a spread would replace the whole `style`
-  attribute, which the core's own channels write too. Torpor has no flag for
-  the server, so the adapter tells by an export only Torpor's server runtime
-  has. The upstream `*-ssr` tests weren't ported.
+  attribute, which the core's own channels write too. The adapter tells which
+  side it's on by Torpor's `isServer`. The upstream `*-ssr` tests weren't ported.
 - **Ids come from Torpor's `$id()`** in place of Svelte's `$props.id()`, so
   they match between the server and the client.
 - **`render` snippets are `as`.** Svelte parts take a `render` snippet to

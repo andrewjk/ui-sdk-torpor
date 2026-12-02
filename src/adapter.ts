@@ -34,8 +34,7 @@ import {
 	takeOwnId,
 	yieldToAuthor,
 } from "@ui-sdk/core/renderer";
-import * as view from "@torpor/view";
-import { $cache, $peek, $run, $unwrap, $watch } from "@torpor/view";
+import { $cache, $peek, $run, $unwrap, $watch, isServer } from "@torpor/view";
 
 /** A component's `$context`, which `provideInstance` and `usePart` read and write. */
 type Context = Record<PropertyKey, any>;
@@ -87,10 +86,6 @@ type PartBinding<State = unknown> = {
 const emptyObject: Record<string, unknown> = Object.freeze({});
 const emptyProps = () => emptyObject;
 const noop = () => {};
-// Whether this is Torpor's server runtime, which the server build resolves
-// `@torpor/view` to. HACK: Torpor has no flag for it, so this looks for an
-// export only the server runtime has.
-const onServer = "t_render_context" in view;
 // The framework attaches every listener, so the user's can run first and
 // `preventDefault()` the built-in behavior, as in the Svelte renderer.
 const refOptions = { by: "framework", attaches: "all" } as const;
@@ -332,7 +327,7 @@ function useHandlePart<P extends Primitive, S extends SlotName<P>>(
 			return $peek(() => partState(part)) as StateOf<P, S>;
 		},
 		serverAttrs(user, omit) {
-			if (!onServer) {
+			if (!isServer) {
 				return undefined;
 			}
 			const part = $peek(partOf);
@@ -530,7 +525,7 @@ function plainPart<State>(state: State): PartBinding<State> {
 		present: true,
 		attrs: {},
 		state,
-		serverAttrs: (user, omit) => (onServer ? mergeAttrs(readUser(user, omit), {}) : undefined),
+		serverAttrs: (user, omit) => (isServer ? mergeAttrs(readUser(user, omit), {}) : undefined),
 		attach(el, user, omit) {
 			// The element's region owns the effect, so it stops when the element goes.
 			$run(() => {
