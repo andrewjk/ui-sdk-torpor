@@ -1,0 +1,24 @@
+import { select as selectPrimitive } from "@ui-sdk/core/select";
+import { selectItemIcons } from "@ui-sdk/core/renderer";
+import type { PartProps } from "../use-primitive.ts";
+import ValueIcon from "../ValueIcon.torp";
+import type { SelectContext } from "./context.ts";
+import { findHandle } from "../instance.ts";
+
+/**
+ * The selected item's icon, copied from its `SelectItemIcon`, like before
+ * the value in the trigger. Rendered while one item is selected and it has an icon.
+ */
+export default function SelectValueIcon($props: PartProps) {
+	const rest = $rest($props);
+	const select = (findHandle($context, selectPrimitive) as SelectContext | undefined)
+	select?.instance.use(selectItemIcons)
+
+	@render {
+		@if (select) {
+		  <ValueIcon owner={select} {...rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,53 @@
+import {
+  popover as popoverPrimitive,
+  type PopoverShortcutProps,
+  type PopoverShortcutState,
+} from "@ui-sdk/core/popover";
+import type { PartProps } from "../use-primitive.ts";
+import {
+  TriggerKey,
+  type PopoverContext,
+  type TriggerContext,
+} from "./context.ts";
+import ShortcutBinding from "./PopoverShortcutBinding.torp";
+import { findHandle } from "../instance.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * Shows a trigger's shortcut, like ⌘I, inside the trigger. Hidden from
+ * screen readers, which hear aria-keyshortcuts.
+ */
+export default function PopoverShortcut($props: PartProps<PopoverShortcutState> & PopoverShortcutProps) {
+	const rest = $rest($props, "shortcut");
+	const context = (findHandle($context, popoverPrimitive) as PopoverContext | undefined)
+	const trigger = ($context[TriggerKey] as TriggerContext | undefined)
+	if (!context && !trigger) {
+	  throw new Error("Popover parts must be used inside <Popover>.")
+	}
+	// A trigger outside the popover finds it through its controller only on the
+	// client. Until mounted, its shortcut renders nothing, as on the server, so
+	// hydration matches.
+	const mounted$ = $watch({ value: !!context })
+	$onmount(() => {
+		$run(() => {
+	  mounted$.value = true
+	});
+	})
+	const popover = memo(() =>
+	  context ?? (mounted$.value ? trigger?.popover() : undefined)
+	)
+
+	@render {
+		@// Inside a trigger whose popover hasn't mounted yet, there's no shortcut to show.
+
+		@if (popover()) {
+		  <ShortcutBinding
+		    owner={popover()!}
+		    shortcut={$props.shortcut ?? trigger?.shortcut()}
+		    {...rest} slots={$slots}
+		  />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,16 @@
+import { type PrimitiveHandle, useHandlePart } from "./use-primitive.ts";
+
+/**
+ * One hidden input per selected value of a list with `multiple`, keyed by
+ * the value. `owner` is read once.
+ */
+export default function ValueInput($props: { owner: PrimitiveHandle<any>; value: string }) {
+	const input = useHandlePart<any, string>($props.owner, "value-input", () => ({
+		id: $props.value,
+		value: $props.value,
+	}));
+
+	@render {
+		<input {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)} />
+	}
+}

@@ -1,0 +1,56 @@
+import {
+  tooltip as tooltipPrimitive,
+  type TooltipContentProps,
+  type TooltipContentState,
+} from "@ui-sdk/core/tooltip";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import {
+  portalTo,
+  providePopupContainer,
+  usePopupContainer,
+  type PopupContainer,
+} from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ContainerKey, type ContainerContext } from "./context.ts";
+
+/**
+ * The tooltip itself, positioned against its trigger.
+ * Always in the page, hidden while closed, so the trigger can point at it.
+ */
+export default function TooltipContent<Payload = unknown>($props: PartProps<TooltipContentState<Payload>> &
+  TooltipContentProps & {
+    /** Renders the popup into this element instead of in place. */
+    container?: PopupContainer
+  }) {
+	const rest = $rest($props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "arrowPadding", "anchor", "container");
+	const tooltip = useHandle($context, tooltipPrimitive)
+	const fromRoot = ($context[ContainerKey] as ContainerContext | undefined)
+	const target = usePopupContainer($context, () => $props.container ?? fromRoot?.())
+	providePopupContainer($context, target)
+	const content = useHandlePart(
+	  tooltip,
+	  "content",
+	  () => ({
+	    side: $props.side,
+	    align: $props.align,
+	    sideOffset: $props.sideOffset,
+	    alignOffset: $props.alignOffset,
+	    collisionPadding: $props.collisionPadding,
+	    arrowPadding: $props.arrowPadding,
+	    anchor: $props.anchor,
+	  }),
+	  portalTo(target)
+	)
+
+	@render {
+		@// The payload's type is the app's, from `Payload`; the part hands its state on as it is.
+
+		<Part
+		  tag="div"
+		  part={content}
+		  props={rest as PartProps<TooltipContentState>} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

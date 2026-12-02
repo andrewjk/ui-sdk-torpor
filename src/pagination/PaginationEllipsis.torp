@@ -1,0 +1,26 @@
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { usePagination } from "./context.ts";
+
+/**
+ * A gap in the range. Hidden from screen readers, since the links around it
+ * say which pages there are. Shows "…" unless it has content.
+ */
+export default function PaginationEllipsis($props: PartProps<{}>) {
+	const rest = $rest($props);
+	const ellipsis = useHandlePart(
+	  usePagination($context, "PaginationEllipsis"),
+	  "ellipsis"
+	)
+
+	@render {
+		<Part
+		  tag="span"
+		  part={ellipsis}
+		  props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		…
+		</slot>
+		</Part>
+	}
+}

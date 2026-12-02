@@ -1,0 +1,31 @@
+import {
+  combobox as comboboxPrimitive,
+  type ComboboxChipsOverflowState,
+} from "@ui-sdk/core/combobox";
+import { comboboxChips } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+
+/**
+ * How many chips don't fit on the chips' line, once some collapse. Rendering
+ * it inside `ComboboxChips` turns collapsing on. Without content, "+2 more".
+ */
+export default function ComboboxChipsOverflow($props: PartProps<ComboboxChipsOverflowState>) {
+	const rest = $rest($props);
+	const combobox = useHandle($context, comboboxPrimitive)
+	combobox.instance.use(comboboxChips)
+	const overflow = useHandlePart(combobox, "chips-overflow")
+
+	@render {
+		<Part
+		  tag="span"
+		  part={overflow}
+		  props={rest} slots={$slots}>
+		@const state = $slot.state as ComboboxChipsOverflowState
+		<slot state={state}>
+		+{state.count} more
+		</slot>
+		</Part>
+	}
+}

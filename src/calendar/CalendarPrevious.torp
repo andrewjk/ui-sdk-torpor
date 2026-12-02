@@ -1,0 +1,23 @@
+import type { CalendarStepState } from "@ui-sdk/core/calendar";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useCalendar } from "./context.ts";
+
+/**
+ * Shows the month before. Named "Previous month"; pass `aria-label` in another language.
+ */
+export default function CalendarPrevious($props: PartProps<CalendarStepState>) {
+	const rest = $rest($props);
+	const step = useHandlePart(useCalendar($context, "CalendarPrevious"), "previous")
+
+	@render {
+		<Part
+		  tag="button"
+		  part={step}
+		  props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		‹
+		</slot>
+		</Part>
+	}
+}

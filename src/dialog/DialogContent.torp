@@ -1,0 +1,56 @@
+import type {
+  DialogContentProps,
+  DialogContentState,
+} from "@ui-sdk/core/dialog";
+import Part from "../part/Part.ts";
+import {
+  portalTo,
+  providePopupContainer,
+  usePopupContainer,
+  type PopupContainer,
+} from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useDialog } from "./context.ts";
+
+/**
+ * The dialog itself, named by its title and described by its description.
+ */
+export default function DialogContent<Payload = unknown>($props: PartProps<DialogContentState<Payload>> &
+  DialogContentProps & {
+    /** Renders the popup into this element instead of in place. */
+    container?: PopupContainer
+  }) {
+	const rest = $rest($props, "initialFocus", "finalFocus", "keepMounted", "inline", "container");
+	const dialog = useDialog($context)
+	const target = usePopupContainer($context, () => $props.container ?? dialog.container())
+	providePopupContainer($context, target)
+	// Presented as a sheet, the content sits in a full-screen viewport, which is
+	// what moves into the container and the top layer. An alert dialog never
+	// presents as a sheet, so it has no viewport to bind.
+	const viewport = dialog.sheet
+	  ? useHandlePart(
+	      dialog.handle,
+	      "viewport",
+	      () => ({}),
+	      portalTo(() => ($props.inline ? false : target()))
+	    )
+	  : undefined
+	const content = useHandlePart(
+	  dialog.handle,
+	  "content",
+	  () => ({ initialFocus: $props.initialFocus, finalFocus: $props.finalFocus, keepMounted: $props.keepMounted, inline: $props.inline }),
+	  portalTo(() => ($props.inline || viewport?.present ? false : target()))
+	)
+
+	@render {
+		@if (content.present) {
+		  @if (viewport?.present) {
+		    <div {...viewport.slot()} onmount={(el: HTMLElement) => viewport.attach(el)}>  <Part tag="div" part={content} props={rest} slots={$slots} /></div>
+		  } else {
+		      <Part tag="div" part={content} props={rest} slots={$slots} />
+		  }
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

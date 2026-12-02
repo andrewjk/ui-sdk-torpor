@@ -1,0 +1,20 @@
+import { tokenInput } from "@ui-sdk/core/token-input";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useTokenId } from "./context.ts";
+
+/**
+ * Removes its token when pressed. Hidden from assistive technology: the keyboard's way is Backspace.
+ */
+export default function TokenInputTokenRemove($props: PartProps) {
+	const input = useHandle($context, tokenInput)
+	const id = useTokenId($context, "TokenInputTokenRemove")
+	const remove = useHandlePart(input, "token-remove", () => ({ id, token: id }))
+
+	@render {
+		<Part tag="span" part={remove} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

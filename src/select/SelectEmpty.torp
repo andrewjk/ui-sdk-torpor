@@ -1,0 +1,19 @@
+import { select, type SelectEmptyState } from "@ui-sdk/core/select";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * Shown while no item matches the search. Its message is announced when it appears.
+ */
+export default function SelectEmpty($props: PartProps<SelectEmptyState>) {
+	const rest = $rest($props);
+	const empty = usePart($context, select, "empty")
+
+	@render {
+		<Part tag="div" part={empty} props={rest} slots={$slots}>
+		@const state = $slot.state as SelectEmptyState
+		  @if (state.empty) {<slot state={state} />}
+		</Part>
+	}
+}

@@ -1,0 +1,26 @@
+import {
+  segmentedControl,
+  type SegmentedControlItemProps,
+  type SegmentedControlItemState,
+} from "@ui-sdk/core/segmented-control";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * One option, and the hidden native radio that takes part in the form.
+ * @experimental
+ */
+export default function SegmentedControlItem($props: PartProps<SegmentedControlItemState> &
+  SegmentedControlItemProps) {
+	const rest = $rest($props, "value", "disabled");
+	const item = () => ({ value: $props.value, disabled: $props.disabled })
+	const button = usePart($context, segmentedControl, "item", item)
+	const input = usePart($context, segmentedControl, "input", item)
+
+	@render {
+		<Part tag="button" part={button} props={rest} slots={$slots} /><input {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

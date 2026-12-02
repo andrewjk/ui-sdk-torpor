@@ -1,0 +1,27 @@
+import type {
+  TooltipShortcutProps,
+  TooltipShortcutState,
+} from "@ui-sdk/core/tooltip";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import type { TooltipContext } from "./context.ts";
+
+export default function TooltipShortcutBinding($props: PartProps<TooltipShortcutState> &
+  TooltipShortcutProps & { owner: TooltipContext }) {
+	const rest = $rest($props, "owner", "shortcut");
+	// The bound part of a shortcut, once its tooltip is known. It follows `owner`.
+	const part = useHandlePart(
+	  () => $props.owner,
+	  "shortcut",
+	  () => ({ shortcut: $props.shortcut })
+	)
+
+	@render {
+		<Part tag="span" {part} props={rest} slots={$slots}>
+		@const state = $slot.state as TooltipShortcutState
+		<slot state={state}>
+		{state.text}
+		</slot>
+		</Part>
+	}
+}

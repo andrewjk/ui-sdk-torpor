@@ -1,0 +1,129 @@
+import {
+  slider as sliderPrimitive,
+  type NumberFormat,
+  type SliderController,
+  type SliderState,
+  type SliderValueChangeDetails,
+  type SliderValueCommitDetails,
+} from "@ui-sdk/core/slider";
+import { useFieldControl, useFieldControlId } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+import { SliderKey, type SliderContext } from "./context.ts";
+
+type Value = number | number[]
+
+/**
+ * The root: a group around the thumbs, and the hidden input the form submits.
+ */
+export default function Slider($props: PartProps<SliderState> & {
+  /** The value: a number for one thumb, or one number per thumb, like `[20, 80]` for a range. Bind it with `bind:value` to control the slider. */
+  value?: Value
+  /** The value at first, when uncontrolled. A form reset returns to it. */
+  defaultValue?: Value
+  /** The lowest value. */
+  min?: number
+  /** The highest value. When the steps from `min` don't land on it, the highest step below it is the end. */
+  max?: number
+  /** How far one step moves, from `min`. */
+  step?: number
+  /** How far Page Up, Page Down and Shift with an arrow key move. */
+  largeStep?: number
+  /** How many steps apart neighbouring thumbs stay. Thumbs never pass each other. */
+  minStepsBetweenThumbs?: number
+  /** The slider's axis. Vertical sliders grow upward. */
+  orientation?: "horizontal" | "vertical"
+  /** Disables it like a native control: thumbs can't be focused or moved, and nothing is submitted. */
+  disabled?: boolean
+  /** Keeps it focusable and submitted, but stops drags, keys and screen reader adjustments from changing it. */
+  readOnly?: boolean
+  /** Marks it required, with `data-required`. A slider always has a value, so it never blocks a form. */
+  required?: boolean
+  /** The name it submits under: the number, or a range as `"start/end"`. Without one, it submits nothing. */
+  name?: string
+  /** The id of a form to belong to, when it isn't inside that form. */
+  form?: string
+  /** How values read, for screen readers and `SliderValue`: `Intl.NumberFormat` options, or a function of the value. */
+  format?: NumberFormat
+  /**
+   * The locale values are formatted in. Defaults to the page's `lang`, or the
+   * browser's language without one, once the page is interactive. Server
+   * markup uses English until then, so it never disagrees with the client.
+   */
+  locale?: string
+  /** Moves the slider from anywhere. Create one with `createSliderController()`. */
+  controller?: SliderController
+  /** Logs every state change with its reason. */
+  debug?: boolean
+  /** Runs while the value changes: on every step of a drag or a key. `details.thumb` says which thumb moved, and `details.cancel()` stops it. */
+  onValueChange?: (value: Value, details: SliderValueChangeDetails) => void
+  /** Runs once an interaction that changed the value ends: the pointer lifts, the key comes up, or a screen reader adjusts it. For saving. */
+  onValueCommit?: (value: Value, details: SliderValueCommitDetails) => void
+}) {
+	const rest = $rest($props, "value", "defaultValue", "min", "max", "step", "largeStep", "minStepsBetweenThumbs", "orientation", "disabled", "readOnly", "required", "name", "form", "format", "locale", "controller", "debug", "onValueChange", "onValueCommit");
+	const id = $id()
+	const field = useFieldControl($context)
+	const controlId = useFieldControlId($context)
+	const slider = usePrimitive(sliderPrimitive, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  min: $props.min,
+	  max: $props.max,
+	  step: $props.step,
+	  largeStep: $props.largeStep,
+	  minStepsBetweenThumbs: $props.minStepsBetweenThumbs,
+	  orientation: $props.orientation,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: $props.readOnly,
+	  required: $props.required,
+	  name: $props.name ?? field?.name(),
+	  form: $props.form,
+	  format: $props.format,
+	  locale: $props.locale,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  thumbInputId: controlId,
+	  onValueChange: (next: Value, details: SliderValueChangeDetails) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	  onValueCommit: $props.onValueCommit,
+	}))
+	// A range is a group the field's label names. A single thumb is the control
+	// itself. Decided once, from the shape the slider starts with, since the
+	// field's control part is made once in whichever part joins it.
+	const shape = $peek(() => $props.value ?? $props.defaultValue)
+	const isRange = Array.isArray(shape) && shape.length > 1
+	$context[SliderKey] = ({
+	  ...slider,
+	  field: () => (isRange ? null : field),
+	}) satisfies SliderContext
+	const root = useHandlePart(slider, "root")
+	// The hidden input the form submits. Its value changes on every move.
+	const input = useHandlePart(slider, "input")
+	const control = isRange
+	  ? field?.control(
+	      () => rest.id ?? root.attrs.id,
+	      () => rest["aria-describedby"]
+	    )
+	  : undefined
+
+	@render {
+		<Part tag="div" part={wrapPart(root, control)} props={rest} slots={$slots} /><input
+		  {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)}
+		/>
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

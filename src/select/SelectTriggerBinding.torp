@@ -1,0 +1,57 @@
+import {
+  select as selectPrimitive,
+  type SelectTriggerProps,
+  type SelectTriggerState,
+} from "@ui-sdk/core/select";
+import Part from "../part/Part.ts";
+import { provideInstance } from "../instance.ts";
+import {
+  useHandlePart,
+  wrapPart,
+  type PartProps,
+  type SlotAttributes, type PartWrap
+} from "../use-primitive.ts";
+import type { SelectContext } from "./context.ts";
+import SelectValue from "./SelectValue.torp";
+
+export default function SelectTriggerBinding($props: PartProps<SelectTriggerState> &
+  SelectTriggerProps & {
+    owner: SelectContext
+    control?: PartWrap | ((attributes: SlotAttributes) => SlotAttributes)
+  }) {
+	const rest = $rest($props, "owner", "control", "disabled");
+	// The bound part of a trigger, once its select is known. It follows `owner`, so
+	// a trigger given another controller keeps its element and focus.
+	// A trigger outside the select brings the select to the value inside it.
+	// Context is set once, so the handle it gets reads the current one.
+	provideInstance($context, selectPrimitive, {
+	  get instance() {
+	    return $props.owner.instance
+	  },
+	  get api() {
+	    return $props.owner.api
+	  },
+	  get state() {
+	    return $props.owner.state
+	  },
+	  controls: (key) => $props.owner.controls(key),
+	})
+	const trigger = useHandlePart(
+	  () => $props.owner,
+	  "trigger",
+	  () => ({ disabled: $props.disabled, named: !!$props.control || rest["aria-labelledby"] != null })
+	)
+
+	@render {
+		@// Without content, the trigger shows the value.
+
+		<Part
+		  tag="button"
+		  part={wrapPart(trigger, $props.control)}
+		  props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		<SelectValue />
+		</slot>
+		</Part>
+	}
+}

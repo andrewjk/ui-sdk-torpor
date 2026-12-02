@@ -1,0 +1,42 @@
+import {
+  navigationMenu,
+  type NavigationMenuViewportProps,
+  type NavigationMenuViewportState,
+} from "@ui-sdk/core/navigation-menu";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { portalTo, usePopupContainer } from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ContainerKey, type ContainerContext } from "./context.ts";
+
+/**
+ * The one popup every content renders into. It takes the open content's size
+ * as --viewport-width and --viewport-height, and moves to the open trigger.
+ */
+export default function NavigationMenuViewport($props: PartProps<NavigationMenuViewportState> &
+  NavigationMenuViewportProps) {
+	const rest = $rest($props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "arrowPadding", "anchor", "container");
+	const menu = useHandle($context, navigationMenu)
+	const fromRoot = ($context[ContainerKey] as ContainerContext | undefined)
+	const target = usePopupContainer($context, () => $props.container ?? fromRoot?.())
+	const viewport = useHandlePart(
+	  menu,
+	  "viewport",
+	  () => ({
+	    side: $props.side,
+	    align: $props.align,
+	    sideOffset: $props.sideOffset,
+	    alignOffset: $props.alignOffset,
+	    collisionPadding: $props.collisionPadding,
+	    arrowPadding: $props.arrowPadding,
+	    anchor: $props.anchor,
+	  }),
+	  portalTo(target)
+	)
+
+	@render {
+		<Part tag="div" part={viewport} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

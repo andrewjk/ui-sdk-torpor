@@ -1,0 +1,18 @@
+import { select, type SelectInputState } from "@ui-sdk/core/select";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A search field inside `SelectContent` that filters the list while focus
+ * stays in it. Put the items in a `SelectList`. Name it with `aria-label`.
+ */
+export default function SelectInput($props: PartProps<SelectInputState>) {
+	const input = usePart($context, select, "input")
+
+	@render {
+		<Part tag="input" part={input} props={{ ...$props, children: undefined }} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

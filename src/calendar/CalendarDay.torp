@@ -1,0 +1,29 @@
+import type { CalendarDayState } from "@ui-sdk/core/calendar";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useCalendar, useOptionalGrid } from "./context.ts";
+
+/**
+ * A day. Shows the day of the month unless it has content; arrow keys move between days.
+ */
+export default function CalendarDay($props: PartProps<CalendarDayState> & {
+  /** Its ISO date. */
+  value: string
+}) {
+	const rest = $rest($props, "value");
+	const calendar = useCalendar($context, "CalendarDay")
+	const grid = useOptionalGrid($context)
+	const day = useHandlePart(calendar, "day", () => ({
+	  value: $props.value,
+	  offset: grid?.offset ?? 0,
+	}))
+
+	@render {
+		<Part tag="td" part={day} props={rest} slots={$slots}>
+		@const state = $slot.state as CalendarDayState
+		<slot state={state}>
+		{state.label}
+		</slot>
+		</Part>
+	}
+}

@@ -1,0 +1,21 @@
+import { meter, type MeterValueState } from "@ui-sdk/core/meter";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * The formatted value, like "40%". Content replaces it.
+ */
+export default function MeterValue($props: PartProps<MeterValueState>) {
+	const rest = $rest($props);
+	const value = usePart($context, meter, "value")
+
+	@render {
+		<Part tag="span" part={value} props={rest} slots={$slots}>
+		@const state = $slot.state as MeterValueState
+		<slot state={state}>
+		{state.text}
+		</slot>
+		</Part>
+	}
+}

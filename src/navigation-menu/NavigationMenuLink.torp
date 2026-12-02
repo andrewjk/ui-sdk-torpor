@@ -1,0 +1,27 @@
+import {
+  navigationMenu,
+  type NavigationMenuLinkProps,
+  type NavigationMenuLinkState,
+} from "@ui-sdk/core/navigation-menu";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A link. Pressing it closes the menu, and `current` marks the current page with `aria-current="page"`.
+ */
+export default function NavigationMenuLink($props: PartProps<NavigationMenuLinkState> & NavigationMenuLinkProps) {
+	const rest = $rest($props, "current", "closeOnSelect");
+	const id = $id()
+	const link = usePart($context, navigationMenu, "link", () => ({
+	  id,
+	  current: $props.current,
+	  closeOnSelect: $props.closeOnSelect,
+	}))
+
+	@render {
+		<Part tag="a" part={link} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

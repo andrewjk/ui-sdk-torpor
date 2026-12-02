@@ -1,0 +1,27 @@
+import type { DialogBackdropState } from "@ui-sdk/core/dialog";
+import Part from "../part/Part.ts";
+import { portalTo, usePopupContainer } from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useDialog } from "./context.ts";
+
+/**
+ * A dim behind the dialog. It's optional: without it, style the content's `::backdrop`.
+ */
+export default function DialogBackdrop($props: PartProps<DialogBackdropState>) {
+	const dialog = useDialog($context)
+	// Rendered where the content renders, so it sits in the top layer just below it.
+	const backdrop = useHandlePart(
+	  dialog.handle,
+	  "backdrop",
+	  () => ({}),
+	  portalTo(usePopupContainer($context, dialog.container))
+	)
+
+	@render {
+		@if (backdrop.present) {
+		  <Part tag="div" part={backdrop} props={$props} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

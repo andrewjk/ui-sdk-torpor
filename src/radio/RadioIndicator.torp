@@ -1,0 +1,31 @@
+import type {
+  RadioIndicatorProps,
+  RadioIndicatorState,
+} from "@ui-sdk/core/radio";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { RadioKey, useRadioGroup } from "./context.ts";
+
+/**
+ * The dot inside the radio. Rendered while it's checked, or always with `keepMounted`.
+ */
+export default function RadioIndicator($props: PartProps<RadioIndicatorState> & RadioIndicatorProps) {
+	const rest = $rest($props, "keepMounted");
+	const group = useRadioGroup($context)
+	const value = ($context[RadioKey] as (() => string) | undefined)
+	if (!value) {
+	  throw new Error("RadioIndicator must be used inside <Radio>.")
+	}
+	const indicator = useHandlePart(group, "indicator", () => ({
+	  value: value(),
+	  keepMounted: $props.keepMounted,
+	}))
+
+	@render {
+		@if (indicator.present) {
+		  <Part tag="span" part={indicator} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

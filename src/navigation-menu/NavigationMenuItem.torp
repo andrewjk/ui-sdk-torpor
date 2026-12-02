@@ -1,0 +1,27 @@
+import {
+  navigationMenu,
+  type NavigationMenuItemProps,
+  type NavigationMenuItemState,
+} from "@ui-sdk/core/navigation-menu";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemKey, type ItemContext } from "./context.ts";
+
+/**
+ * One item: a link, or a trigger and the content it opens.
+ */
+export default function NavigationMenuItem($props: PartProps<NavigationMenuItemState> & NavigationMenuItemProps) {
+	const rest = $rest($props, "value");
+	const menu = useHandle($context, navigationMenu)
+	const generated = $id()
+	const itemValue = () => $props.value ?? generated
+	$context[ItemKey] = itemValue satisfies ItemContext
+	const item = useHandlePart(menu, "item", () => ({ value: itemValue() }))
+
+	@render {
+		<Part tag="li" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

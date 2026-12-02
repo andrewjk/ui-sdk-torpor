@@ -1,0 +1,37 @@
+import {
+  combobox as comboboxPrimitive,
+  type ComboboxCreateProps,
+  type ComboboxCreateState,
+} from "@ui-sdk/core/combobox";
+import { comboboxCreate } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+
+/**
+ * An option that creates an item from the input's text. Shown while the
+ * text matches no item's label exactly. Without content, `Create “text”`.
+ */
+export default function ComboboxCreate($props: PartProps<ComboboxCreateState> & ComboboxCreateProps) {
+	const rest = $rest($props, "onCreate", "minLength");
+	const combobox = useHandle($context, comboboxPrimitive)
+	combobox.instance.use(comboboxCreate)
+	const create = useHandlePart(combobox, "create", () => ({
+	  onCreate: $props.onCreate,
+	  minLength: $props.minLength,
+	}))
+
+	@render {
+		@if (create.present) {
+		  <Part
+		    tag="div"
+		    part={create}
+		    props={rest} slots={$slots}>
+		@const state = $slot.state as ComboboxCreateState
+		<slot state={state}>
+		Create “{state.query}”
+		</slot>
+		</Part>
+		}
+	}
+}

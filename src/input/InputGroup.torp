@@ -1,0 +1,30 @@
+import {
+  inputGroup as inputGroupPrimitive,
+  type InputGroupOptions,
+  type InputGroupState,
+} from "@ui-sdk/core/input";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+import { InputGroupKey } from "./context.ts";
+
+/**
+ * Holds an Input or Textarea with icons, text and buttons around it. Presses
+ * on its text and icons focus the field.
+ */
+export default function InputGroup($props: PartProps<InputGroupState> & InputGroupOptions) {
+	const rest = $rest($props, "debug");
+	const id = $id()
+	const group = usePrimitive(inputGroupPrimitive, () => ({ id, debug: $props.debug }))
+	$context[InputGroupKey] = group
+	const root = useHandlePart(group, "group")
+
+	@render {
+		<Part tag="div" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

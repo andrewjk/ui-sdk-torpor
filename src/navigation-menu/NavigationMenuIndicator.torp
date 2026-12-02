@@ -1,0 +1,26 @@
+import {
+  navigationMenu,
+  type NavigationMenuIndicatorProps,
+  type NavigationMenuIndicatorState,
+} from "@ui-sdk/core/navigation-menu";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * Sits under the open trigger, or under the link with `current` while every panel is closed. Screen readers
+ * skip it.
+ */
+export default function NavigationMenuIndicator($props: PartProps<NavigationMenuIndicatorState> &
+  NavigationMenuIndicatorProps) {
+	const rest = $rest($props, "followHover");
+	const indicator = usePart($context, navigationMenu, "indicator", () => ({
+	  followHover: $props.followHover,
+	}))
+
+	@render {
+		<Part tag="div" part={indicator} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

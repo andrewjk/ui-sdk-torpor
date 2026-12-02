@@ -1,0 +1,26 @@
+import {
+  timeline,
+  type TimelineDescriptionState,
+} from "@ui-sdk/core/timeline";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useItem } from "./context.ts";
+
+/**
+ * More about its event. It describes the event.
+ * @experimental
+ */
+export default function TimelineDescription($props: PartProps<TimelineDescriptionState>) {
+	const item = useItem($context)
+	const description = usePart($context, timeline, "description", () => ({
+	  value: item.value(),
+	  status: item.status(),
+	}))
+
+	@render {
+		<Part tag="div" part={description} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

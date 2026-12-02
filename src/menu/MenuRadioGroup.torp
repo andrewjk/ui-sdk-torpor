@@ -1,0 +1,50 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  menu as menuPrimitive,
+  type MenuRadioGroupProps,
+  type MenuRadioGroupState,
+  type MenuValueChangeReason,
+} from "@ui-sdk/core/menu";
+import { menuCheckable } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { RadioGroupKey, type RadioGroupContext } from "./context.ts";
+
+type ValueDetails = ChangeDetails<MenuValueChangeReason>
+
+/**
+ * Radio items that share one value.
+ */
+export default function MenuRadioGroup($props: PartProps<MenuRadioGroupState> & MenuRadioGroupProps) {
+	const rest = $rest($props, "name", "value", "defaultValue", "onValueChange");
+	const menu = useHandle($context, menuPrimitive)
+	menu.instance.use(menuCheckable)
+	const generated = $id()
+	// The name identifies the group for its life, so it's read once.
+	const group = $peek(() => $props.name) ?? generated
+	$context[RadioGroupKey] = ({
+	  name: group,
+	  value: () => $props.value,
+	}) satisfies RadioGroupContext
+	const part = useHandlePart(menu, "radio-group", () => ({
+	  id: group,
+	  name: group,
+	  unnamed: group === generated,
+	  value: $props.value,
+	  defaultValue: $props.defaultValue,
+	  onValueChange: (next: string, details: ValueDetails) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	}))
+
+	@render {
+		<Part tag="div" {part} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

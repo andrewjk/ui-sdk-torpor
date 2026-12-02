@@ -1,0 +1,38 @@
+import { select as selectPrimitive, type ListData } from "@ui-sdk/core/select";
+import { useHandle } from "../instance.ts";
+import SelectGroupLabel from "./SelectGroupLabel.torp";
+import SelectGroup from "./SelectGroup.torp";
+import SelectItem from "./SelectItem.torp";
+import Self from "./SelectItems.torp";
+import SelectSeparator from "./SelectSeparator.torp";
+
+/**
+ * Renders data items. Used by data selects, and available for custom layouts.
+ */
+export default function SelectItems($props: { items: ListData<unknown> }) {
+	const select = useHandle($context, selectPrimitive)
+
+	@render {
+		@for (let [index, entry] of [...($props.items)].entries()) {
+		@key = typeof entry === "string" ? entry : "type" in entry ? `${entry.type}-${index}` : select.api.internal.keyOf(entry.value)
+		  @if (typeof entry === "string") {
+		    <SelectItem value={entry}>{entry}</SelectItem>
+		  } else if ("type" in entry && entry.type === "separator") {
+		    <SelectSeparator />
+		  } else if ("type" in entry && entry.type === "group") {
+		    <SelectGroup>
+		      @if (entry.label) {<SelectGroupLabel>{entry.label}</SelectGroupLabel>}
+		      <Self items={entry.items} />
+		    </SelectGroup>
+		  } else {
+		    <SelectItem
+		      value={entry.value}
+		      label={entry.label}
+		      disabled={entry.disabled}
+		    >
+		      {entry.label}
+		    </SelectItem>
+		  }
+		}
+	}
+}

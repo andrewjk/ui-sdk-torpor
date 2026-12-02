@@ -1,0 +1,55 @@
+import {
+  menu as menuPrimitive,
+  type MenuTriggerProps,
+  type MenuTriggerState,
+} from "@ui-sdk/core/menu";
+import Part from "../part/Part.ts";
+import { useControllerTarget } from "../popup.ts";
+import { plainPart, type PartProps } from "../use-primitive.ts";
+import type { MenuContext } from "./context.ts";
+import TriggerBinding from "./MenuTriggerBinding.torp";
+import { findHandle } from "../instance.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * The button that opens the menu. A trigger outside the menu connects through `controller`.
+ */
+export default function MenuTrigger($props: PartProps<MenuTriggerState> & MenuTriggerProps) {
+	const rest = $rest($props, "disabled", "focusableWhenDisabled", "payload", "shortcut", "controller");
+	const connected = useControllerTarget(
+	  () => $props.controller,
+	  (findHandle($context, menuPrimitive) as MenuContext | undefined)
+	)
+	const menu = memo(() => connected())
+
+	@render {
+		@if (menu()) {
+		  <TriggerBinding
+		    owner={menu()!}
+		    partName="trigger"
+		    tag="button"
+		    disabled={$props.disabled}
+		    focusableWhenDisabled={$props.focusableWhenDisabled}
+		    payload={$props.payload}
+		    shortcut={$props.shortcut}
+		    {...rest} slots={$slots}
+		  />
+		} else {
+		  @// Until the menu it names mounts, a trigger outside the menu is a plain button.
+
+		  <Part
+		    tag="button"
+		    part={plainPart(
+		      { open: false, disabled: !!$props.disabled },
+		      {
+		        type: "button",
+		        disabled: $props.disabled && !$props.focusableWhenDisabled,
+		        "aria-disabled": ($props.disabled && $props.focusableWhenDisabled) || undefined,
+		      }
+		    )}
+		    props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

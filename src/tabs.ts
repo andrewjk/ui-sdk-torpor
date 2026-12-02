@@ -1,28 +1,9 @@
-import { tabs } from "@ui-sdk/core/tabs";
-import { createParts } from "./create-parts.ts";
-
-const parts = createParts(tabs, {
-	root: "div",
-	list: "div",
-	tab: "button",
-	"tab-icon": "span",
-	indicator: "span",
-	panel: "div",
-});
-
-/** Layered sections of content, one shown at a time. Bind `&value` to control it. */
-export const Tabs = parts.Root;
-/** The tabs, in a row or a column. */
-export const TabsList = parts.List;
-/** A tab. Selecting it shows the panel with the same `value`. */
-export const TabsTab = parts.Tab;
-/** An icon in a tab. */
-export const TabsTabIcon = parts.TabIcon;
-/** A line under the selected tab, sized and placed with CSS variables. */
-export const TabsIndicator = parts.Indicator;
-/** The content of the tab with the same `value`, shown while that tab is selected. */
-export const TabsPanel = parts.Panel;
-
+export { default as Tabs } from "./tabs/Tabs.torp";
+export { default as TabsIndicator } from "./tabs/TabsIndicator.torp";
+export { default as TabsList } from "./tabs/TabsList.torp";
+export { default as TabsPanel } from "./tabs/TabsPanel.torp";
+export { default as TabsTab } from "./tabs/TabsTab.torp";
+export { default as TabsTabIcon } from "./tabs/TabsTabIcon.torp";
 export { createTabsController } from "@ui-sdk/core/tabs";
 export type {
 	TabsApi,

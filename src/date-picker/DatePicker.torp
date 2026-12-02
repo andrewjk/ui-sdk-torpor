@@ -1,0 +1,159 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import type { ISOMonth } from "@ui-sdk/core/calendar";
+import {
+  datePicker as datePickerPrimitive,
+  type DatePickerMonthChangeReason,
+  type DatePickerOpenChangeReason,
+  type DatePickerOptions,
+  type DatePickerState,
+  type DatePickerValue,
+  type DatePickerValueChangeReason,
+} from "@ui-sdk/core/date-picker";
+import { CalendarKey, type CalendarContext } from "../calendar/context.ts";
+import { useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import type { PopupContainer } from "../popup.ts";
+import { readOnlyOf } from "../text-control.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+import {
+  ContainerKey,
+  DatePickerKey,
+  type DatePickerContext,
+} from "./context.ts";
+import DatePickerContent from "./DatePickerContent.torp";
+import DatePickerInput from "./DatePickerInput.torp";
+import DatePickerTrigger from "./DatePickerTrigger.torp";
+import { memo } from "../use-primitive.ts";
+
+type ValueDetails = ChangeDetails<DatePickerValueChangeReason>
+type MonthDetails = ChangeDetails<DatePickerMonthChangeReason>
+type OpenDetails = ChangeDetails<DatePickerOpenChangeReason>
+
+/**
+ * The root, and the hidden inputs that submit ISO dates. Without content it
+ * renders an input, or two in range mode, the trigger and the popup.
+ */
+export default function DatePicker($props: PartProps<DatePickerState> &
+  Omit<DatePickerOptions, "value" | "month" | "open" | "container"> & {
+    /** The selected value: an ISO date, `[start, end]` in range mode, or `null`. Bind it with `bind:value` to control the date picker. */
+    value?: DatePickerValue
+    /** The first month the calendar shows, like `"2026-10"`. Bind it with `bind:month` to control the calendar. */
+    month?: ISOMonth
+    /** Whether the popup is open. Bind it with `bind:open` to control the popup. */
+    open?: boolean
+    /** Renders the popup into this element instead of in place. */
+    container?: PopupContainer
+  }) {
+	const rest = $rest($props, "mode", "value", "defaultValue", "onValueChange", "month", "defaultMonth", "onMonthChange", "open", "defaultOpen", "onOpenChange", "onOpenChangeComplete", "closeOnSelect", "presentation", "dismissible", "onDismissAttempt", "min", "max", "unavailable", "disabled", "readOnly", "months", "pageBy", "locale", "weekStartsOn", "weekdayFormat", "monthFormat", "fixedWeeks", "showOutsideDays", "today", "timeZone", "minDays", "maxDays", "allowUnavailable", "name", "startName", "endName", "form", "required", "container", "controller", "debug");
+	const id = $id()
+	const field = useFieldControl($context)
+	const picker = usePrimitive(datePickerPrimitive, () => ({
+	  id,
+	  mode: $props.mode,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  onValueChange: (next: DatePickerValue, details: ValueDetails) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	  get month() {
+	    return $props.month
+	  },
+	  defaultMonth: $props.defaultMonth,
+	  onMonthChange: (next: ISOMonth, details: MonthDetails) => {
+	    $props.onMonthChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.month = next
+	    }
+	  },
+	  get open() {
+	    return $props.open
+	  },
+	  defaultOpen: $props.defaultOpen,
+	  onOpenChange: (next: boolean, details: OpenDetails) => {
+	    $props.onOpenChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.open = next
+	    }
+	  },
+	  onOpenChangeComplete: $props.onOpenChangeComplete,
+	  closeOnSelect: $props.closeOnSelect,
+	  presentation: $props.presentation,
+	  dismissible: $props.dismissible,
+	  onDismissAttempt: $props.onDismissAttempt,
+	  min: $props.min,
+	  max: $props.max,
+	  unavailable: $props.unavailable,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: readOnlyOf($props.readOnly, rest),
+	  months: $props.months,
+	  pageBy: $props.pageBy,
+	  locale: $props.locale,
+	  weekStartsOn: $props.weekStartsOn,
+	  weekdayFormat: $props.weekdayFormat,
+	  monthFormat: $props.monthFormat,
+	  fixedWeeks: $props.fixedWeeks,
+	  showOutsideDays: $props.showOutsideDays,
+	  today: $props.today,
+	  timeZone: $props.timeZone,
+	  minDays: $props.minDays,
+	  maxDays: $props.maxDays,
+	  allowUnavailable: $props.allowUnavailable,
+	  name: $props.name ?? field?.name(),
+	  startName: $props.startName,
+	  endName: $props.endName,
+	  form: $props.form,
+	  required: $props.required,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	}))
+	// The handle's prototype keeps its `state` getter live.
+	const context: DatePickerContext = Object.assign(Object.create(picker), {
+	  field,
+	  months: () => $props.months,
+	})
+	$context[DatePickerKey] = context
+	// Every Calendar part works inside the content: the date picker's primitive has the same parts.
+	$context[CalendarKey] = picker as unknown as CalendarContext
+	$context[ContainerKey] = () => $props.container
+	const root = useHandlePart(picker, "root")
+	const startInput = useHandlePart(picker, "hidden-input", () => ({
+	  id: "start",
+	}))
+	const endInput = useHandlePart(picker, "hidden-input", () => ({
+	  end: true,
+	  id: "end",
+	}))
+	// A hidden input renders only for an end that submits under a name.
+	const range = memo(() => root.state.mode === "range")
+	const submitsStart = memo(() =>
+	  range() ? ($props.startName ?? $props.name ?? field?.name()) : ($props.name ?? field?.name())
+	)
+	const submitsEnd = memo(() => range() && ($props.endName ?? $props.name ?? field?.name()))
+
+	@render {
+		@// Beside the root, so a `render` snippet keeps them.
+
+		<Part
+		  tag="div"
+		  part={root}
+		  props={rest} slots={$slots}>
+		@const state = $slot.state as DatePickerState
+		  @if ($slots?._) {<slot state={state} />} else {  <DatePickerInput />
+		  @if (range()) {<DatePickerInput end />}
+		  <DatePickerTrigger />
+		  <DatePickerContent />}
+		</Part>@if (submitsStart()) {<input {...startInput.slot()} onmount={(el: HTMLElement) => startInput.attach(el)} />}@if (submitsEnd()) {<input
+		    {...endInput.slot()} onmount={(el: HTMLElement) => endInput.attach(el)}
+		  />}
+	}
+}

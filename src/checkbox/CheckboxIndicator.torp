@@ -1,0 +1,29 @@
+import type {
+  CheckboxIndicatorProps,
+  CheckboxIndicatorState,
+} from "@ui-sdk/core/checkbox";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { CheckboxKey, type CheckboxContext } from "./context.ts";
+
+/**
+ * The check inside the checkbox. Rendered while it's checked or indeterminate, or always with `keepMounted`.
+ */
+export default function CheckboxIndicator($props: PartProps<CheckboxIndicatorState> & CheckboxIndicatorProps) {
+	const rest = $rest($props, "keepMounted");
+	const checkbox = ($context[CheckboxKey] as CheckboxContext | undefined)
+	if (!checkbox) {
+	  throw new Error("CheckboxIndicator must be used inside <Checkbox>.")
+	}
+	const indicator = useHandlePart(checkbox, "indicator", () => ({
+	  keepMounted: $props.keepMounted,
+	}))
+
+	@render {
+		@if (indicator.present) {
+		  <Part tag="span" part={indicator} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

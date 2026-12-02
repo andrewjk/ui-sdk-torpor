@@ -1,0 +1,18 @@
+import { carousel, type CarouselItemState } from "@ui-sdk/core/carousel";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * One slide. It's labelled "1 of 5" unless it has an `aria-label`, and inert while out of view.
+ */
+export default function CarouselItem($props: PartProps<CarouselItemState>) {
+	const id = $id()
+	const item = usePart($context, carousel, "item", () => ({ id }))
+
+	@render {
+		<Part tag="div" part={item} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,17 @@
+import { popover, type PopoverArrowState } from "@ui-sdk/core/popover";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * An arrow on the panel's edge that points at its trigger.
+ */
+export default function PopoverArrow($props: PartProps<PopoverArrowState>) {
+	const arrow = usePart($context, popover, "arrow")
+
+	@render {
+		<Part tag="div" part={arrow} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

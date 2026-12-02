@@ -1,0 +1,34 @@
+import {
+  listbox as listboxPrimitive,
+  type ListboxItemIndicatorProps,
+  type ListboxItemIndicatorState,
+} from "@ui-sdk/core/listbox";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemKey, type ItemContext } from "./context.ts";
+
+/**
+ * The check inside a selected item. Rendered while it's selected, or always with `keepMounted`.
+ */
+export default function ListboxItemIndicator($props: PartProps<ListboxItemIndicatorState> & ListboxItemIndicatorProps) {
+	const rest = $rest($props, "keepMounted");
+	const listbox = useHandle($context, listboxPrimitive)
+	const item = ($context[ItemKey] as ItemContext | undefined)
+	if (!item) {
+	  throw new Error("<ListboxItemIndicator> must be used inside <ListboxItem>.")
+	}
+	const indicator = useHandlePart(listbox, "item-indicator", () => ({
+	  id: item().key,
+	  item: item().key,
+	  keepMounted: $props.keepMounted,
+	}))
+
+	@render {
+		@if (indicator.present) {
+		  <Part tag="span" part={indicator} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

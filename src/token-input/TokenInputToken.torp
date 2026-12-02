@@ -1,0 +1,23 @@
+import {
+  tokenInput,
+  type TokenInputTokenState,
+} from "@ui-sdk/core/token-input";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useTokenId } from "./context.ts";
+
+/**
+ * A token's content, inside the `token` snippet, with its state for styling.
+ */
+export default function TokenInputToken($props: PartProps<TokenInputTokenState>) {
+	const input = useHandle($context, tokenInput)
+	const id = useTokenId($context, "TokenInputToken")
+	const token = useHandlePart(input, "token", () => ({ id, token: id }))
+
+	@render {
+		<Part tag="span" part={token} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

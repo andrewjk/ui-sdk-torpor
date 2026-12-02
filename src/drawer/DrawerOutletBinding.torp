@@ -1,0 +1,25 @@
+import type {
+  DrawerOutletProps,
+  DrawerOutletState,
+} from "@ui-sdk/core/drawer";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import type { DrawerContext } from "./context.ts";
+
+export default function DrawerOutletBinding($props: PartProps<DrawerOutletState> &
+  DrawerOutletProps & { owner: DrawerContext }) {
+	const rest = $rest($props, "owner", "keyframes");
+	// The bound part of an outlet, once its drawer is known. `owner` is read once.
+	const id = $id()
+	const outlet = useHandlePart(
+	  $peek(() => $props.owner.handle),
+	  "outlet",
+	  () => ({ id, keyframes: $props.keyframes })
+	)
+
+	@render {
+		<Part tag="div" part={outlet} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

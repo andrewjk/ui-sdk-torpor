@@ -1,0 +1,41 @@
+import { triggerMenu, type TriggerMenuData } from "@ui-sdk/core/trigger-menu";
+import { useHandle } from "../instance.ts";
+import TriggerMenuGroupLabel from "./TriggerMenuGroupLabel.torp";
+import TriggerMenuGroup from "./TriggerMenuGroup.torp";
+import TriggerMenuItem from "./TriggerMenuItem.torp";
+import Self from "./TriggerMenuItems.torp";
+import TriggerMenuSeparator from "./TriggerMenuSeparator.torp";
+
+/**
+ * Renders data items. Used by data menus, and available for custom layouts.
+ */
+export default function TriggerMenuItems($props: { items: TriggerMenuData<unknown> }) {
+	const menu = useHandle($context, triggerMenu)
+
+	@render {
+		@for (let [index, entry] of [...($props.items)].entries()) {
+		@key = typeof entry === "string" ? entry : "type" in entry ? `${entry.type}-${index}` : menu.api.internal.keyOf(entry.value)
+		  @if (typeof entry === "string") {
+		    <TriggerMenuItem value={entry}>{entry}</TriggerMenuItem>
+		  } else if ("type" in entry && entry.type === "separator") {
+		    <TriggerMenuSeparator />
+		  } else if ("type" in entry && entry.type === "group") {
+		    <TriggerMenuGroup>
+		      @if (entry.label) {<TriggerMenuGroupLabel
+		          >{entry.label}</TriggerMenuGroupLabel
+		        >}
+		      <Self items={entry.items} />
+		    </TriggerMenuGroup>
+		  } else {
+		    <TriggerMenuItem
+		      value={entry.value}
+		      label={entry.label}
+		      keywords={entry.keywords}
+		      disabled={entry.disabled}
+		    >
+		      {entry.label}
+		    </TriggerMenuItem>
+		  }
+		}
+	}
+}

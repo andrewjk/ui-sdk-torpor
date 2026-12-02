@@ -1,0 +1,24 @@
+import {
+  imageCropper,
+  type ImageCropperFlipProps,
+  type ImageCropperState,
+} from "@ui-sdk/core/image-cropper";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A button that mirrors the image, left to right or, with `direction="vertical"`, top to bottom.
+ * @experimental
+ */
+export default function ImageCropperFlip($props: PartProps<ImageCropperState> & ImageCropperFlipProps) {
+	const rest = $rest($props, "direction");
+	const id = $id()
+	const flip = usePart($context, imageCropper, "flip", () => ({ id, direction: $props.direction }))
+
+	@render {
+		<Part tag="button" part={flip} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

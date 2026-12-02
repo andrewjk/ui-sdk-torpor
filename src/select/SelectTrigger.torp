@@ -1,0 +1,56 @@
+import {
+  select as selectPrimitive,
+  type SelectTriggerProps,
+  type SelectTriggerState,
+} from "@ui-sdk/core/select";
+import { useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import { useControllerTarget } from "../popup.ts";
+import { plainPart, wrapPart, type PartProps } from "../use-primitive.ts";
+import type { SelectContext } from "./context.ts";
+import TriggerBinding from "./SelectTriggerBinding.torp";
+import { findHandle } from "../instance.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * The button that opens the list: a combobox named by the label. Typing on it selects the item that matches.
+ */
+export default function SelectTrigger($props: PartProps<SelectTriggerState> & SelectTriggerProps) {
+	const rest = $rest($props, "disabled", "controller");
+	const connected = useControllerTarget(
+	  () => $props.controller,
+	  (findHandle($context, selectPrimitive) as SelectContext | undefined)
+	)
+	const select = memo(() => connected())
+	const control = useFieldControl($context)?.control(
+	  () => rest.id as string | undefined,
+	  () => rest["aria-describedby"]
+	)
+
+	@render {
+		@if (select()) {
+		  <TriggerBinding owner={select()!} {control} disabled={$props.disabled} {...rest} slots={$slots} />
+		} else {
+		  @// Until the select it names mounts, a trigger outside the select is a plain button.
+
+		  <Part
+		    tag="button"
+		    part={wrapPart(
+		      plainPart(
+		        {
+		          open: false,
+		          disabled: !!$props.disabled,
+		          readOnly: false,
+		          required: false,
+		          placeholder: true,
+		        },
+		        { type: "button" }
+		      ),
+		      control
+		    )}
+		    props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

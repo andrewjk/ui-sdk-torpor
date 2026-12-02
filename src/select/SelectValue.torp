@@ -1,0 +1,45 @@
+import {
+  select as selectPrimitive,
+  type SelectValueProps,
+  type SelectValueState,
+} from "@ui-sdk/core/select";
+import Part from "../part/Part.ts";
+import {
+  plainPart,
+  useHandlePart,
+  type PartProps,
+} from "../use-primitive.ts";
+import type { SelectContext } from "./context.ts";
+import { findHandle } from "../instance.ts";
+
+/**
+ * The selected item's label, or the placeholder. Renders it for you when it has no children.
+ */
+export default function SelectValue($props: PartProps<SelectValueState> & SelectValueProps) {
+	const rest = $rest($props, "placeholder", "maxLabels", "getMoreLabel");
+	const select = (findHandle($context, selectPrimitive) as SelectContext | undefined)
+	// An external trigger renders before its controller's select connects.
+	const value = select
+	  ? useHandlePart(select, "value", () => ({
+	      placeholder: $props.placeholder,
+	      maxLabels: $props.maxLabels,
+	      getMoreLabel: $props.getMoreLabel,
+	    }))
+	  : plainPart<SelectValueState>({
+	      value: null,
+	      label: "",
+	      labels: [],
+	      placeholder: true,
+	    })
+
+	@render {
+		<Part tag="span" part={value} props={rest} slots={$slots}>
+		@const state = $slot.state as SelectValueState
+		<slot state={state}>
+		  {state.placeholder
+		    ? ($props.placeholder ?? select?.state.placeholder ?? "")
+		    : state.label}
+		</slot>
+		</Part>
+	}
+}

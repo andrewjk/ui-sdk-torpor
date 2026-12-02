@@ -1,0 +1,48 @@
+import {
+  scrollArea as scrollAreaPrimitive,
+  type ScrollAreaController,
+  type ScrollAreaState,
+  type ScrollAreaType,
+} from "@ui-sdk/core/scroll-area";
+import Part from "../part/Part.ts";
+import { provideInstance } from "../instance.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+
+/**
+ * Groups the parts. The scrollbars are placed against it.
+ */
+export default function ScrollArea($props: PartProps<ScrollAreaState> & {
+  /** When the scrollbars show: "auto" whenever the content overflows, "always", "scroll" while scrolling, and "hover" while scrolling or hovered. */
+  type?: ScrollAreaType
+  /** How long scrollbars stay after they stop being needed, in ms, with "scroll" and "hover". */
+  scrollHideDelay?: number
+  /** Keeps the end in view while the content grows, like a chat or streamed output. */
+  stickToEnd?: boolean
+  /** Drives it from anywhere. Create one with `createScrollAreaController()`. */
+  controller?: ScrollAreaController
+  /** Logs state changes. */
+  debug?: boolean
+}) {
+	const rest = $rest($props, "type", "scrollHideDelay", "stickToEnd", "controller", "debug");
+	const id = $id()
+	const scrollArea = usePrimitive(scrollAreaPrimitive, () => ({
+	  id,
+	  type: $props.type,
+	  scrollHideDelay: $props.scrollHideDelay,
+	  stickToEnd: $props.stickToEnd,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	}))
+	provideInstance($context, scrollAreaPrimitive, scrollArea)
+	const root = useHandlePart(scrollArea, "root")
+
+	@render {
+		<Part tag="div" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

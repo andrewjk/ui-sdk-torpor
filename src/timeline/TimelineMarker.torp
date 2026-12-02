@@ -1,0 +1,24 @@
+import { timeline, type TimelineMarkerState } from "@ui-sdk/core/timeline";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useItem } from "./context.ts";
+
+/**
+ * The dot or icon that marks its event on the line. Hidden from assistive
+ * technology.
+ * @experimental
+ */
+export default function TimelineMarker($props: PartProps<TimelineMarkerState>) {
+	const item = useItem($context)
+	const marker = usePart($context, timeline, "marker", () => ({
+	  value: item.value(),
+	  status: item.status(),
+	}))
+
+	@render {
+		<Part tag="div" part={marker} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

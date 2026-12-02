@@ -1,0 +1,52 @@
+import {
+  tree as treePrimitive,
+  type TreeItemProps,
+  type TreeItemState,
+} from "@ui-sdk/core/tree";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemKey, type ItemContext } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * An item. Put its text in a `TreeItemLabel` and its children in a
+ * `TreeGroup`, which makes it a branch. Set `branch` for one whose children
+ * load later.
+ */
+export default function TreeItem($props: PartProps<TreeItemState> & Omit<TreeItemProps, "parent">) {
+	const rest = $rest($props, "value", "branch", "disabled", "label");
+	const tree = useHandle($context, treePrimitive)
+	const parent = ($context[ItemKey] as ItemContext | undefined)
+	// How many groups joined the item. A group's script runs after the item
+	// and its earlier parts rendered, so they render again once one joins.
+	const groups$ = $watch({ value: 0 })
+	const grouped = memo(() => groups$.value > 0)
+	$context[ItemKey] = ({
+	  value: () => $props.value,
+	  partProps: () => {
+	    // Read so the parts hear when the item becomes a branch.
+	    grouped()
+	    return { value: $props.value }
+	  },
+	  joinGroup: () => {
+	    // Untracked, since Svelte forbids changing state while a component
+	    // renders. The item and its parts render again once the render ends.
+	    $peek(() => groups$.value++)
+	    return () => $peek(() => groups$.value--)
+	  },
+	}) satisfies ItemContext
+	const item = useHandlePart(tree, "item", () => ({
+	  value: $props.value,
+	  parent: parent?.value() ?? null,
+	  branch: $props.branch ?? (grouped() || undefined),
+	  disabled: $props.disabled,
+	  label: $props.label,
+	}))
+
+	@render {
+		<Part tag="div" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

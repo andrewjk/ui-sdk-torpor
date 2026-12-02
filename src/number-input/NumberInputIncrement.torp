@@ -1,0 +1,25 @@
+import type {
+  NumberInputButtonProps,
+  NumberInputButtonState,
+} from "@ui-sdk/core/number-input";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useNumberInput } from "./context.ts";
+
+/**
+ * Steps up once, then repeats while held. Shift steps by `largeStep`.
+ */
+export default function NumberInputIncrement($props: PartProps<NumberInputButtonState> & NumberInputButtonProps) {
+	const props = $rest($props, "disabled");
+	const increment = useHandlePart(
+	  useNumberInput($context, "NumberInputIncrement"),
+	  "increment",
+	  () => ({ disabled: $props.disabled })
+	)
+
+	@render {
+		<Part tag="button" part={increment} {props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

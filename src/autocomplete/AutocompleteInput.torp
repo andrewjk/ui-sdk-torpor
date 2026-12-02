@@ -1,0 +1,43 @@
+import {
+  autocomplete as autocompletePrimitive,
+  type AutocompleteInputState,
+} from "@ui-sdk/core/autocomplete";
+import { useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { portalTo } from "../popup.ts";
+import { useInSheetHeader } from "../sheet-header.ts";
+import {
+  useHandlePart,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+
+/**
+ * The text field. It's the form control, so the text submits under the
+ * autocomplete's `name`. While the suggestions present as a sheet, it moves
+ * into the sheet's header.
+ */
+export default function AutocompleteInput($props: PartProps<AutocompleteInputState>) {
+	const autocomplete = useHandle($context, autocompletePrimitive)
+	const field = useFieldControl($context)
+	const input = useHandlePart(
+	  autocomplete,
+	  "input",
+	  () => ({}),
+	  portalTo(useInSheetHeader($context))
+	)
+	const control = field?.control(
+	  () => $props.id as string | undefined,
+	  () => $props["aria-describedby"]
+	)
+
+	@render {
+		<Part
+		  tag="input"
+		  part={wrapPart(input, control)}
+		  props={{ ...$props, children: undefined }} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

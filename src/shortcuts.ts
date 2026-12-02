@@ -1,4 +1,9 @@
-// The core's exports for shortcuts. Its Svelte components and hooks aren't ported yet: see the README.
+export {
+	useShortcut,
+	useShortcutHint,
+	type MaybeGetter,
+	type UseShortcutOptions,
+} from "./shortcut-hooks.ts";
 export {
 	ariaKeyshortcuts,
 	formatShortcut,

@@ -1,0 +1,24 @@
+import type { Toast as ToastData } from "@ui-sdk/core/toast";
+import {
+  ToastKey,
+  type RegionHandle,
+  type ToastContent,
+  type ToastContext,
+} from "./context.ts";
+
+export default function ToastScope($props: {
+  region: RegionHandle
+  toast: ToastData<ToastContent>
+
+}) {
+	// Provides one toast to the parts inside it. The region is read once: a
+	// toast belongs to one region for its life.
+	$context[ToastKey] = ({
+	  region: $peek(() => $props.region),
+	  toast: () => $props.toast,
+	}) satisfies ToastContext
+
+	@render {
+		<slot />
+	}
+}

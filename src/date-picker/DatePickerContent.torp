@@ -1,0 +1,100 @@
+import type {
+  DatePickerContentProps,
+  DatePickerContentState,
+} from "@ui-sdk/core/date-picker";
+import CalendarGrid from "../calendar/CalendarGrid.torp";
+import CalendarHeading from "../calendar/CalendarHeading.torp";
+import CalendarNext from "../calendar/CalendarNext.torp";
+import CalendarPrevious from "../calendar/CalendarPrevious.torp";
+import { monthOffsets } from "../calendar/context.ts";
+import Part from "../part/Part.ts";
+import {
+  portalTo,
+  providePopupContainer,
+  usePopupContainer,
+  type PopupContainer,
+} from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ContainerKey, useDatePicker, type ContainerContext } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * The popup. Without content it renders Previous, the heading, Next and a
+ * grid for each month; every Calendar part works inside it.
+ */
+export default function DatePickerContent($props: PartProps<DatePickerContentState> &
+  Omit<DatePickerContentProps, "container"> & {
+    /** Renders the popup into this element instead of in place. */
+    container?: PopupContainer
+  }) {
+	const rest = $rest($props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "arrowPadding", "anchor", "finalFocus", "keepMounted", "container");
+	const picker = useDatePicker($context, "DatePickerContent")
+	const fromRoot = ($context[ContainerKey] as ContainerContext | undefined)
+	const target = usePopupContainer($context, () => $props.container ?? fromRoot?.())
+	providePopupContainer($context, target)
+	// Presented as a sheet, the content sits in a full-screen viewport, which is
+	// what moves into the container and the top layer.
+	const viewport = useHandlePart(
+	  picker,
+	  "viewport",
+	  () => ({}),
+	  portalTo(target)
+	)
+	const content = useHandlePart(
+	  picker,
+	  "content",
+	  () => ({
+	    side: $props.side,
+	    align: $props.align,
+	    sideOffset: $props.sideOffset,
+	    alignOffset: $props.alignOffset,
+	    collisionPadding: $props.collisionPadding,
+	    arrowPadding: $props.arrowPadding,
+	    anchor: $props.anchor,
+	    finalFocus: $props.finalFocus,
+	    keepMounted: $props.keepMounted,
+	  }),
+	  portalTo(() => (viewport.present ? false : target()))
+	)
+	const offsets = memo(() => monthOffsets(picker.months()))
+
+	@render {
+		@if (content.present) {
+		  @if (viewport.present) {
+		    <div {...viewport.slot()} onmount={(el: HTMLElement) => viewport.attach(el)}>  <Part
+		    tag="div"
+		    part={content}
+		    props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		  <div>
+		    <CalendarPrevious />
+		    <CalendarHeading />
+		    <CalendarNext />
+		  </div>
+		  @for (let offset of offsets()) {
+		@key = offset
+		    <CalendarGrid {offset} />
+		  }
+		</slot>
+		</Part></div>
+		  } else {
+		      <Part
+		    tag="div"
+		    part={content}
+		    props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		  <div>
+		    <CalendarPrevious />
+		    <CalendarHeading />
+		    <CalendarNext />
+		  </div>
+		  @for (let offset of offsets()) {
+		@key = offset
+		    <CalendarGrid {offset} />
+		  }
+		</slot>
+		</Part>
+		  }
+		}
+	}
+}

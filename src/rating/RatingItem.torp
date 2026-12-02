@@ -1,0 +1,31 @@
+import {
+  rating,
+  ratingItemValues,
+  type RatingItemState,
+} from "@ui-sdk/core/rating";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useRatingItem } from "./context.ts";
+import RatingRadio from "./RatingRadio.torp";
+
+/**
+ * One star. Put its icon inside: the snippet gets how full it is, and the
+ * radios that pick its score sit over it.
+ * @experimental
+ */
+export default function RatingItem($props: PartProps<RatingItemState>) {
+	const rest = $rest($props);
+	const item = useRatingItem($context)
+	const part = usePart($context, rating, "item", () => ({ index: item.index }))
+
+	@render {
+		<Part tag="span" {part} props={rest} slots={$slots}>
+		@const state = $slot.state as RatingItemState
+		  <slot state={state} />@for (let score of ratingItemValues(item.index, item.step())) {
+		@key = score
+		    <RatingRadio value={String(score)} />
+		  }
+		</Part>
+	}
+}

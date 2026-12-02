@@ -1,0 +1,17 @@
+import { otpInput, type OTPInputState } from "@ui-sdk/core/otp-input";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * Drawn between groups, like a dash.
+ */
+export default function OtpInputSeparator($props: PartProps<OTPInputState>) {
+	const separator = usePart($context, otpInput, "separator")
+
+	@render {
+		<Part tag="div" part={separator} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

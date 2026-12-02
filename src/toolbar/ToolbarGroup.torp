@@ -1,0 +1,25 @@
+import type {
+  ToolbarGroupProps,
+  ToolbarGroupState,
+} from "@ui-sdk/core/toolbar";
+import Part from "../part/Part.ts";
+import { ToolbarGroupKey } from "../toolbar-context.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useToolbar } from "./context.ts";
+
+/**
+ * A group of related items in the toolbar. `disabled` disables every item in it.
+ */
+export default function ToolbarGroup($props: PartProps<ToolbarGroupState> & ToolbarGroupProps) {
+	const rest = $rest($props, "disabled");
+	const id = $id()
+	const group = useHandlePart(useToolbar($context), "group", () => ({ id, disabled: $props.disabled }))
+	// Items inside read it when their options run, so a change reaches them.
+	$context[ToolbarGroupKey] = () => group.state.disabled
+
+	@render {
+		<Part tag="div" part={group} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

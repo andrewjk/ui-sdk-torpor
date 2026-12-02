@@ -1,0 +1,194 @@
+// Who controls a component's bindable keys, the ones with a default or a
+// change callback, like `value`. A bindable prop the component writes back,
+// which it keeps when nothing is bound, isn't the parent controlling it. A key
+// is controlled when it starts defined, once the parent sets it to a value the
+// component didn't write, like `&value` bound to a variable that starts empty,
+// even one that matches the default, or once the parent keeps its value
+// through a change, like a function binding whose setter refuses it.
+import type { ChangeDetails, Primitive } from "@ui-sdk/core";
+import { schemaOf } from "@ui-sdk/core/renderer";
+import { $peek, $watch } from "@torpor/view";
+
+type BindableSpec = {
+	key: string;
+	change: string;
+};
+
+const bindableSpecsCache = new WeakMap<Primitive, readonly BindableSpec[]>();
+
+// Whether two values hold the same data. A bindable prop's value comes back
+// as Torpor's proxy, so a token list the component wrote back isn't the same
+// array the core holds.
+function sameShape(a: unknown, b: unknown): boolean {
+	if (Object.is(a, b)) {
+		return true;
+	}
+	if (
+		typeof a !== "object" ||
+		typeof b !== "object" ||
+		!a ||
+		!b ||
+		Array.isArray(a) !== Array.isArray(b)
+	) {
+		return false;
+	}
+	const left = a as Record<string, unknown>;
+	const right = b as Record<string, unknown>;
+	let leftCount = 0;
+	for (const key in left) {
+		leftCount++;
+		if (!(key in right) || !sameShape(left[key], right[key])) {
+			return false;
+		}
+	}
+	let rightCount = 0;
+	for (const _ in right) {
+		rightCount++;
+	}
+	return leftCount === rightCount;
+}
+
+// The name of a key's change callback: `onValueChange` for `value`.
+const changeOf = (key: string) => `on${key[0].toUpperCase()}${key.slice(1)}Change`;
+
+function bindableSpecsOf(primitive: Primitive) {
+	let specs = bindableSpecsCache.get(primitive);
+	if (specs) {
+		return specs;
+	}
+	const schema = schemaOf(primitive).options;
+	const seen = new Set<string>();
+	const list: BindableSpec[] = [];
+	for (const key in schema) {
+		if (key.startsWith("default") && key.length > 7 && key[7] >= "A" && key[7] <= "Z") {
+			const base = `${key[7].toLowerCase()}${key.slice(8)}`;
+			if (!seen.has(base)) {
+				seen.add(base);
+				list.push({ key: base, change: changeOf(base) });
+			}
+			continue;
+		}
+		const change = changeOf(key);
+		if (change in schema && !seen.has(key)) {
+			seen.add(key);
+			list.push({ key, change });
+		}
+	}
+	specs = list;
+	bindableSpecsCache.set(primitive, specs);
+	return specs;
+}
+
+/**
+ * Tracks who controls each bindable key of an instance of `primitive`, from
+ * the `first` options it was made with, and the component's `options` getter,
+ * which passes each bindable prop as a getter.
+ */
+function trackBindable(
+	primitive: Primitive,
+	first: Record<string, unknown>,
+	options: () => object,
+) {
+	const specs = bindableSpecsOf(primitive);
+	const hasAny = specs.length > 0;
+	// Per key: whether the parent controls it, its value at the last update,
+	// and what the component last wrote back, which coming back is its own echo.
+	const keys: Record<string, { on: boolean; last: unknown; wrote?: [unknown] }> = {};
+	for (const { key } of specs) {
+		keys[key] = { on: first[key] !== undefined, last: first[key] };
+	}
+	// Counts the keys the parent took control of, so reads of who controls them track it.
+	const counter = $watch({ taken: 0 });
+	const takes = (own: (typeof keys)[string], value: unknown) =>
+		value !== undefined &&
+		!sameShape(value, own.last) &&
+		!(own.wrote && sameShape(value, own.wrote[0]));
+	const take = (own: (typeof keys)[string]) => {
+		own.on = true;
+		$peek(() => counter.taken++);
+	};
+	// What the parent holds for a key now, read through the component's getter.
+	const held = (key: string) => ($peek(options) as Record<string, unknown>)[key];
+	// A parent that held a value and kept it through the write-back refused the
+	// change. One that holds nothing controls nothing, so the component keeps it.
+	const refused = (before: unknown, after: unknown, asked: unknown) =>
+		before !== undefined && sameShape(after, before) && !sameShape(after, asked);
+	// The change callback the instance gets for `key`: the component's, then
+	// the check of who controls the key. It runs on every change, since a
+	// binding that saved the last one can refuse this one, and a refused change
+	// is canceled, so the instance keeps the parent's value.
+	const checked =
+		(key: string, callback: Function) => (asked: unknown, details?: ChangeDetails<string>) => {
+			const own = keys[key];
+			const before = held(key);
+			callback(asked, details);
+			if (details?.canceled) {
+				return;
+			}
+			if (details && refused(before, held(key), asked)) {
+				details.cancel();
+				if (!own.on) {
+					take(own);
+				}
+			} else {
+				own.wrote = [asked];
+			}
+		};
+
+	return {
+		/** Whether the parent controls `key`. Reading it tracks it. */
+		controls(key: string) {
+			if (!hasAny) {
+				return false;
+			}
+			counter.taken;
+			return keys[key]?.on ?? false;
+		},
+		/**
+		 * `given` with the keys the parent doesn't control left undefined, never
+		 * reading their getters, so writing one back, like a layout on every move
+		 * of a drag, wakes nothing that reads this. Reading it tracks who controls them.
+		 */
+		controlledOnly(given: object) {
+			if (!hasAny) {
+				return given as Record<string, unknown>;
+			}
+			counter.taken;
+			const source = given as Record<string, unknown>;
+			const result: Record<string, unknown> = {};
+			for (const key in source) {
+				result[key] = keys[key] && !keys[key].on ? undefined : source[key];
+			}
+			return result;
+		},
+		/**
+		 * The options the instance takes: who controls each key brought up to
+		 * date from `next`, the keys the parent doesn't control left undefined,
+		 * and change callbacks that check who controls their key.
+		 */
+		resolve(next: object) {
+			if (!hasAny) {
+				return next as Record<string, unknown>;
+			}
+			const resolved: Record<string, unknown> = { ...next };
+			for (const { key, change } of specs) {
+				const own = keys[key];
+				const value = resolved[key];
+				const callback = resolved[change];
+				if (typeof callback === "function") {
+					resolved[change] = checked(key, callback);
+				}
+				if (!own.on && takes(own, value)) {
+					take(own);
+				}
+				own.last = value;
+				if (!own.on) {
+					resolved[key] = undefined;
+				}
+			}
+			return resolved;
+		},
+	};
+}
+
+export { changeOf, trackBindable };

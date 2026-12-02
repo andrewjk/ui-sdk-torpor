@@ -1,0 +1,50 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  menu as menuPrimitive,
+  type MenuCheckboxItemProps,
+  type MenuCheckboxItemState,
+  type MenuCheckedChangeReason,
+} from "@ui-sdk/core/menu";
+import { menuCheckable } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemKey, type ItemContext } from "./context.ts";
+
+type CheckedDetails = ChangeDetails<MenuCheckedChangeReason>
+
+/**
+ * An item that checks and unchecks an option.
+ */
+export default function MenuCheckboxItem($props: PartProps<MenuCheckboxItemState> & MenuCheckboxItemProps) {
+	const rest = $rest($props, "value", "label", "disabled", "checked", "defaultChecked", "closeOnSelect", "onCheckedChange");
+	const menu = useHandle($context, menuPrimitive)
+	menu.instance.use(menuCheckable)
+	$context[ItemKey] = (() => {
+	  // The indicator shows a controlled `checked`, which the core reads from
+	  // the item's props, so it reads it here to render again when it changes.
+	  $props.checked
+	  return { item: "checkbox-item", itemKey: $props.value }
+	}) satisfies ItemContext
+	const item = useHandlePart(menu, "checkbox-item", () => ({
+	  value: $props.value,
+	  label: $props.label,
+	  disabled: $props.disabled,
+	  checked: $props.checked,
+	  defaultChecked: $props.defaultChecked,
+	  closeOnSelect: $props.closeOnSelect,
+	  onCheckedChange: (next: boolean, details: CheckedDetails) => {
+	    // The callback runs first, so canceling there also keeps a bound `checked` as it was.
+	    $props.onCheckedChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.checked = next
+	    }
+	  },
+	}))
+
+	@render {
+		<Part tag="div" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

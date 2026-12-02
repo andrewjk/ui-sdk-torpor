@@ -1,0 +1,78 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  toggleGroup as toggleGroupPrimitive,
+  type ToggleGroupController,
+  type ToggleGroupOrientation,
+  type ToggleGroupState,
+  type ToggleGroupValueChangeReason,
+} from "@ui-sdk/core/toggle";
+import Part from "../part/Part.ts";
+import { useToolbarScope } from "../toolbar-context.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+import { ToggleGroupKey } from "./context.ts";
+
+type Details = ChangeDetails<ToggleGroupValueChangeReason>
+
+/**
+ * Toggles that share one value, with one tab stop and arrow keys between them.
+ */
+export default function ToggleGroup<T extends string = string>($props: PartProps<ToggleGroupState> & {
+  /** The pressed toggles' values. Bind it with `bind:value` to control the group. */
+  value?: T[]
+  /** The toggles pressed at first, when uncontrolled. */
+  defaultValue?: T[]
+  /** Whether several toggles can be pressed at once. Otherwise pressing one unpresses the others. */
+  multiple?: boolean
+  /** Whether the pressed toggle can be unpressed when only one may be pressed. With `false`, one toggle stays pressed once any is, though `setValue([])` still clears it. Ignored with `multiple`. */
+  deselectable?: boolean
+  /** Stops every toggle from being pressed. They stay focusable with `aria-disabled`, so the group keeps its tab stop and stays discoverable. */
+  disabled?: boolean
+  /** Which arrow keys move between toggles: left and right, or up and down. */
+  orientation?: ToggleGroupOrientation
+  /** Whether arrow keys wrap from the last toggle to the first. */
+  loop?: boolean
+  /** Presses toggles from anywhere. Create one with `createToggleGroupController()`. */
+  controller?: ToggleGroupController<T>
+  /** Logs every state change with its reason. */
+  debug?: boolean
+  /** Runs when a toggle wants to be pressed or unpressed. `details.reason` says why, and `details.cancel()` stops it. */
+  onValueChange?: (value: T[], details: Details) => void
+}) {
+	const rest = $rest($props, "value", "defaultValue", "multiple", "deselectable", "disabled", "orientation", "loop", "controller", "debug", "onValueChange");
+	const id = $id()
+	const toolbar = useToolbarScope($context)
+	const group = usePrimitive(toggleGroupPrimitive, () => ({
+	  id,
+	  toolbar: toolbar(),
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  multiple: $props.multiple,
+	  deselectable: $props.deselectable,
+	  disabled: $props.disabled,
+	  orientation: $props.orientation,
+	  loop: $props.loop,
+	  controller: $props.controller as ToggleGroupController | undefined,
+	  debug: $props.debug,
+	  onValueChange: (next: string[], details: Details) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next as T[], details)
+	    if (!details.canceled) {
+	      $props.value = next as T[]
+	    }
+	  },
+	}))
+	$context[ToggleGroupKey] = group
+	const root = useHandlePart(group, "group")
+
+	@render {
+		<Part tag="div" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

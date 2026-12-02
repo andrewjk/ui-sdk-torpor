@@ -1,0 +1,31 @@
+import {
+  combobox as comboboxPrimitive,
+  type ComboboxClearState,
+} from "@ui-sdk/core/combobox";
+import { comboboxChips } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ChipKey, type ChipContext } from "./context.ts";
+
+/**
+ * A button inside a chip that removes its value. Name it with `aria-label`.
+ */
+export default function ComboboxChipRemove($props: PartProps<ComboboxClearState>) {
+	const combobox = useHandle($context, comboboxPrimitive)
+	combobox.instance.use(comboboxChips)
+	const chip = ($context[ChipKey] as ChipContext | undefined)
+	if (!chip) {
+	  throw new Error("<ComboboxChipRemove> must be used inside <ComboboxChip>.")
+	}
+	const remove = useHandlePart(combobox, "chip-remove", () => ({
+	  id: combobox.api.internal.keyOf(chip()),
+	  value: chip(),
+	}))
+
+	@render {
+		<Part tag="button" part={remove} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

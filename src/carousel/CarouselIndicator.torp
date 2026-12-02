@@ -1,0 +1,32 @@
+import {
+  carousel as carouselPrimitive,
+  type CarouselIndicatorProps,
+  type CarouselIndicatorState,
+} from "@ui-sdk/core/carousel";
+import Part from "../part/Part.ts";
+import { plainPart, type PartProps } from "../use-primitive.ts";
+import type { CarouselContext } from "./context.ts";
+import CarouselIndicatorBinding from "./CarouselIndicatorBinding.torp";
+import { findHandle } from "../instance.ts";
+
+/**
+ * Shows a page and goes to it. Indicators past the page count hide themselves.
+ */
+export default function CarouselIndicator($props: PartProps<CarouselIndicatorState> & CarouselIndicatorProps) {
+	const rest = $rest($props, "page");
+	// In a group outside its carousel, before that mounts, it's a plain button.
+	const carousel = (findHandle($context, carouselPrimitive) as CarouselContext | undefined)
+
+	@render {
+		@if (carousel) {
+		  <CarouselIndicatorBinding owner={carousel} page={$props.page} {...rest} slots={$slots} />
+		} else {
+		  <Part
+		    tag="button"
+		    part={plainPart({ page: $props.page ?? 0, selected: false }, { type: "button" })}
+		    props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

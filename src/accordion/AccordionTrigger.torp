@@ -1,0 +1,27 @@
+import {
+  accordion,
+  type AccordionTriggerProps,
+  type AccordionTriggerState,
+} from "@ui-sdk/core/accordion";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useItemValue } from "./context.ts";
+
+/**
+ * The button that opens and closes its item's panel. Put it inside the item's `AccordionHeader`.
+ */
+export default function AccordionTrigger($props: PartProps<AccordionTriggerState> & AccordionTriggerProps) {
+	const rest = $rest($props, "disabled");
+	const value = useItemValue($context)
+	const trigger = usePart($context, accordion, "trigger", () => ({
+	  value: value(),
+	  disabled: $props.disabled,
+	}))
+
+	@render {
+		<Part tag="button" part={trigger} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

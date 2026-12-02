@@ -1,0 +1,11 @@
+import { FileKey } from "./context.ts";
+
+export default function FileInputFileScope($props: { file: File;
+}) {
+	// Provides one file to the list's content, rendered once for each file.
+	$context[FileKey] = () => $props.file
+
+	@render {
+		<slot />
+	}
+}

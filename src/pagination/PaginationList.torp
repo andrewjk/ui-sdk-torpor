@@ -1,0 +1,17 @@
+import type { PaginationState } from "@ui-sdk/core/pagination";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { usePagination } from "./context.ts";
+
+/**
+ * The list of pages and steps. Its children get the state, whose `items` are the pages to show.
+ */
+export default function PaginationList($props: PartProps<PaginationState>) {
+	const list = useHandlePart(usePagination($context, "PaginationList"), "list")
+
+	@render {
+		<Part tag="ul" part={list} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

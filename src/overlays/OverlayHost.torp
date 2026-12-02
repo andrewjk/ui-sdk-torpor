@@ -1,0 +1,58 @@
+import type { ConfirmEntry } from "@ui-sdk/core/dialog";
+import type { Toaster } from "@ui-sdk/core/renderer";
+import {
+  overlays as sharedOverlays,
+  type OverlayEntry,
+  type Overlays,
+} from "@ui-sdk/core/overlays";
+import HostedConfirm from "./HostedConfirm.torp";
+import HostedToaster from "./HostedToaster.torp";
+import type { OverlayHostToastProps } from "./types.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * Renders what `toast()` and `confirm()` open, from anywhere in the app. Mount it once, near the root. A
+ * `ToastRegion` you place yourself takes over its toaster.
+ */
+export default function OverlayHost($props: {
+  /** The registry it renders. Defaults to the shared `overlays`, which `toast()` and `confirm()` open into. */
+  overlays?: Overlays
+  /** Props for the toast regions it renders, like `side` and `class`. */
+  toast?: OverlayHostToastProps
+}) {
+	/**
+	 * Renders what `toast()` and `confirm()` open, from anywhere in the app.
+	 * Mount it once, near the root. A `ToastRegion` you place yourself takes over
+	 * its toaster.
+	 */
+	const registry = memo(() => $props.overlays ?? sharedOverlays)
+	// Read on the client, once mounted: the server renders no overlays, so the
+	// first client render matches it, and the host is counted only while mounted.
+	const entries$ = $watch({ value: [] as readonly OverlayEntry[] }, { shallow: true })
+	$onmount(() => {
+		$run(() => {
+	  entries$.value = registry().entries()
+	  const unsubscribe = registry().subscribe(() => (entries$.value = registry().entries()))
+	  const release = registry().attachHost()
+	  return () => {
+	    unsubscribe()
+	    release()
+	    entries$.value = []
+	  }
+	});
+	})
+
+	@render {
+		@for (let entry of entries$.value) {
+		@key = entry.id
+		  @if (entry.type === "toaster") {
+		    <HostedToaster
+		      toaster={(entry.data as { toaster: Toaster }).toaster}
+		      regionProps={$props.toast}
+		    />
+		  } else if (entry.type === "confirm") {
+		    <HostedConfirm entry={entry.data as ConfirmEntry} />
+		  }
+		}
+	}
+}

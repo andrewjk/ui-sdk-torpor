@@ -1,7 +1,8 @@
 import type { Primitive } from "@ui-sdk/core";
-import Part from "../Part.torp";
-import { findHandle, provideInstance, useHandle, useHandlePart, usePrimitive } from "../adapter.ts";
-import { type PartConfig, ownNames, rootOptions, slotPropsOf } from "./schema.ts";
+import { provideInstance, usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import { usePrimitive } from "../use-primitive.ts";
+import { ownNames, type PartConfig, rootOptions, slotPropsOf } from "./schema.ts";
 
 /**
  * A part from `createParts`, bound by `config` to its primitive, slot and
@@ -11,84 +12,24 @@ import { type PartConfig, ownNames, rootOptions, slotPropsOf } from "./schema.ts
  * no tag. `props` are the user's, as the parent passed them.
  */
 export default function SchemaPart($props: { config: PartConfig; props: Record<string, any> }) {
-	const config = $props.config;
-	const own = $props.props;
 	const id = $id();
-	const options = config.owns ? config.schema.options : {};
-	if (config.owns) {
-		// Options that take another instance's API, like a toggle's `group`,
-		// from the nearest one around it.
-		const links: Record<string, (() => unknown) | undefined> = {};
-		for (const [key, primitive] of Object.entries(config.link ?? {})) {
-			const handle = findHandle($context, primitive);
-			links[key] = handle ? () => handle.api : undefined;
-		}
-		provideInstance(
-			$context,
-			config.primitive,
-			usePrimitive(config.primitive, rootOptions(options, own, id, links) as any),
-		);
+	// The config never changes, and the props object is the parent's.
+	const { primitive, slot, tag, schema } = $props.config;
+	const own = $props.props;
+	const options = slot === "root" ? schema.options : {};
+	if (slot === "root") {
+		provideInstance($context, primitive, usePrimitive(primitive, rootOptions(options, own, id) as any));
 	}
-	const slotProps = slotPropsOf($context, config, own, id);
-	if (config.provides) {
-		$context[config.aroundKey] = {
-			...($context[config.aroundKey] ?? {}),
-			[config.slot]: slotProps.props,
-		};
-	}
-	const part = config.tag
-		? useHandlePart(useHandle($context, config.primitive as Primitive), config.slot as never, slotProps.props as any)
-		: undefined;
-	// The user's props it doesn't take for itself, which go on its element.
-	const attributes = $rest(own, ...ownNames(options, slotProps.schema), ...(config.forward ?? []));
-	// What it renders when given no content: a key of its state, if any.
-	const fallback = $watch({
-		get text() {
-			const state = config.text && part ? (part.state as Record<string, unknown>) : undefined;
-			return state ? String(state[config.text!] ?? "") : "";
-		},
-	});
-	// The user props it forwards to the parts inside it.
-	const forwarded = $watch({
-		get props() {
-			const result: Record<string, unknown> = {};
-			for (const key of config.forward ?? []) {
-				result[key] = own[key];
-			}
-			return result;
-		},
-	});
-	// The parts it renders inside and after its element, like a switch's
-	// hidden input for forms, which take its slot props but none of the user's.
-	const extras = (tags: Record<string, string> | undefined) =>
-		Object.entries(tags ?? {}).map(([slot, tag]) => ({
-			tag,
-			part: useHandlePart(
-				useHandle($context, config.primitive as Primitive),
-				slot as never,
-				slotProps.props as any,
-			),
-		}));
-	const inside = extras(config.inside);
-	const after = extras(config.after);
+	const slotProps = slotPropsOf($context, $props.config, own, id);
+	// Whether there's a tag never changes.
+	const part = tag ? usePart<Primitive, string>($context, primitive, slot, slotProps.props as any) : undefined;
+	const rest = $rest(own, ...ownNames(options, slotProps.schema));
 
 	@render {
-		@if (part) {
-			<Part tag={config.tag!} part={part} props={attributes}>
-				@for (let extra of inside) {
-					@key = extra.tag
-					<Part tag={extra.tag} part={extra.part} props={forwarded.props} />
-				}
-				<slot state={$slot.state}>
-					{fallback.text}
-				</slot>
-			</Part>
-			@for (let extra of after) {
-				@key = extra.tag
-				<Part tag={extra.tag} part={extra.part} />
-			}
-		} else {
+		@if (!part) {
 			<slot />
+		} else if (part.present) {
+			<Part tag={tag!} part={part} props={rest} slots={$slots} />
 		}
 	}
 }

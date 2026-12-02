@@ -1,0 +1,19 @@
+import { combobox, type ComboboxEmptyState } from "@ui-sdk/core/combobox";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * Shown while no item matches. Its message is announced when it appears.
+ */
+export default function ComboboxEmpty($props: PartProps<ComboboxEmptyState>) {
+	const rest = $rest($props);
+	const empty = usePart($context, combobox, "empty")
+
+	@render {
+		<Part tag="div" part={empty} props={rest} slots={$slots}>
+		@const state = $slot.state as ComboboxEmptyState
+		  @if (state.empty) {<slot state={state} />}
+		</Part>
+	}
+}

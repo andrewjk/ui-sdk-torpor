@@ -1,0 +1,21 @@
+import {
+  imageCropper,
+  type ImageCropperState,
+} from "@ui-sdk/core/image-cropper";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A range input for the zoom, from 1 to `maxZoom`.
+ * @experimental
+ */
+export default function ImageCropperZoom($props: PartProps<ImageCropperState>) {
+	const part = usePart($context, imageCropper, "zoom")
+
+	@render {
+		<Part tag="input" {part} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

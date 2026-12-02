@@ -1,0 +1,46 @@
+import type { ToastActionProps, ToastButtonState } from "@ui-sdk/core/toast";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import Content from "./Content.torp";
+import { useToast } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * The toast's action, like Undo. Renders the toast's `action` label when it has no children, as a link when
+ * the action has an `href`. A Promise from its handler keeps the toast open and the button pending.
+ */
+export default function ToastAction($props: PartProps<ToastButtonState> & ToastActionProps) {
+	const rest = $rest($props, "onAction", "dismiss");
+	/**
+	 * The toast's action, like Undo. Renders the toast's `action` label without
+	 * content of its own, as a link when the action has an `href`. A Promise from
+	 * its handler keeps the toast open and the button pending.
+	 */
+	const { region, toast } = useToast($context, "ToastAction")
+	const id = $id()
+	const part = useHandlePart(region, "action", () => ({
+	  id,
+	  toast: toast().id,
+	  onAction: $props.onAction,
+	  dismiss: $props.dismiss,
+	}))
+	const action = memo(() => toast().action)
+	const href = memo(() => action()?.href)
+
+	@render {
+		@if (action() || $props.onAction) {
+		  <Part
+		    tag={href() ? "a" : "button"}
+		    {part}
+		    props={{
+		      ...(href() ? { href: href() } : { type: "button" }),
+		      ...rest }} slots={$slots}>
+		<slot state={$slot.state}>
+		@if (action()) {<Content
+		      content={action()!.label}
+		    />}
+		</slot>
+		</Part>
+		}
+	}
+}

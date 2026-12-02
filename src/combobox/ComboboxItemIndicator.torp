@@ -1,0 +1,37 @@
+import {
+  combobox as comboboxPrimitive,
+  type ComboboxItemIndicatorProps,
+  type ComboboxItemIndicatorState,
+} from "@ui-sdk/core/combobox";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemKey, type ItemContext } from "./context.ts";
+
+/**
+ * The check inside a selected item. Rendered while it's selected, or always with `keepMounted`.
+ */
+export default function ComboboxItemIndicator($props: PartProps<ComboboxItemIndicatorState> &
+  ComboboxItemIndicatorProps) {
+	const rest = $rest($props, "keepMounted");
+	const combobox = useHandle($context, comboboxPrimitive)
+	const item = ($context[ItemKey] as ItemContext | undefined)
+	if (!item) {
+	  throw new Error(
+	    "<ComboboxItemIndicator> must be used inside <ComboboxItem>."
+	  )
+	}
+	const indicator = useHandlePart(combobox, "item-indicator", () => ({
+	  id: item().key,
+	  item: item().key,
+	  keepMounted: $props.keepMounted,
+	}))
+
+	@render {
+		@if (indicator.present) {
+		  <Part tag="span" part={indicator} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

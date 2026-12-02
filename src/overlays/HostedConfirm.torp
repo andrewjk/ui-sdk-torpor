@@ -1,0 +1,36 @@
+import type { ConfirmEntry, ConfirmOptions } from "@ui-sdk/core/dialog";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "../alert-dialog.ts";
+import { memo } from "../use-primitive.ts";
+
+export default function HostedConfirm($props: { entry: ConfirmEntry }) {
+	// The alert dialog the host renders for a `confirm()` question.
+	// The alert dialog attached the controller as it mounted, so it can open now.
+	$onmount(() => $props.entry.open())
+	const question = memo(() => ($props.entry.payload ?? {}) as Partial<ConfirmOptions>)
+
+	@render {
+		<AlertDialog
+		  controller={$props.entry.controller}
+		  onOpenChangeComplete={(open: boolean) => !open && $props.entry.done()}
+		>
+		  <AlertDialogContent>
+		    <AlertDialogTitle>{question().title}</AlertDialogTitle>
+		    @if (question().description) {
+		      <AlertDialogDescription>{question().description}</AlertDialogDescription>
+		    }
+		    <div>
+		      <AlertDialogClose>{question().cancelLabel ?? "Cancel"}</AlertDialogClose>
+		      <AlertDialogClose value="confirm">
+		        {question().confirmLabel ?? "Continue"}
+		      </AlertDialogClose>
+		    </div>
+		  </AlertDialogContent>
+		</AlertDialog>
+	}
+}

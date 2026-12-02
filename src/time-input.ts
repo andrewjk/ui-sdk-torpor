@@ -1,4 +1,5 @@
-// The core's exports for time-input. Its Svelte components and hooks aren't ported yet: see the README.
+export { default as TimeInput } from "./time-input/TimeInput.torp";
+export { default as TimeInputSegment } from "./time-input/TimeInputSegment.torp";
 export { createTimeInputController } from "@ui-sdk/core/time-input";
 export type {
 	HourCycle,

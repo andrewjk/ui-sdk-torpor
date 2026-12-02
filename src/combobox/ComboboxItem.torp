@@ -1,0 +1,38 @@
+import {
+  combobox as comboboxPrimitive,
+  type ComboboxItemProps,
+  type ComboboxItemState,
+} from "@ui-sdk/core/combobox";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { GroupKey, ItemKey, type ItemContext } from "./context.ts";
+
+/**
+ * An option. Pressing it selects it, or toggles it with `multiple`.
+ */
+export default function ComboboxItem($props: PartProps<ComboboxItemState> & ComboboxItemProps<any>) {
+	const rest = $rest($props, "value", "label", "keywords", "disabled", "index");
+	const combobox = useHandle($context, comboboxPrimitive)
+	const group = ($context[GroupKey] as string | undefined)
+	const key = () => combobox.api.internal.keyOf($props.value)
+	$context[ItemKey] = (() => ({
+	  key: key(),
+	  label: $props.label ?? (typeof $props.value === "string" ? $props.value : undefined),
+	})) satisfies ItemContext
+	const item = useHandlePart(combobox, "item", () => ({
+	  id: key(),
+	  value: $props.value,
+	  label: $props.label,
+	  keywords: $props.keywords,
+	  disabled: $props.disabled,
+	  index: $props.index,
+	  group,
+	}))
+
+	@render {
+		<Part tag="div" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,24 @@
+import type { SliderValueState } from "@ui-sdk/core/slider";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useSlider } from "./context.ts";
+
+/**
+ * The formatted value, a range joined with an en dash. Content replaces it.
+ */
+export default function SliderValue($props: PartProps<SliderValueState>) {
+	const rest = $rest($props);
+	const value = useHandlePart(useSlider($context, "SliderValue"), "value")
+
+	@render {
+		<Part
+		  tag="output"
+		  part={value}
+		  props={rest} slots={$slots}>
+		@const state = $slot.state as SliderValueState
+		<slot state={state}>
+		{state.text}
+		</slot>
+		</Part>
+	}
+}

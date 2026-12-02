@@ -1,0 +1,83 @@
+import {
+  menu as menuPrimitive,
+  type MenuContentProps,
+  type MenuContentState,
+} from "@ui-sdk/core/menu";
+import { claimOwnPart } from "../own-part.ts";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import {
+  portalTo,
+  providePopupContainer,
+  usePopupContainer,
+  type PopupContainer,
+} from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ContainerKey, OwnContentKey, type ContainerContext } from "./context.ts";
+
+/**
+ * The popup that holds the items, positioned against the trigger that opened it.
+ */
+export default function MenuContent<Payload = unknown>($props: PartProps<MenuContentState<Payload>> &
+  MenuContentProps & {
+    /** Renders the popup into this element instead of in place. Submenus stay inside their parent's popup. */
+    container?: PopupContainer
+    /** @internal The content a data menu renders itself, which doesn't count as the app's. */
+    fromRoot?: boolean
+  }) {
+	const rest = $rest($props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "arrowPadding", "anchor", "finalFocus", "keepMounted", "container", "fromRoot");
+	const menu = useHandle($context, menuPrimitive)
+	const inherited = ($context[ContainerKey] as ContainerContext | undefined)
+	const target = usePopupContainer($context, () => $props.container ?? inherited?.())
+	providePopupContainer($context, target)
+	// A submenu renders inside its parent's popup and moves with it, so its
+	// element stays in its block: Svelte removes a block's nodes by walking
+	// from first to last, which an element moved elsewhere would escape.
+	const nested = menu.state.nested
+	// The root renders its own content when the app gives none, so a root
+	// content in the app's children says it's there.
+	if (!nested && !$peek(() => $props.fromRoot)) {
+	  claimOwnPart($context, OwnContentKey)
+	}
+	// Presented as a sheet, a root menu sits in a full-screen viewport, which is
+	// what moves into the container and the top layer.
+	const viewport = useHandlePart(menu, "viewport", () => ({}), portalTo(target))
+	const content = useHandlePart(
+	  menu,
+	  "content",
+	  () => ({
+	    side: $props.side,
+	    align: $props.align,
+	    sideOffset: $props.sideOffset,
+	    alignOffset: $props.alignOffset,
+	    collisionPadding: $props.collisionPadding,
+	    arrowPadding: $props.arrowPadding,
+	    anchor: $props.anchor,
+	    finalFocus: $props.finalFocus,
+	    keepMounted: $props.keepMounted,
+	  }),
+	  portalTo(() => (nested || viewport.present ? false : target()))
+	)
+
+	@render {
+		@if (content.present) {
+		  @if (viewport.present) {
+		    <div {...viewport.slot()} onmount={(el: HTMLElement) => viewport.attach(el)}>  @// The payload's type is the app's, from `Payload`; the part hands its state on as it is.
+
+		  <Part
+		    tag="div"
+		    part={content}
+		    props={rest as PartProps<MenuContentState>} slots={$slots} /></div>
+		  } else {
+		      @// The payload's type is the app's, from `Payload`; the part hands its state on as it is.
+
+		  <Part
+		    tag="div"
+		    part={content}
+		    props={rest as PartProps<MenuContentState>} slots={$slots} />
+		  }
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

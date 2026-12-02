@@ -1,0 +1,43 @@
+import {
+  carousel as carouselPrimitive,
+  type CarouselControlProps,
+  type CarouselNextState,
+} from "@ui-sdk/core/carousel";
+import Part from "../part/Part.ts";
+import { useControllerTarget } from "../popup.ts";
+import { plainPart, type PartProps } from "../use-primitive.ts";
+import Connected from "./CarouselConnected.torp";
+import type { CarouselContext } from "./context.ts";
+import { findHandle } from "../instance.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * Goes to the next page. `aria-disabled` on the last page without `loop`, where it stays focusable.
+ */
+export default function CarouselNext($props: PartProps<CarouselNextState> & CarouselControlProps) {
+	const rest = $rest($props, "controller");
+	const connected = useControllerTarget(
+	  () => $props.controller,
+	  (findHandle($context, carouselPrimitive) as CarouselContext | undefined)
+	)
+	const carousel = memo(() => connected())
+
+	@render {
+		@if (carousel()) {
+		  @// A new carousel needs a new part, bound to its instance.
+
+		  @replace (carousel()!.instance.id) {
+		    <Connected owner={carousel()!} partName="next" tag="button" {...rest} slots={$slots} />
+		  }
+		} else {
+		  @// Until the carousel it names mounts, a control outside the carousel is a plain element.
+
+		  <Part
+		    tag="button"
+		    part={plainPart({ disabled: true }, { type: "button" })}
+		    props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

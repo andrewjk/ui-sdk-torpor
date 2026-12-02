@@ -1,0 +1,17 @@
+import { triggerMenu } from "@ui-sdk/core/trigger-menu";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A line between items or groups, hidden from screen readers.
+ */
+export default function TriggerMenuSeparator($props: PartProps) {
+	const separator = usePart($context, triggerMenu, "separator")
+
+	@render {
+		<Part tag="div" part={separator} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

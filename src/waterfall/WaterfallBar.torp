@@ -1,0 +1,23 @@
+import {
+  waterfall,
+  type WaterfallRowPartProps,
+  type WaterfallRowState,
+} from "@ui-sdk/core/waterfall";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useRow } from "./context.ts";
+
+/**
+ * The cell on the time axis, which screen readers hear as the span's start and duration.
+ * @experimental
+ */
+export default function WaterfallBar($props: PartProps<WaterfallRowState> & WaterfallRowPartProps) {
+	const part = usePart($context, waterfall, "bar", useRow($context).partProps)
+
+	@render {
+		<Part tag="div" {part} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

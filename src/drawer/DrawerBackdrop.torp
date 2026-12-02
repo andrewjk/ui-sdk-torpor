@@ -1,0 +1,26 @@
+import type { DrawerBackdropState } from "@ui-sdk/core/drawer";
+import Part from "../part/Part.ts";
+import { portalTo, usePopupContainer } from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useDrawer } from "./context.ts";
+
+/**
+ * A dim behind the drawer. Its opacity follows the drawer, so give it a color like `bg-black/20`.
+ */
+export default function DrawerBackdrop($props: PartProps<DrawerBackdropState>) {
+	const drawer = useDrawer($context)
+	const backdrop = useHandlePart(
+	  drawer.handle,
+	  "backdrop",
+	  () => ({}),
+	  portalTo(usePopupContainer($context, drawer.container))
+	)
+
+	@render {
+		@if (backdrop.present) {
+		  <Part tag="div" part={backdrop} props={$props} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

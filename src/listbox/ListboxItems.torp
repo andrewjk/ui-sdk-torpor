@@ -1,0 +1,41 @@
+import {
+  listbox as listboxPrimitive,
+  type ListData,
+} from "@ui-sdk/core/listbox";
+import { useHandle } from "../instance.ts";
+import ListboxGroupLabel from "./ListboxGroupLabel.torp";
+import ListboxGroup from "./ListboxGroup.torp";
+import ListboxItem from "./ListboxItem.torp";
+import Self from "./ListboxItems.torp";
+import ListboxSeparator from "./ListboxSeparator.torp";
+
+/**
+ * Renders data items. Used by data listboxes, and available for custom layouts.
+ */
+export default function ListboxItems($props: { items: ListData<unknown> }) {
+	const listbox = useHandle($context, listboxPrimitive)
+
+	@render {
+		@for (let [index, entry] of [...($props.items)].entries()) {
+		@key = typeof entry === "string" ? entry : "type" in entry ? `${entry.type}-${index}` : listbox.api.internal.keyOf(entry.value)
+		  @if (typeof entry === "string") {
+		    <ListboxItem value={entry}>{entry}</ListboxItem>
+		  } else if ("type" in entry && entry.type === "separator") {
+		    <ListboxSeparator />
+		  } else if ("type" in entry && entry.type === "group") {
+		    <ListboxGroup>
+		      @if (entry.label) {<ListboxGroupLabel>{entry.label}</ListboxGroupLabel>}
+		      <Self items={entry.items} />
+		    </ListboxGroup>
+		  } else {
+		    <ListboxItem
+		      value={entry.value}
+		      label={entry.label}
+		      disabled={entry.disabled}
+		    >
+		      {entry.label}
+		    </ListboxItem>
+		  }
+		}
+	}
+}

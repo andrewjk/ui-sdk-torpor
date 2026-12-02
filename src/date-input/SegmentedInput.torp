@@ -1,0 +1,91 @@
+import type { Component } from "@torpor/view";
+import type { ChangeDetails } from "@ui-sdk/core";
+import type {
+  dateInput,
+  DateInputOptions,
+  DateInputSegmentData,
+  DateInputState,
+  DateInputValueChangeReason,
+} from "@ui-sdk/core/date-input";
+import { useFieldControl } from "../field/context.ts";
+import { provideInstance } from "../instance.ts";
+import Part from "../part/Part.ts";
+import { readOnlyOf } from "../text-control.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+
+/**
+ * What Date Input and Time Input render alike: a group the field's label
+ * names, its segments, and the hidden input the value submits with.
+ */
+export default function SegmentedInput($props: PartProps<DateInputState> &
+  Omit<DateInputOptions, "value"> & {
+    primitive: typeof dateInput
+    Segment: Component<{ segment: DateInputSegmentData }>
+    value?: string | null
+  }) {
+	const rest = $rest($props, "primitive", "Segment", "value", "defaultValue", "granularity", "hourCycle", "min", "max", "unavailable", "locale", "disabled", "readOnly", "required", "name", "form", "controller", "debug", "onValueChange");
+	// Time Input's primitive has the same slots and state.
+	const id = $id()
+	const field = useFieldControl($context)
+	const own = $peek(() => $props.primitive)
+	const handle = usePrimitive(own, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  granularity: $props.granularity,
+	  hourCycle: $props.hourCycle,
+	  min: $props.min,
+	  max: $props.max,
+	  unavailable: $props.unavailable,
+	  locale: $props.locale,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: readOnlyOf($props.readOnly, rest),
+	  required: $props.required,
+	  name: $props.name ?? field?.name(),
+	  form: $props.form,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onValueChange: (
+	    next: string | null,
+	    details: ChangeDetails<DateInputValueChangeReason>
+	  ) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	}))
+	provideInstance($context, own, handle)
+	const root = useHandlePart(handle, "root")
+	const hidden = useHandlePart(handle, "hidden-input")
+	const group = field?.control(
+	  () => rest.id as string | undefined,
+	  () => rest["aria-describedby"] as string | undefined
+	)
+
+	@render {
+		<Part
+		  tag="div"
+		  part={wrapPart(root, group)}
+		  props={rest} slots={$slots}>
+		@const state = $slot.state as DateInputState
+		  @if ($slots?._) {
+		    <slot state={state} />
+		  } else {
+		    @for (let segment of state.segments) {
+		@key = segment.key
+		      <@component self={$props.Segment} segment={segment} />
+		    }
+		  }
+		  <input {...hidden.slot()} onmount={(el: HTMLElement) => hidden.attach(el)} />
+		</Part>
+	}
+}

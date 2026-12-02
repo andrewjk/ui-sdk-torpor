@@ -1,0 +1,94 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  otpInput as otpInputPrimitive,
+  type OTPInputOptions,
+  type OTPInputState,
+  type OTPInputValueChangeReason,
+} from "@ui-sdk/core/otp-input";
+import { useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import { provideInstance } from "../instance.ts";
+import { readOnlyOf } from "../text-control.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+  wrapPart,
+} from "../use-primitive.ts";
+import { inputAttributes } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * The root: the slots, and the one real input over them. `id`, `autofocus`
+ * and the `aria-*` naming attributes go to that input.
+ */
+export default function OtpInput($props: PartProps<OTPInputState> &
+  Omit<OTPInputOptions, "value"> & {
+    /** The code. Bind it with `bind:value` to control the input. */
+    value?: string
+  }) {
+	const rest = $rest($props, "value", "defaultValue", "maxLength", "pattern", "inputMode", "textAlign", "autoComplete", "disabled", "readOnly", "required", "name", "form", "controller", "debug", "onValueChange", "onValueCommit");
+	const id = $id()
+	const field = useFieldControl($context)
+	const otp = usePrimitive(otpInputPrimitive, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  maxLength: $props.maxLength,
+	  pattern: $props.pattern,
+	  inputMode: $props.inputMode,
+	  textAlign: $props.textAlign,
+	  autoComplete: $props.autoComplete,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: readOnlyOf($props.readOnly, rest),
+	  required: $props.required,
+	  name: $props.name ?? field?.name(),
+	  form: $props.form,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onValueChange: (
+	    next: string,
+	    details: ChangeDetails<OTPInputValueChangeReason>
+	  ) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	  onValueCommit: $props.onValueCommit,
+	}))
+	provideInstance($context, otpInputPrimitive, otp)
+	const root = useHandlePart(otp, "root")
+	const control = useHandlePart(otp, "control")
+	// The user's attributes, split between the root and the input. Everything
+	// but the input's goes to the root, attachments too, which Svelte passes
+	// under symbol keys.
+	const split = memo(() => {
+	  const own: Record<string | symbol, unknown> = { ...rest }
+	  const named: Record<string, unknown> = {}
+	  for (const key of inputAttributes) {
+	    if (!(key in own)) {
+	      continue
+	    }
+	    named[key] = own[key]
+	    delete own[key]
+	  }
+	  return { own, named }
+	})
+	const fieldControl = field?.control(
+	  () => split().named.id as string | undefined,
+	  () => rest["aria-describedby"]
+	)
+	const bound = wrapPart(control, fieldControl)
+
+	@render {
+		<Part tag="div" part={root} props={{ ...split().own }} slots={$slots}>
+		@const state = $slot.state as OTPInputState
+		  <slot state={state} />
+		  <input {...bound.slot(split().named)} onmount={(el: HTMLElement) => bound.attach(el)} />
+		</Part>
+	}
+}

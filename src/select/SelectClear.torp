@@ -1,0 +1,24 @@
+import {
+  select,
+  type SelectClearProps,
+  type SelectClearState,
+} from "@ui-sdk/core/select";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A button that selects nothing. Shown while something is selected, or always with `keepMounted`.
+ */
+export default function SelectClear($props: PartProps<SelectClearState> & SelectClearProps) {
+	const rest = $rest($props, "keepMounted");
+	const clear = usePart($context, select, "clear", () => ({ keepMounted: $props.keepMounted }))
+
+	@render {
+		@if (clear.present) {
+		  <Part tag="button" part={clear} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,74 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  toggle as togglePrimitive,
+  type ToggleController,
+  type TogglePressedChangeReason,
+  type ToggleState,
+} from "@ui-sdk/core/toggle";
+import Part from "../part/Part.ts";
+import { provideInstance } from "../instance.ts";
+import { useToolbarScope } from "../toolbar-context.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+import { useToggleGroup } from "./context.ts";
+
+type Details = ChangeDetails<TogglePressedChangeReason>
+
+/**
+ * A button that stays pressed. Inside a ToggleGroup, the group decides whether it's pressed.
+ */
+export default function Toggle($props: PartProps<ToggleState> & {
+  /** Whether it's pressed. Bind it with `bind:pressed` to control the toggle. Inside a group, the group's value decides. */
+  pressed?: boolean
+  /** Whether it's pressed at first, when uncontrolled. */
+  defaultPressed?: boolean
+  /** Identifies the toggle inside a group, whose value lists the pressed toggles' values. Defaults to a generated id. */
+  value?: string
+  /** Stops presses. Alone, the toggle is natively disabled, unless `focusableWhenDisabled` is set. Inside a group or a toolbar, it stays focusable with `aria-disabled`, so arrow keys still reach it. */
+  disabled?: boolean
+  /** Keeps a disabled toggle in the tab order with `aria-disabled` instead of the native attribute. Toggles in a group or a toolbar always are. */
+  focusableWhenDisabled?: boolean
+  /** Presses it from anywhere. Create one with `createToggleController()`. */
+  controller?: ToggleController
+  /** Logs every state change with its reason. */
+  debug?: boolean
+  /** Runs when a press wants to change it. `details.reason` says why, and `details.cancel()` stops it. Inside a group, it runs before the group's `onValueChange`, and canceling it cancels the group's change too. */
+  onPressedChange?: (pressed: boolean, details: Details) => void
+}) {
+	const rest = $rest($props, "pressed", "defaultPressed", "value", "disabled", "focusableWhenDisabled", "controller", "debug", "onPressedChange");
+	const id = $id()
+	const group = useToggleGroup($context)
+	const toolbar = useToolbarScope($context)
+	const toggle = usePrimitive(togglePrimitive, () => ({
+	  id,
+	  get pressed() {
+	    return $props.pressed
+	  },
+	  defaultPressed: $props.defaultPressed,
+	  value: $props.value,
+	  disabled: $props.disabled,
+	  focusableWhenDisabled: $props.focusableWhenDisabled,
+	  group: group ? () => group.api : undefined,
+	  toolbar: toolbar(),
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onPressedChange: (next: boolean, details: Details) => {
+	    // The callback runs first, so canceling there also keeps a bound `pressed` as it was.
+	    $props.onPressedChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.pressed = next
+	    }
+	  },
+	}))
+	provideInstance($context, togglePrimitive, toggle)
+	const root = useHandlePart(toggle, "root")
+
+	@render {
+		<Part tag="button" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

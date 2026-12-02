@@ -1,0 +1,17 @@
+import { command, type CommandStatusState } from "@ui-sdk/core/command";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A polite live region for loading and result counts. Its content is yours, from its children's state.
+ */
+export default function CommandStatus($props: PartProps<CommandStatusState>) {
+	const status = usePart($context, command, "status")
+
+	@render {
+		<Part tag="div" part={status} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,4 +1,4 @@
-// The core's exports for async-options. Its Svelte components and hooks aren't ported yet: see the README.
+export { useAsyncOptions } from "./async-options-hook.ts";
 export { createAsyncOptions } from "@ui-sdk/core/async-options";
 export type {
 	AsyncOptions,

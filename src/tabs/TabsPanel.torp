@@ -1,0 +1,28 @@
+import {
+  tabs,
+  type TabsPanelProps,
+  type TabsPanelState,
+} from "@ui-sdk/core/tabs";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * The content of the tab with the same `value`, shown while that tab is selected.
+ */
+export default function TabsPanel($props: PartProps<TabsPanelState> & TabsPanelProps) {
+	const rest = $rest($props, "value", "keepMounted", "hiddenUntilFound");
+	const panel = usePart($context, tabs, "panel", () => ({
+	  value: $props.value,
+	  keepMounted: $props.keepMounted,
+	  hiddenUntilFound: $props.hiddenUntilFound,
+	}))
+
+	@render {
+		@if (panel.present) {
+		  <Part tag="div" part={panel} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

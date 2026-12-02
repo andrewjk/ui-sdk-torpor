@@ -1,43 +1,21 @@
 // What `createParts`' generic part reads from a primitive's schema: a slot's
 // props and the element's, ids made for `"id"` props left out, props a nested
-// part takes `from` the part around it, and a root's bindable options.
+// part takes `from` the part around it, and a root's bindable options. Only
+// `createParts` pays for it; hand-written parts pass their slot props themselves.
 import type { ChangeDetails, Primitive, PropSpec } from "@ui-sdk/core";
 import type { schemaOf } from "@ui-sdk/core/renderer";
-import { type Around, type Context, aroundOf, changeOf, useHandle } from "../adapter.ts";
+import { changeOf } from "../bindable.ts";
+import { type Around, aroundKeyOf, aroundOf, type Context, useHandle } from "../instance.ts";
 
 type Schema = Record<string, PropSpec>;
 
 type ListApi = { internal: { keyOf: (value: unknown) => string } };
 
-/** What `createParts` binds a generic part to: its primitive and schema, its slot and its tag. */
-type PartConfig = {
-	primitive: Primitive;
-	schema: NonNullable<ReturnType<typeof schemaOf>>;
-	slot: string;
-	tag?: string;
-	/** Whether a nested part takes props from this one. */
-	provides: boolean;
-	/** The context key the parts around one are provided under. */
-	aroundKey: symbol;
-	/** The parts it renders after its element, like a switch's hidden input: tags by slot. */
-	after?: Record<string, string>;
-	/** The parts it renders inside its element, before its content, like a slider thumb's input. */
-	inside?: Record<string, string>;
-	/** The state key whose value is the part's content when it's given none, like a progress value's `text`. */
-	text?: string;
-	/** User props that go to the parts inside it, not its element, like a slider thumb's `aria-label`. */
-	forward?: readonly string[];
-	/** For a root, options that take the API of the nearest instance of another primitive, like a toggle's `group`. */
-	link?: Record<string, Primitive>;
-	/** Whether this part makes the instance, which a root does, or a group's `group` part. */
-	owns: boolean;
-};
-
 // A spec is a kind, a kind with `from`, or a parser function for custom
 // elements' attributes, which is never an id here.
 const kindOf = (spec: PropSpec) => (typeof spec === "object" ? spec.kind : spec);
 
-/** The names a part takes for itself, which aren't attributes. An `id` stays an attribute. */
+/** The names the schemas list, which aren't the element's. An `id` stays the element's. */
 function ownNames(...schemas: Schema[]): string[] {
 	const names = new Set<string>();
 	for (const schema of schemas) {
@@ -50,20 +28,35 @@ function ownNames(...schemas: Schema[]): string[] {
 	return [...names];
 }
 
+/** What `createParts` binds a generic part to: its primitive and schema, its slot and its tag. */
+type PartConfig = {
+	primitive: Primitive;
+	schema: NonNullable<ReturnType<typeof schemaOf>>;
+	slot: string;
+	tag?: string;
+	/** Whether a nested part takes props from this one. */
+	provides: boolean;
+};
+
 /**
- * A slot's props as a getter: those its schema names, with `"id"` props left
- * out made from `id`, and those it takes `from` another slot filled in from
- * the nearest part of that slot. A part others take from provides its props
- * to the parts inside it.
+ * A slot's props as a getter: those its schema names, with `"id"` props
+ * left out made from `id`, the part's `$id()`, and those it takes `from`
+ * another slot filled in from the nearest part of that slot: `"item"` reads
+ * the item's prop of the same name, `"group.id"` the group's `id`. A `"key"`
+ * prop keys the part by the list's `keyOf`, and a part left outside the part
+ * a `required` prop needs throws. A part others take from provides its props
+ * to the parts inside it, and a root starts its parts with nothing around
+ * them, so a nested root's parts never read an outer one's. Call it in a
+ * part's script.
  */
 function slotPropsOf(
 	context: Context,
-	{ primitive, schema: full, slot }: PartConfig,
+	{ primitive, schema: full, slot, provides }: PartConfig,
 	props: Record<string, unknown>,
 	id: string,
 ): { props: () => Record<string, unknown>; schema: Schema } {
 	const schema: Schema = (full.slots as Record<string, Schema>)[slot] ?? {};
-	const around: Around = aroundOf(context, primitive);
+	const around: Around = slot === "root" ? {} : aroundOf(context, primitive);
 	for (const spec of Object.values(schema)) {
 		const from = typeof spec === "object" && spec.required && spec.from.split(".")[0];
 		if (from && !around[from]) {
@@ -92,20 +85,25 @@ function slotPropsOf(
 		}
 		return result;
 	};
+	if (provides) {
+		context[aroundKeyOf(primitive)] = { ...around, [slot]: own };
+	} else if (slot === "root") {
+		context[aroundKeyOf(primitive)] = around;
+	}
 	return { props: own, schema };
 }
 
 /**
  * A root's options as a getter, with `id`. An option with an `on<Key>Change`
- * callback can be bound with `&key`: the change is written back to the props,
- * which a binding hands to the parent. An unbound value changes locally until
- * the parent passes another, as in Svelte.
+ * callback can be bound with `&key`: the change is written back to the
+ * props, which a binding hands to the parent, and an unbound value changes
+ * locally until the parent passes another. `usePrimitive` decides when the
+ * parent controls it.
  */
 function rootOptions(
 	options: Schema,
 	props: Record<string, any>,
 	id: string,
-	links: Record<string, (() => unknown) | undefined> = {},
 ): () => Record<string, unknown> & { id: string } {
 	const bindable = Object.keys(options).filter((key) => options[changeOf(key)] === "callback");
 	// One callback per bindable option for the root's life.
@@ -124,9 +122,6 @@ function rootOptions(
 		bindable.forEach((key, index) => {
 			result[changeOf(key)] = changes[index];
 		});
-		for (const key in links) {
-			result[key] ??= links[key];
-		}
 		return result;
 	};
 }

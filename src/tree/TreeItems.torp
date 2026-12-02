@@ -1,0 +1,38 @@
+import type { TreeItemData } from "@ui-sdk/core/tree";
+import { type DataContext, DataKey } from "./context.ts";
+import TreeGroup from "./TreeGroup.torp";
+import TreeItem from "./TreeItem.torp";
+import TreeItemCheckbox from "./TreeItemCheckbox.torp";
+import TreeItemLabel from "./TreeItemLabel.torp";
+
+/**
+ * Renders data items. Used by data trees, and available for custom layouts.
+ */
+export default function TreeItems($props: { items: TreeItemData[] }) {
+	const data = $context[DataKey] as DataContext | undefined;
+
+	@render {
+		@for (let item of $props.items) {
+			@key = item.value
+			<TreeItem value={item.value} branch={item.children !== undefined} disabled={item.disabled}>
+				@if (data?.checkable()) {
+					<TreeItemCheckbox />
+				}
+				@if (item.href) {
+					<TreeItemLabel href={item.href}>
+						<fill name="render">
+							<a {...$slot.props} onmount={$slot.attach}>{item.label}</a>
+						</fill>
+					</TreeItemLabel>
+				} else {
+					<TreeItemLabel>{item.label}</TreeItemLabel>
+				}
+				@if (item.children) {
+					<TreeGroup>
+						<TreeItems items={item.children} />
+					</TreeGroup>
+				}
+			</TreeItem>
+		}
+	}
+}

@@ -1,0 +1,29 @@
+import {
+  label as labelPrimitive,
+  type LabelOptions,
+} from "@ui-sdk/core/label";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+
+/**
+ * A native <label> that names any control, by `for` or by wrapping it. A
+ * control a <label> can't reach, like a radio group or a slider, takes it as
+ * its name, and a press on the label activates it.
+ * @experimental
+ */
+export default function Label($props: PartProps & LabelOptions) {
+	const rest = $rest($props, "debug");
+	const id = $id()
+	const label = usePrimitive(labelPrimitive, () => ({ id, debug: $props.debug }))
+	const root = useHandlePart(label, "root")
+
+	@render {
+		<Part tag="label" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

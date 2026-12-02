@@ -1,0 +1,30 @@
+import type {
+  ToolbarButtonProps,
+  ToolbarButtonState,
+} from "@ui-sdk/core/toolbar";
+import Part from "../part/Part.ts";
+import { ToolbarGroupKey } from "../toolbar-context.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useToolbar } from "./context.ts";
+
+/**
+ * A button in the toolbar. Arrow keys move between it and the toolbar's other items.
+ */
+export default function ToolbarButton($props: PartProps<ToolbarButtonState> & ToolbarButtonProps) {
+	const rest = $rest($props, "disabled", "focusableWhenDisabled");
+	const id = $id()
+	const groupDisabled =
+	  ($context[ToolbarGroupKey] as (() => boolean) | undefined) ?? (() => false)
+	const button = useHandlePart(useToolbar($context), "button", () => ({
+	  id,
+	  disabled: $props.disabled,
+	  focusableWhenDisabled: $props.focusableWhenDisabled,
+	  groupDisabled: groupDisabled(),
+	}))
+
+	@render {
+		<Part tag="button" part={button} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

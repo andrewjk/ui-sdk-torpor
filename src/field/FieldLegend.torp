@@ -1,0 +1,21 @@
+import type { FieldSetState } from "@ui-sdk/core/field";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { FieldSetKey, type FieldSetContext } from "./context.ts";
+
+/**
+ * Names the field set. Keep it the set's first child, where a <legend> names it natively.
+ */
+export default function FieldLegend($props: PartProps<FieldSetState>) {
+	const set = ($context[FieldSetKey] as FieldSetContext | undefined)
+	if (!set) {
+	  throw new Error("FieldLegend must be used inside <FieldSet>.")
+	}
+	const legend = useHandlePart(set, "legend", () => ({ id: $props.id }))
+
+	@render {
+		<Part tag="legend" part={legend} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

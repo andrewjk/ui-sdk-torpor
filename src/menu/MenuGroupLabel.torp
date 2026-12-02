@@ -1,0 +1,27 @@
+import { menu as menuPrimitive } from "@ui-sdk/core/menu";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { GroupKey, RadioGroupKey, type RadioGroupContext } from "./context.ts";
+
+/**
+ * The group's heading, which names the group.
+ */
+export default function MenuGroupLabel($props: PartProps) {
+	const menu = useHandle($context, menuPrimitive)
+	const group =
+	  ($context[RadioGroupKey] as RadioGroupContext | undefined)?.name ??
+	  ($context[GroupKey] as string | undefined)
+	if (!group) {
+	  throw new Error(
+	    "<MenuGroupLabel> must be used inside <MenuGroup> or <MenuRadioGroup>."
+	  )
+	}
+	const label = useHandlePart(menu, "group-label", () => ({ id: group, group }))
+
+	@render {
+		<Part tag="div" part={label} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

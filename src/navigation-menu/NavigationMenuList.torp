@@ -1,0 +1,20 @@
+import {
+  navigationMenu,
+  type NavigationMenuListState,
+} from "@ui-sdk/core/navigation-menu";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * The list of top-level items.
+ */
+export default function NavigationMenuList($props: PartProps<NavigationMenuListState>) {
+	const list = usePart($context, navigationMenu, "list")
+
+	@render {
+		<Part tag="ul" part={list} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

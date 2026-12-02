@@ -1,0 +1,62 @@
+import {
+  command as commandPrimitive,
+  type CommandItemProps,
+  type CommandItemState,
+} from "@ui-sdk/core/command";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import {
+  DataKey,
+  GroupKey,
+  ItemKey,
+  ItemShortcutKey,
+  PageKey,
+  type ItemContext,
+  type ItemShortcutContext,
+  type PageContext,
+} from "./context.ts";
+
+/**
+ * A command. Pressing it, or Enter while it's highlighted, runs it, with its `value` passed to the command's
+ * `onAction`.
+ */
+export default function CommandItem($props: PartProps<CommandItemState> & CommandItemProps) {
+	const rest = $rest($props, "value", "label", "keywords", "disabled", "shortcut", "page", "index", "onSelect");
+	const command = useHandle($context, commandPrimitive)
+	const generated = $id()
+	const group = ($context[GroupKey] as string | undefined)
+	// The page the command is on, `null` on the first page, and undefined outside any page.
+	const inPage = ($context[PageKey] as PageContext | undefined)
+	const data = ($context[DataKey] as boolean | undefined) ?? false
+	$context[ItemShortcutKey] = (() => $props.shortcut) satisfies ItemShortcutContext
+	$context[ItemKey] = (() => ({
+	  key: $props.value ?? generated,
+	  label: $props.label ?? $props.value,
+	})) satisfies ItemContext
+	const item = useHandlePart(command, "item", () => {
+	  const key = $props.value ?? generated
+	  return {
+	    id: key,
+	    value: key,
+	    label: $props.label,
+	    keywords: $props.keywords,
+	    disabled: $props.disabled,
+	    shortcut: $props.shortcut,
+	    page: $props.page,
+	    index: $props.index,
+	    onSelect: $props.onSelect,
+	    group,
+	    inPage: inPage?.(),
+	    data,
+	  }
+	})
+
+	@render {
+		@if (item.present) {
+		  <Part tag="div" part={item} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

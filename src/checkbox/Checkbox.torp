@@ -1,0 +1,87 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  checkbox as checkboxPrimitive,
+  type CheckboxCheckedChangeReason,
+  type CheckboxController,
+  type CheckboxState,
+  type CheckedState,
+} from "@ui-sdk/core/checkbox";
+import { useField, useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import type { ToggleProps } from "../toggle-props.ts";
+import { readOnlyOf } from "../text-control.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+import { CheckboxKey, GroupFieldKey, useCheckboxGroup } from "./context.ts";
+
+type Details = ChangeDetails<CheckboxCheckedChangeReason>
+
+/**
+ * The control and the hidden native input that takes part in the form.
+ */
+export default function Checkbox($props: PartProps<CheckboxState> &
+  ToggleProps & {
+    /** Whether it's checked. Bind it with `bind:checked` to control the checkbox. */
+    checked?: CheckedState
+    /** Whether it's checked at first, when uncontrolled. A form reset returns to it. */
+    defaultChecked?: CheckedState
+    /** Makes it the parent of its group: checked when every value is, indeterminate for some. */
+    parent?: boolean
+    /** Toggles it from anywhere. Create one with `createCheckboxController()`. */
+    controller?: CheckboxController
+    /** Runs when a user or a form reset wants to change it. `details.cancel()` stops it. */
+    onCheckedChange?: (checked: CheckedState, details: Details) => void
+  }) {
+	const rest = $rest($props, "checked", "defaultChecked", "parent", "controller", "disabled", "readOnly", "required", "name", "value", "form", "debug", "onCheckedChange");
+	const id = $id()
+	const group = useCheckboxGroup($context)
+	// A checkbox in a field of its own is that field's control. In the group's field, the group is.
+	const nearest = useField($context)
+	const field =
+	  nearest && !(group && nearest === $context[GroupFieldKey])
+	    ? useFieldControl($context)
+	    : null
+	const checkbox = usePrimitive(checkboxPrimitive, () => ({
+	  id,
+	  parent: $props.parent,
+	  group: group ? () => group.api : undefined,
+	  get checked() {
+	    return $props.checked
+	  },
+	  defaultChecked: $props.defaultChecked,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: readOnlyOf($props.readOnly, rest),
+	  required: $props.required,
+	  name: $props.name ?? (group ? undefined : field?.name()),
+	  value: $props.value,
+	  form: $props.form,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onCheckedChange: (next: CheckedState, details: Details) => {
+	    // The callback runs first, so canceling there also keeps a bound `checked` as it was.
+	    $props.onCheckedChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.checked = next
+	    }
+	  },
+	}))
+	$context[CheckboxKey] = checkbox
+	const root = useHandlePart(checkbox, "root")
+	const input = useHandlePart(checkbox, "input")
+	const control = field?.control(
+	  () => rest.id,
+	  () => rest["aria-describedby"]
+	)
+
+	@render {
+		<Part tag="button" part={wrapPart(root, control)} props={rest} slots={$slots} /><input
+		  {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)}
+		/>
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

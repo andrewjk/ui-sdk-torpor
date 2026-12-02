@@ -1,0 +1,32 @@
+import {
+  separator as separatorPrimitive,
+  type SeparatorOptions,
+  type SeparatorState,
+} from "@ui-sdk/core/separator";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+
+/**
+ * A line between groups of content, announced as a separator unless it's `decorative`.
+ */
+export default function Separator($props: PartProps<SeparatorState> & SeparatorOptions) {
+	const rest = $rest($props, "orientation", "decorative", "debug");
+	const id = $id()
+	const separator = usePrimitive(separatorPrimitive, () => ({
+	  id,
+	  orientation: $props.orientation,
+	  decorative: $props.decorative,
+	  debug: $props.debug,
+	}))
+	const root = useHandlePart(separator, "root")
+
+	@render {
+		<Part tag="div" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

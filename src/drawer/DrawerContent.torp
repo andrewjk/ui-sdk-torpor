@@ -1,0 +1,52 @@
+import type {
+  DrawerContentProps,
+  DrawerContentState,
+} from "@ui-sdk/core/drawer";
+import Part from "../part/Part.ts";
+import {
+  portalTo,
+  providePopupContainer,
+  usePopupContainer,
+  type PopupContainer,
+} from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useDrawer } from "./context.ts";
+
+/**
+ * The sheet itself, a dialog, inside a full-screen viewport the drawer positions it in.
+ */
+export default function DrawerContent<Payload = unknown>($props: PartProps<DrawerContentState<Payload>> &
+  DrawerContentProps & {
+    /** Renders the drawer into this element instead of in place. */
+    container?: PopupContainer
+  }) {
+	const rest = $rest($props, "initialFocus", "finalFocus", "keepMounted", "container");
+	const drawer = useDrawer($context)
+	const target = usePopupContainer($context, () => $props.container ?? drawer.container())
+	providePopupContainer($context, target)
+	// The viewport is what moves into the container and the top layer.
+	const viewport = useHandlePart(
+	  drawer.handle,
+	  "viewport",
+	  () => ({}),
+	  portalTo(target)
+	)
+	const content = useHandlePart(
+	  drawer.handle,
+	  "content",
+	  () => ({ initialFocus: $props.initialFocus, finalFocus: $props.finalFocus, keepMounted: $props.keepMounted }),
+	  portalTo(() => (viewport.present ? false : target()))
+	)
+
+	@render {
+		@if (content.present) {
+		  @if (viewport.present) {
+		    <div {...viewport.slot()} onmount={(el: HTMLElement) => viewport.attach(el)}>  <Part tag="div" part={content} props={rest} slots={$slots} /></div>
+		  } else {
+		      <Part tag="div" part={content} props={rest} slots={$slots} />
+		  }
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

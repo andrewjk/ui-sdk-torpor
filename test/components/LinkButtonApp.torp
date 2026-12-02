@@ -1,13 +1,21 @@
 import { Button } from "../../src/button.ts";
-import { TabsTab, Tabs, TabsList } from "../../src/tabs.ts";
+import { Tabs, TabsList, TabsTab } from "../../src/tabs.ts";
 
 export default function LinkButtonApp() {
 	@render {
-		<Button as="a" href="/docs">Docs</Button>
+		<Button>
+			<fill name="render">
+				<a href="/docs" {...$slot.props} onmount={$slot.attach}>Docs</a>
+			</fill>
+		</Button>
 		<Tabs defaultValue="a">
 			<TabsList>
-				<TabsTab value="a" as="a" href="#a">
-					<span>{$slot.state.selected ? "Selected" : "Not selected"}</span>
+				<TabsTab value="a">
+					<fill name="render">
+						<a href="#a" {...$slot.props} onmount={$slot.attach}>
+							<span>{$slot.state.selected ? "Selected" : "Not selected"}</span>
+						</a>
+					</fill>
 				</TabsTab>
 			</TabsList>
 		</Tabs>

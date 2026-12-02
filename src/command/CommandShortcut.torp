@@ -1,0 +1,30 @@
+import {
+  command as commandPrimitive,
+  type CommandShortcutProps,
+  type CommandShortcutState,
+} from "@ui-sdk/core/command";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemShortcutKey, type ItemShortcutContext } from "./context.ts";
+
+/**
+ * The keys of a command's shortcut, formatted for the platform. Inside a command, its `shortcut`.
+ */
+export default function CommandShortcut($props: PartProps<CommandShortcutState> & CommandShortcutProps) {
+	const rest = $rest($props, "shortcut");
+	const command = useHandle($context, commandPrimitive)
+	const inherited = ($context[ItemShortcutKey] as ItemShortcutContext | undefined)
+	const part = useHandlePart(command, "shortcut", () => ({
+	  shortcut: $props.shortcut ?? inherited?.(),
+	}))
+
+	@render {
+		<Part tag="span" {part} props={rest} slots={$slots}>
+		@const state = $slot.state as CommandShortcutState
+		<slot state={state}>
+		{state.text}
+		</slot>
+		</Part>
+	}
+}

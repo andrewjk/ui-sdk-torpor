@@ -1,0 +1,38 @@
+import {
+  command as commandPrimitive,
+  type CommandListState,
+} from "@ui-sdk/core/command";
+import { claimOwnPart } from "../own-part.ts";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { OwnListKey } from "./context.ts";
+import CommandItems from "./CommandItems.torp";
+
+/**
+ * The listbox. Without content, it renders the command's `items`, ranked as the user types.
+ */
+export default function CommandList($props: PartProps<CommandListState> & {
+  /** @internal The list a data command renders itself, which doesn't count as the app's. */
+  fromRoot?: boolean
+}) {
+	const rest = $rest($props, "fromRoot");
+	const command = useHandle($context, commandPrimitive)
+	// The root renders its own list when the app gives none, so one in the
+	// app's children says it's there.
+	if (!$peek(() => $props.fromRoot)) {
+	  claimOwnPart($context, OwnListKey)
+	}
+	const list = useHandlePart(command, "list")
+
+	@render {
+		@// Without content, a data command renders its items.
+
+		<Part tag="div" part={list} props={rest} slots={$slots}>
+		@const state = $slot.state as CommandListState
+		<slot state={state}>
+		  @if (command.state.items) {<CommandItems items={state.items} />}
+		</slot>
+		</Part>
+	}
+}

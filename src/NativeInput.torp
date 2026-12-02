@@ -1,0 +1,28 @@
+import Part from "./part/Part.ts";
+import { plainPart, type SlotAttributes } from "./use-primitive.ts";
+
+/**
+ * A text field's <input>, written as a static element so the server renders
+ * `defaultValue` as the `value` attribute, and the client keeps that
+ * attribute for a form reset. A `render` fill renders through Part instead.
+ * `attach` binds the element.
+ */
+export default function NativeInput($props: {
+	props: SlotAttributes;
+	state: unknown;
+	attach: (el: HTMLElement) => void;
+	slots?: Record<string, any>;
+}) {
+	@render {
+		@if ($props.slots?.render) {
+			<Part
+				tag="input"
+				part={plainPart($props.state, {}, $props.attach)}
+				props={$props.props}
+				slots={$props.slots}
+			/>
+		} else {
+			<input {...$props.props} onmount={(el: HTMLElement) => $props.attach(el)} />
+		}
+	}
+}

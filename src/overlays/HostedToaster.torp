@@ -1,0 +1,20 @@
+import { toasterInternals, type Toaster } from "@ui-sdk/core/renderer";
+import Region from "../toast/Region.torp";
+import type { OverlayHostToastProps } from "./types.ts";
+
+export default function HostedToaster($props: { toaster: Toaster; regionProps?: OverlayHostToastProps }) {
+	// A toaster's region, unless the app placed one of its own.
+	// Read before the first render, so a region the app placed is never doubled
+	// for a tick. The toaster is read once: an entry's toaster never changes.
+	const internals = toasterInternals($peek(() => $props.toaster))
+	const placed$ = $watch({ value: internals.hasPlacedRegion() })
+	$onmount(() => {
+		$run(() => $props.toaster.subscribe(() => (placed$.value = internals.hasPlacedRegion())));
+	})
+
+	@render {
+		@if (!placed$.value) {
+		  <Region {...$props.regionProps} toaster={$props.toaster} placed={false} />
+		}
+	}
+}

@@ -1,0 +1,23 @@
+import Part from "./part/Part.ts";
+import {
+	type PartBinding,
+	type PartProps,
+	type PrimitiveHandle,
+	useHandlePart,
+} from "./use-primitive.ts";
+
+/**
+ * The selected item's icon, copied from its item's icon part. Rendered while
+ * one item is selected and it has an icon. Its content is the copy the core
+ * writes, so it takes no content. `owner` is read once.
+ */
+export default function ValueIcon($props: PartProps & { owner: PrimitiveHandle<any> }) {
+	const part = useHandlePart<any, string>($props.owner, "value-icon");
+	const rest = $rest($props, "owner");
+
+	@render {
+		@if (part.present) {
+			<Part tag="span" part={part as PartBinding<any>} props={rest} />
+		}
+	}
+}

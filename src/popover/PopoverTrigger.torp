@@ -1,0 +1,61 @@
+import {
+  popover as popoverPrimitive,
+  type PopoverTriggerProps,
+  type PopoverTriggerState,
+} from "@ui-sdk/core/popover";
+import Part from "../part/Part.ts";
+import { useControllerTarget } from "../popup.ts";
+import { plainPart, type PartProps } from "../use-primitive.ts";
+import {
+  TriggerKey,
+  type PopoverContext,
+  type TriggerContext,
+} from "./context.ts";
+import TriggerBinding from "./PopoverTriggerBinding.torp";
+import { findHandle } from "../instance.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * The button that opens the popover. A trigger outside the popover connects through `controller`.
+ */
+export default function PopoverTrigger($props: PartProps<PopoverTriggerState> & PopoverTriggerProps) {
+	const rest = $rest($props, "disabled", "focusableWhenDisabled", "payload", "shortcut", "controller");
+	const connected = useControllerTarget(
+	  () => $props.controller,
+	  (findHandle($context, popoverPrimitive) as PopoverContext | undefined)
+	)
+	const popover = memo(() => connected())
+	$context[TriggerKey] = ({
+	  shortcut: () => $props.shortcut,
+	  popover: () => popover(),
+	}) satisfies TriggerContext
+
+	@render {
+		@if (popover()) {
+		  <TriggerBinding
+		    owner={popover()!}
+		    disabled={$props.disabled}
+		    focusableWhenDisabled={$props.focusableWhenDisabled}
+		    payload={$props.payload}
+		    shortcut={$props.shortcut}
+		    {...rest} slots={$slots}
+		  />
+		} else {
+		  @// Until the popover it names mounts, a trigger outside the popover is a plain button.
+
+		  <Part
+		    tag="button"
+		    part={plainPart(
+		      { open: false, disabled: !!$props.disabled },
+		      {
+		        type: "button",
+		        disabled: $props.disabled && !$props.focusableWhenDisabled,
+		        "aria-disabled": ($props.disabled && $props.focusableWhenDisabled) || undefined,
+		      }
+		    )}
+		    props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

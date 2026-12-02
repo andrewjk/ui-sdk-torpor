@@ -1,0 +1,22 @@
+import { fieldGroup as fieldGroupPrimitive } from "@ui-sdk/core/field";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+
+/**
+ * Lays fields out. It has no role: a FieldSet is what names and disables a group.
+ */
+export default function FieldGroup($props: PartProps) {
+	const id = $id()
+	const group = usePrimitive(fieldGroupPrimitive, () => ({ id }))
+	const root = useHandlePart(group, "group")
+
+	@render {
+		<Part tag="div" part={root} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

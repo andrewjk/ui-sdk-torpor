@@ -1,0 +1,26 @@
+import type { ToastButtonState, ToastCloseProps } from "@ui-sdk/core/toast";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useToast } from "./context.ts";
+
+/**
+ * Closes the toast. With an `action`, runs it first, and a returned Promise keeps the toast open until it
+ * settles.
+ */
+export default function ToastClose($props: PartProps<ToastButtonState> & ToastCloseProps) {
+	const rest = $rest($props, "action");
+	/** Closes the toast. With an `action`, runs it first, and a returned Promise keeps the toast open until it settles. */
+	const { region, toast } = useToast($context, "ToastClose")
+	const id = $id()
+	const close = useHandlePart(region, "close", () => ({
+	  id,
+	  toast: toast().id,
+	  action: $props.action,
+	}))
+
+	@render {
+		<Part tag="button" part={close} props={{ type: "button", ...rest }} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

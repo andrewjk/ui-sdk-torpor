@@ -1,0 +1,20 @@
+import {
+  dateInput,
+  type DateInputSegmentProps,
+  type DateInputSegmentState,
+} from "@ui-sdk/core/date-input";
+import type { PartProps } from "../use-primitive.ts";
+import Segment from "./Segment.torp";
+
+/**
+ * A segment, like the month: an input arrow keys step and digits fill, named
+ * by its unit. The text between segments renders as a span.
+ */
+export default function DateInputSegment($props: PartProps<DateInputSegmentState> & DateInputSegmentProps) {
+
+	@render {
+		<Segment primitive={dateInput} {...$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

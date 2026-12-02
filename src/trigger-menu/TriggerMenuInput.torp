@@ -1,0 +1,20 @@
+import {
+  triggerMenu,
+  type TriggerMenuInputState,
+} from "@ui-sdk/core/trigger-menu";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * The text field the menu suggests into: a `<textarea>`, or an `<input>` from `render`.
+ */
+export default function TriggerMenuInput($props: PartProps<TriggerMenuInputState>) {
+	const input = usePart($context, triggerMenu, "input")
+
+	@render {
+		<Part tag="textarea" part={input} props={{ ...$props, children: undefined }} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

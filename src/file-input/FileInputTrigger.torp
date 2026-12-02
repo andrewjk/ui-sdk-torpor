@@ -1,0 +1,43 @@
+import {
+  fileInput as fileInputPrimitive,
+  type FileInputState,
+  type FileInputTriggerProps,
+} from "@ui-sdk/core/file-input";
+import Part from "../part/Part.ts";
+import { useControllerTarget } from "../popup.ts";
+import { plainPart, type PartProps } from "../use-primitive.ts";
+import type { FileInputContext } from "./context.ts";
+import TriggerBinding from "./FileInputTriggerBinding.torp";
+import { findHandle } from "../instance.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * Opens the file picker. Inside a Field, the field's label names it with the
+ * button's own text. Outside the file input, it connects through `controller`.
+ */
+export default function FileInputTrigger($props: PartProps<FileInputState> & FileInputTriggerProps) {
+	const rest = $rest($props, "controller");
+	const connected = useControllerTarget(
+	  () => $props.controller,
+	  (findHandle($context, fileInputPrimitive) as FileInputContext | undefined)
+	)
+	const fileInput = memo(() => connected())
+
+	@render {
+		@if (fileInput()) {
+		  <TriggerBinding owner={fileInput()!} {...rest} slots={$slots} />
+		} else {
+		  @// Until the file input it names mounts, a trigger outside it is a plain button.
+
+		  <Part
+		    tag="button"
+		    part={plainPart(
+		      { value: [], disabled: false, required: false, dragging: false },
+		      { type: "button" }
+		    )}
+		    props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

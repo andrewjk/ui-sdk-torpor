@@ -1,0 +1,17 @@
+import { carousel, type CarouselContentState } from "@ui-sdk/core/carousel";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * The row, or column, of slides inside the viewport.
+ */
+export default function CarouselContent($props: PartProps<CarouselContentState>) {
+	const content = usePart($context, carousel, "content")
+
+	@render {
+		<Part tag="div" part={content} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

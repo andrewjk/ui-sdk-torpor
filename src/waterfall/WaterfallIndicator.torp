@@ -1,0 +1,23 @@
+import {
+  waterfall,
+  type WaterfallRowPartProps,
+  type WaterfallRowState,
+} from "@ui-sdk/core/waterfall";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useRow } from "./context.ts";
+
+/**
+ * The arrow that expands and collapses a span with children.
+ * @experimental
+ */
+export default function WaterfallIndicator($props: PartProps<WaterfallRowState> & WaterfallRowPartProps) {
+	const part = usePart($context, waterfall, "indicator", useRow($context).partProps)
+
+	@render {
+		<Part tag="span" {part} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

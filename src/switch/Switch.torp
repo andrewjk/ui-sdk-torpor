@@ -1,0 +1,76 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  switchPrimitive,
+  type SwitchCheckedChangeReason,
+  type SwitchController,
+  type SwitchState,
+} from "@ui-sdk/core/switch";
+import { useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import type { ToggleProps } from "../toggle-props.ts";
+import { readOnlyOf } from "../text-control.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+import { SwitchKey } from "./context.ts";
+
+type Details = ChangeDetails<SwitchCheckedChangeReason>
+
+/**
+ * A control that turns a setting on or off, with the hidden native input that takes part in the form.
+ */
+export default function Switch($props: PartProps<SwitchState> &
+  ToggleProps & {
+    /** Whether it's on. Bind it with `bind:checked` to control the switch. */
+    checked?: boolean
+    /** Whether it's on at first, when uncontrolled. A form reset returns to it. */
+    defaultChecked?: boolean
+    /** Toggles it from anywhere. Create one with `createSwitchController()`. */
+    controller?: SwitchController
+    /** Runs when a user or a form reset wants to change it. `details.cancel()` stops it. */
+    onCheckedChange?: (checked: boolean, details: Details) => void
+  }) {
+	const rest = $rest($props, "checked", "defaultChecked", "controller", "disabled", "readOnly", "required", "name", "value", "form", "debug", "onCheckedChange");
+	const id = $id()
+	const field = useFieldControl($context)
+	const control = usePrimitive(switchPrimitive, () => ({
+	  id,
+	  get checked() {
+	    return $props.checked
+	  },
+	  defaultChecked: $props.defaultChecked,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: readOnlyOf($props.readOnly, rest),
+	  required: $props.required,
+	  name: $props.name ?? field?.name(),
+	  value: $props.value,
+	  form: $props.form,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onCheckedChange: (next: boolean, details: Details) => {
+	    // The callback runs first, so canceling there also keeps a bound `checked` as it was.
+	    $props.onCheckedChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.checked = next
+	    }
+	  },
+	}))
+	$context[SwitchKey] = control
+	const root = useHandlePart(control, "root")
+	const input = useHandlePart(control, "input")
+	const inField = field?.control(
+	  () => rest.id,
+	  () => rest["aria-describedby"]
+	)
+
+	@render {
+		<Part tag="button" part={wrapPart(root, inField)} props={rest} slots={$slots} /><input
+		  {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)}
+		/>
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

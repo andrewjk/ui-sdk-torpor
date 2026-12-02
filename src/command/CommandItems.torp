@@ -1,0 +1,41 @@
+import type { CommandData } from "@ui-sdk/core/command";
+import { DataKey } from "./context.ts";
+import CommandGroupLabel from "./CommandGroupLabel.torp";
+import CommandGroup from "./CommandGroup.torp";
+import CommandItem from "./CommandItem.torp";
+import Self from "./CommandItems.torp";
+import CommandSeparator from "./CommandSeparator.torp";
+
+/**
+ * Renders data commands. Used by data command lists, and available for custom layouts.
+ */
+export default function CommandItems($props: { items: CommandData }) {
+	// Data commands' shortcuts are bound by the root, not by each command.
+	$context[DataKey] = true
+
+	@render {
+		@for (let [index, entry] of [...($props.items)].entries()) {
+		@key = typeof entry === "string" ? entry : "type" in entry ? `${entry.type}-${index}` : entry.value
+		  @if (typeof entry === "string") {
+		    <CommandItem value={entry}>{entry}</CommandItem>
+		  } else if ("type" in entry && entry.type === "separator") {
+		    <CommandSeparator />
+		  } else if ("type" in entry && entry.type === "group") {
+		    <CommandGroup>
+		      @if (entry.label) {<CommandGroupLabel>{entry.label}</CommandGroupLabel>}
+		      <Self items={entry.items} />
+		    </CommandGroup>
+		  } else {
+		    <CommandItem
+		      value={entry.value}
+		      label={entry.label}
+		      keywords={entry.keywords}
+		      disabled={entry.disabled}
+		      shortcut={entry.shortcut}
+		    >
+		      {entry.label}
+		    </CommandItem>
+		  }
+		}
+	}
+}

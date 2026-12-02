@@ -1,0 +1,66 @@
+import {
+  toastRegion,
+  type Toast as ToastData,
+  type ToastItem,
+  type ToastRegionState,
+} from "@ui-sdk/core/toast";
+import type { ToastRegionInternalOptions } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { portalTo } from "../popup.ts";
+import { useHandlePart, usePrimitive } from "../use-primitive.ts";
+import type { ToastContent, ToastRegionProps } from "./context.ts";
+import DataToast from "./DataToast.torp";
+import ToastScope from "./ToastScope.torp";
+
+export default function Region($props: ToastRegionProps & {
+  /** Whether the app placed the region, rather than the overlay host rendering it. */
+  placed: boolean
+}) {
+	const rest = $rest($props, "toaster", "side", "align", "maxVisible", "expanded", "shortcut", "pendingAnnouncement", "debug", "placed", "container", "aria-label");
+	// The region, placed by the app or rendered by the overlay host.
+	const id = $id()
+	const region = usePrimitive(
+	  toastRegion,
+	  () =>
+	    ({
+	      id,
+	      toaster: $props.toaster,
+	      side: $props.side,
+	      align: $props.align,
+	      maxVisible: $props.maxVisible,
+	      expanded: $props.expanded,
+	      shortcut: $props.shortcut,
+	      pendingAnnouncement: $props.pendingAnnouncement,
+	      debug: $props.debug,
+	      placed: $props.placed,
+	      label: ($props["aria-label"] as string | undefined) ?? undefined,
+	    }) satisfies ToastRegionInternalOptions & { id: string }
+	)
+	const part = useHandlePart(
+	  region,
+	  "region",
+	  () => ({}),
+	  portalTo(() => $props.container)
+	)
+	const list = useHandlePart(region, "list")
+
+	@render {
+		@// Each toast renders from the content, else from its data.
+		<Part tag="section" {part} props={rest} slots={$slots}>
+		@const state = $slot.state as ToastRegionState
+		  <ol {...list.slot()} onmount={(el: HTMLElement) => list.attach(el)}>
+		    @for (let item of state.toasts) {
+		@key = item.toast.id
+		      @const toast = item.toast as ToastData<ToastContent>
+		      <ToastScope {region} {toast}>
+		        @if ($slots?._) {
+		          <slot toast={toast} item={item as ToastItem<ToastContent>} />
+		        } else {
+		          <DataToast {toast} />
+		        }
+		      </ToastScope>
+		    }
+		  </ol>
+		</Part>
+	}
+}

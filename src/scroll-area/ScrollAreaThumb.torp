@@ -1,0 +1,27 @@
+import {
+  scrollArea,
+  type ScrollAreaThumbState,
+} from "@ui-sdk/core/scroll-area";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { OrientationKey, type OrientationContext } from "./context.ts";
+
+/**
+ * The part of the scrollbar that shows where the view is, and drags.
+ */
+export default function ScrollAreaThumb($props: PartProps<ScrollAreaThumbState>) {
+	const orientation =
+	  ($context[OrientationKey] as OrientationContext | undefined) ??
+	  (() => "vertical" as const)
+	const thumb = usePart($context, scrollArea, "thumb", () => ({
+	  id: orientation(),
+	  orientation: orientation(),
+	}))
+
+	@render {
+		<Part tag="div" part={thumb} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,17 @@
+import { scrollArea, type ScrollAreaState } from "@ui-sdk/core/scroll-area";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * The native scroller. Keyboard, wheels, touch, find in page and screen readers scroll it.
+ */
+export default function ScrollAreaViewport($props: PartProps<ScrollAreaState>) {
+	const part = usePart($context, scrollArea, "viewport")
+
+	@render {
+		<Part tag="div" {part} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

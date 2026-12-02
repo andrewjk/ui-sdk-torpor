@@ -1,0 +1,93 @@
+import type { MenuData, MenuDataItem } from "@ui-sdk/core/menu";
+import MenuCheckboxItem from "./MenuCheckboxItem.torp";
+import MenuContent from "./MenuContent.torp";
+import MenuGroupLabel from "./MenuGroupLabel.torp";
+import MenuGroup from "./MenuGroup.torp";
+import MenuItem from "./MenuItem.torp";
+import MenuRadioGroup from "./MenuRadioGroup.torp";
+import MenuRadioItem from "./MenuRadioItem.torp";
+import MenuSeparator from "./MenuSeparator.torp";
+import MenuSub from "./MenuSub.torp";
+import MenuSubTrigger from "./MenuSubTrigger.torp";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * Renders a data menu's items as bare parts. Used by `<Menu items>` when you place no `MenuContent` of your own, and available for custom layouts.
+ */
+export default function MenuItems($props: { items: MenuData }) {
+	const entries = memo((): MenuDataItem[] =>
+	  $props.items.map((entry) =>
+	    typeof entry === "string" ? { value: entry, label: entry } : entry
+	  )
+	)
+
+	function keyOf(item: MenuDataItem, index: number) {
+	  switch (item.type) {
+	    case undefined:
+	    case "item":
+	    case "checkbox":
+	      return item.value
+	    case "radio-group":
+	      return item.name
+	    default:
+	      return `${item.type}-${index}`
+	  }
+	}
+
+	@render {
+		@for (let [index, item] of entries().entries()) {
+		@key = keyOf(item, index)
+		  @if (item.type === undefined || item.type === "item") {
+		    <MenuItem
+		      value={item.value}
+		      disabled={item.disabled}
+		      shortcut={item.shortcut}
+		      closeOnSelect={item.closeOnSelect}
+		      destructive={item.destructive}
+		    >
+		      {item.label}
+		    </MenuItem>
+		  } else if (item.type === "separator") {
+		    <MenuSeparator />
+		  } else if (item.type === "group") {
+		    <MenuGroup>
+		      @if (item.label) {<MenuGroupLabel>{item.label}</MenuGroupLabel>}
+		      <MenuItems items={item.items} />
+		    </MenuGroup>
+		  } else if (item.type === "checkbox") {
+		    @// The data decides a controlled item's state, so a toggle writes nothing back.
+
+		    <MenuCheckboxItem
+		      value={item.value}
+		      disabled={item.disabled}
+		      checked={item.checked}
+		      defaultChecked={item.defaultChecked}
+		      closeOnSelect={item.closeOnSelect}
+		    >
+		      {item.label}
+		    </MenuCheckboxItem>
+		  } else if (item.type === "radio-group") {
+		    <MenuRadioGroup
+		      name={item.name}
+		      value={item.value}
+		      defaultValue={item.defaultValue}
+		    >
+		      @if (item.label) {<MenuGroupLabel>{item.label}</MenuGroupLabel>}
+		      @for (let radio of item.items) {
+		@key = radio.value
+		        <MenuRadioItem value={radio.value} disabled={radio.disabled}>
+		          {radio.label}
+		        </MenuRadioItem>
+		      }
+		    </MenuRadioGroup>
+		  } else if (item.type === "submenu") {
+		    <MenuSub>
+		      <MenuSubTrigger disabled={item.disabled}>
+		        {item.label}
+		      </MenuSubTrigger>
+		      <MenuContent><MenuItems items={item.items} /></MenuContent>
+		    </MenuSub>
+		  }
+		}
+	}
+}

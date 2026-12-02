@@ -1,0 +1,24 @@
+import type { DatePickerHintState } from "@ui-sdk/core/date-picker";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useDatePicker } from "./context.ts";
+
+/**
+ * The format to type, like "MM/DD/YYYY". The inputs are described by it.
+ */
+export default function DatePickerHint($props: PartProps<DatePickerHintState>) {
+	const rest = $rest($props);
+	const hint = useHandlePart(useDatePicker($context, "DatePickerHint"), "hint")
+
+	@render {
+		<Part
+		  tag="span"
+		  part={hint}
+		  props={rest} slots={$slots}>
+		@const state = $slot.state as DatePickerHintState
+		<slot state={state}>
+		{state.placeholder}
+		</slot>
+		</Part>
+	}
+}

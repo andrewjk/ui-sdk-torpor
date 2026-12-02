@@ -1,0 +1,35 @@
+import type { CalendarSelectState } from "@ui-sdk/core/calendar";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useCalendar } from "./context.ts";
+
+/**
+ * A native select of the months, in the locale, that turns the first month shown.
+ */
+export default function CalendarMonthSelect($props: PartProps<CalendarSelectState>) {
+	const rest = $rest($props);
+	const select = useHandlePart(
+	  useCalendar($context, "CalendarMonthSelect"),
+	  "month-select"
+	)
+
+	@render {
+		<Part
+		  tag="select"
+		  part={select}
+		  props={rest} slots={$slots}>
+		@const state = $slot.state as CalendarSelectState
+		<slot state={state}>
+		  @for (let option of state.options) {
+		@key = option.value
+		    @const selected = option.value === state.value
+		    @// Selected on the server too; the core writes the select's value once it binds.
+
+		    <option value={String(option.value)} disabled={option.disabled} {selected}
+		      >{option.label}</option
+		    >
+		  }
+		</slot>
+		</Part>
+	}
+}

@@ -1,0 +1,21 @@
+import type { ToastState } from "@ui-sdk/core/toast";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useToast } from "./context.ts";
+
+/**
+ * One toast. Swipe it toward the region's side, or press Escape on it, to dismiss it.
+ */
+export default function Toast($props: PartProps<ToastState>) {
+	/** One toast. Swipe it toward the region's side, or press Escape on it, to dismiss it. */
+	const { region, toast } = useToast($context, "Toast")
+	const root = useHandlePart(region, "root", () => ({ id: toast().id }))
+
+	@render {
+		@if (root.present) {
+		  <Part tag="li" part={root} props={$props} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

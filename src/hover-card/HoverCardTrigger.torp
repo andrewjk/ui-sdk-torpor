@@ -1,0 +1,36 @@
+import {
+  hoverCard as hoverCardPrimitive,
+  type HoverCardTriggerProps,
+  type HoverCardTriggerState,
+} from "@ui-sdk/core/hover-card";
+import Part from "../part/Part.ts";
+import { useControllerTarget } from "../popup.ts";
+import { plainPart, type PartProps } from "../use-primitive.ts";
+import type { HoverCardContext } from "./context.ts";
+import TriggerBinding from "./HoverCardTriggerBinding.torp";
+import { findHandle } from "../instance.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * A link by default: pressing it follows the link, and hover or focus opens the card.
+ */
+export default function HoverCardTrigger($props: PartProps<HoverCardTriggerState> & HoverCardTriggerProps) {
+	const rest = $rest($props, "payload", "controller");
+	const connected = useControllerTarget(
+	  () => $props.controller,
+	  (findHandle($context, hoverCardPrimitive) as HoverCardContext | undefined)
+	)
+	const hoverCard = memo(() => connected())
+
+	@render {
+		@if (hoverCard()) {
+		  <TriggerBinding owner={hoverCard()!} payload={$props.payload} {...rest} slots={$slots} />
+		} else {
+		  @/* Until the card it names mounts, a trigger outside the card is a plain link. A user
+		       attachment may be false or null, which `slot()` passes through the same way. */
+		  <Part tag="a" part={plainPart({ open: false })} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,12 @@
+import type { ToastContent } from "./context.ts";
+
+/** Renders a toast's content: text as it is, a component by rendering it. */
+export default function Content($props: { content: ToastContent }) {
+	@render {
+		@if (typeof $props.content === "function") {
+			<@component self={$props.content} />
+		} else {
+			<>{$props.content}</>
+		}
+	}
+}

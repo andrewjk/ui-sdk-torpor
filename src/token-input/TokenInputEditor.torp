@@ -1,0 +1,47 @@
+import {
+  tokenInput,
+  type TokenInputEditorProps,
+  type TokenInputEditorState,
+} from "@ui-sdk/core/token-input";
+import { renderStaticHtml } from "@ui-sdk/core/renderer";
+import { useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import {
+  useHandlePart,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+
+/**
+ * The editable text. The core owns its content, so it takes no children;
+ * style it, and show the placeholder with `data-empty`.
+ */
+export default function TokenInputEditor($props: PartProps<TokenInputEditorState> & TokenInputEditorProps) {
+	const rest = $rest($props, "placeholder");
+	const input = useHandle($context, tokenInput)
+	const field = useFieldControl($context)
+	const editor = useHandlePart(input, "editor", () => ({ placeholder: $props.placeholder }))
+	const control = field?.control(
+	  () => rest.id as string | undefined,
+	  () => rest["aria-describedby"]
+	)
+	// The first value as markup, so a server render shows it. Svelte never
+	// touches it again: the core owns the content once it binds, and takes
+	// the anchor Svelte left with the rest.
+	const html = renderStaticHtml(
+	  input.api.getValue(),
+	  input.api.internal.describe
+	)
+
+	@render {
+		<Part
+		  tag="div"
+		  part={wrapPart(editor, control)}
+		  props={rest} slots={$slots}>
+		@html(html)
+		</Part>
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,37 @@
+import type { RadioProps, RadioState } from "@ui-sdk/core/radio";
+import { useField, useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+import { GroupFieldKey, RadioKey, useRadioGroup } from "./context.ts";
+
+/**
+ * A radio and the hidden native radio that takes part in the form.
+ */
+export default function Radio($props: PartProps<RadioState> & RadioProps) {
+	const rest = $rest($props, "value", "disabled");
+	const group = useRadioGroup($context)
+	$context[RadioKey] = () => $props.value
+	// A radio in a field of its own is that field's control. In the group's field, the group is.
+	const nearest = useField($context)
+	const field =
+	  nearest && nearest !== $context[GroupFieldKey] ? useFieldControl($context) : null
+	const item = () => ({ value: $props.value, disabled: $props.disabled || field?.disabled() })
+	const root = useHandlePart(group, "root", item)
+	const input = useHandlePart(group, "input", item)
+	const control = field?.control(
+	  () => rest.id,
+	  () => rest["aria-describedby"]
+	)
+
+	@render {
+		<Part tag="button" part={wrapPart(root, control)} props={rest} slots={$slots} /><input
+		  {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)}
+		/>
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

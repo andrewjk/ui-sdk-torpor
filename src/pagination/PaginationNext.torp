@@ -1,0 +1,18 @@
+import type { PaginationStepState } from "@ui-sdk/core/pagination";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { usePagination } from "./context.ts";
+
+/**
+ * Goes to the next page. `aria-disabled` on the last page, where it stays focusable.
+ */
+export default function PaginationNext($props: PartProps<PaginationStepState>) {
+	const pagination = usePagination($context, "PaginationNext")
+	const step = useHandlePart(pagination, "next")
+
+	@render {
+		<Part tag={pagination.tag()} part={step} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

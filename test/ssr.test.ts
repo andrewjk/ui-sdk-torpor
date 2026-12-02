@@ -14,7 +14,7 @@ test("the server renders the parts' attributes", async () => {
 	expect(html).toMatch(
 		/<button data-slot="tabs-tab" role="tab" id="ui-sdk-t-s\d+-tab-b"[^>]* aria-selected="true"/,
 	);
-	expect(html).toMatch(/<button [^>]*aria-selected="false" aria-disabled="true"[^>]*> Tab C/);
+	expect(html).toMatch(/<button [^>]*aria-selected="false" aria-disabled="true"[^>]*>\s*Tab C/);
 	expect(html).toMatch(
 		/<div data-slot="tabs-panel" role="tabpanel" id="ui-sdk-t-s\d+-panel-b" aria-labelledby="ui-sdk-t-s\d+-tab-b"/,
 	);

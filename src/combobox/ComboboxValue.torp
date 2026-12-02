@@ -1,0 +1,19 @@
+import {
+  combobox,
+  type ComboboxValueProps,
+} from "@ui-sdk/core/combobox";
+import { usePart } from "../instance.ts";
+
+/**
+ * The selected value, for rendering chips or a summary. `children` gets its
+ * state. Without children, it shows the label. Renders no element.
+ */
+export default function ComboboxValue($props: ComboboxValueProps & {
+
+}) {
+	const value = usePart($context, combobox, "value", () => ({ maxLabels: $props.maxLabels, getMoreLabel: $props.getMoreLabel }))
+
+	@render {
+		@if ($slots?._) {<slot state={value.state} />} else {<>{value.state.label}</>}
+	}
+}

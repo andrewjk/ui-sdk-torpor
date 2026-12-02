@@ -1,0 +1,29 @@
+import { fileInput, type FileInputItemState } from "@ui-sdk/core/file-input";
+import { fileKey } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { FileKey, useItemFile } from "./context.ts";
+
+/**
+ * One file. Its state has the file, for its name, size and preview. Arrow
+ * keys move between items, and Backspace or Delete removes the focused one.
+ */
+export default function FileInputItem($props: PartProps<FileInputItemState> & {
+  /** The file this item shows. The list passes it to the items it renders. */
+  file?: File
+}) {
+	const rest = $rest($props, "file");
+	const fileOf = useItemFile($context, "FileInputItem", () => $props.file)
+	$context[FileKey] = fileOf
+	const item = usePart($context, fileInput, "item", () => ({
+	  file: fileOf(),
+	  value: fileKey(fileOf()),
+	}))
+
+	@render {
+		<Part tag="div" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

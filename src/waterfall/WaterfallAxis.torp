@@ -1,0 +1,30 @@
+import {
+  waterfall,
+  type WaterfallAxisProps,
+  type WaterfallAxisState,
+} from "@ui-sdk/core/waterfall";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import WaterfallTick from "./WaterfallTick.torp";
+
+/**
+ * The ruler of round times above the bars, hidden from screen readers. Without children, it renders its ticks.
+ * @experimental
+ */
+export default function WaterfallAxis($props: PartProps<WaterfallAxisState> & WaterfallAxisProps) {
+	const rest = $rest($props, "maxTicks");
+	const axis = usePart($context, waterfall, "axis", () => ({ maxTicks: $props.maxTicks }))
+
+	@render {
+		<Part tag="div" part={axis} props={rest} slots={$slots}>
+		@const state = $slot.state as WaterfallAxisState
+		<slot state={state}>
+		  @for (let tick of state.ticks) {
+		@key = tick.time
+		    <WaterfallTick time={tick.time} />
+		  }
+		</slot>
+		</Part>
+	}
+}

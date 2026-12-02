@@ -1,0 +1,69 @@
+import {
+  triggerMenu,
+  type TriggerMenuContentProps,
+  type TriggerMenuContentState,
+} from "@ui-sdk/core/trigger-menu";
+import { claimOwnPart } from "../own-part.ts";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import {
+  portalTo,
+  providePopupContainer,
+  usePopupContainer,
+  type PopupContainer,
+} from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ContainerKey, OwnContentKey, type ContainerContext } from "./context.ts";
+import TriggerMenuList from "./TriggerMenuList.torp";
+
+/**
+ * The popup that holds the suggestions, anchored at the caret.
+ */
+export default function TriggerMenuContent($props: PartProps<TriggerMenuContentState> &
+  TriggerMenuContentProps & {
+    /** Renders the list into this element instead of in place. */
+    container?: PopupContainer
+    /** @internal The content the menu renders itself, which doesn't count as the app's. */
+    fromRoot?: boolean
+  }) {
+	const rest = $rest($props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "arrowPadding", "anchor", "keepMounted", "container", "fromRoot");
+	const menu = useHandle($context, triggerMenu)
+	// The root renders its own content when the app gives none, so one in the
+	// app's children says it's there.
+	if (!$peek(() => $props.fromRoot)) {
+	  claimOwnPart($context, OwnContentKey)
+	}
+	const inherited = ($context[ContainerKey] as ContainerContext | undefined)
+	const target = usePopupContainer($context, () => $props.container ?? inherited?.())
+	providePopupContainer($context, target)
+	const content = useHandlePart(
+	  menu,
+	  "content",
+	  () => ({
+	    side: $props.side,
+	    align: $props.align,
+	    sideOffset: $props.sideOffset,
+	    alignOffset: $props.alignOffset,
+	    collisionPadding: $props.collisionPadding,
+	    arrowPadding: $props.arrowPadding,
+	    anchor: $props.anchor,
+	    keepMounted: $props.keepMounted,
+	  }),
+	  portalTo(target)
+	)
+
+	@render {
+		@// Without content, the menu renders the current trigger's items.
+
+		@if (content.present) {
+		  <Part
+		    tag="div"
+		    part={content}
+		    props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		  <TriggerMenuList />
+		</slot>
+		</Part>
+		}
+	}
+}

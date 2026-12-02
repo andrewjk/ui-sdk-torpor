@@ -1,0 +1,29 @@
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import Content from "./Content.torp";
+import { useToast } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * The toast's title. Renders the toast's `title` when it has no children, and nothing when it has neither.
+ */
+export default function ToastTitle($props: PartProps) {
+	const rest = $rest($props);
+	/** The toast's title. Renders the toast's `title` without content of its own, and nothing when it has neither. */
+	const { region, toast } = useToast($context, "ToastTitle")
+	const title = useHandlePart(region, "title", () => ({ id: toast().id }))
+	const content = memo(() => toast().title)
+
+	@render {
+		@if ($slots?._ || content() != null) {
+		  <Part
+		    tag="div"
+		    part={title}
+		    props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		<Content content={content()!} />
+		</slot>
+		</Part>
+		}
+	}
+}

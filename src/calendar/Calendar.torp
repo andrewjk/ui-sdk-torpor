@@ -1,0 +1,111 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  calendar as calendarPrimitive,
+  type CalendarMonthChangeReason,
+  type CalendarOptions,
+  type CalendarState,
+  type CalendarValue,
+  type CalendarValueChangeReason,
+  type ISOMonth,
+} from "@ui-sdk/core/calendar";
+import Part from "../part/Part.ts";
+import { readOnlyOf } from "../text-control.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+import CalendarGrid from "./CalendarGrid.torp";
+import CalendarHeading from "./CalendarHeading.torp";
+import CalendarNext from "./CalendarNext.torp";
+import CalendarPrevious from "./CalendarPrevious.torp";
+import { CalendarKey, monthOffsets } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+type ValueDetails = ChangeDetails<CalendarValueChangeReason>
+type MonthDetails = ChangeDetails<CalendarMonthChangeReason>
+
+/**
+ * Months of days with one tab stop. Without content it renders a heading,
+ * Previous and Next, and a grid for each month.
+ */
+export default function Calendar($props: PartProps<CalendarState> &
+  Omit<CalendarOptions, "value" | "month"> & {
+    /** The selected value: an ISO date, a list of them, or `[start, end]`. Bind it with `bind:value` to control the calendar. */
+    value?: CalendarValue
+    /** The first month shown, like `"2026-10"`. Bind it with `bind:month` to control the calendar. */
+    month?: ISOMonth
+  }) {
+	const rest = $rest($props, "mode", "value", "defaultValue", "onValueChange", "month", "defaultMonth", "onMonthChange", "min", "max", "unavailable", "disabled", "readOnly", "deselectable", "onFocusedChange", "onAnchorChange", "months", "pageBy", "locale", "weekStartsOn", "weekdayFormat", "monthFormat", "fixedWeeks", "showOutsideDays", "today", "timeZone", "minDays", "maxDays", "allowUnavailable", "controller", "debug");
+	const id = $id()
+	const calendar = usePrimitive(calendarPrimitive, () => ({
+	  id,
+	  mode: $props.mode,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  onValueChange: (next: CalendarValue, details: ValueDetails) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	  get month() {
+	    return $props.month
+	  },
+	  defaultMonth: $props.defaultMonth,
+	  onMonthChange: (next: ISOMonth, details: MonthDetails) => {
+	    $props.onMonthChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.month = next
+	    }
+	  },
+	  min: $props.min,
+	  max: $props.max,
+	  unavailable: $props.unavailable,
+	  disabled: $props.disabled,
+	  readOnly: readOnlyOf($props.readOnly, rest),
+	  deselectable: $props.deselectable,
+	  onFocusedChange: $props.onFocusedChange,
+	  onAnchorChange: $props.onAnchorChange,
+	  months: $props.months,
+	  pageBy: $props.pageBy,
+	  locale: $props.locale,
+	  weekStartsOn: $props.weekStartsOn,
+	  weekdayFormat: $props.weekdayFormat,
+	  monthFormat: $props.monthFormat,
+	  fixedWeeks: $props.fixedWeeks,
+	  showOutsideDays: $props.showOutsideDays,
+	  today: $props.today,
+	  timeZone: $props.timeZone,
+	  minDays: $props.minDays,
+	  maxDays: $props.maxDays,
+	  allowUnavailable: $props.allowUnavailable,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	}))
+	$context[CalendarKey] = calendar
+	const root = useHandlePart(calendar, "root")
+	const offsets = memo(() => monthOffsets($props.months))
+
+	@render {
+		<Part
+		  tag="div"
+		  part={root}
+		  props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		  <div>
+		    <CalendarPrevious />
+		    <CalendarHeading />
+		    <CalendarNext />
+		  </div>
+		  @for (let offset of offsets()) {
+		@key = offset
+		    <CalendarGrid {offset} />
+		  }
+		</slot>
+		</Part>
+	}
+}

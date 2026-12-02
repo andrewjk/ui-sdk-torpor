@@ -1,0 +1,26 @@
+import {
+  combobox as comboboxPrimitive,
+  type ComboboxContentState,
+} from "@ui-sdk/core/combobox";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import ComboboxItems from "./ComboboxItems.torp";
+
+/**
+ * The listbox. Without children, it renders the combobox's `items`, filtered.
+ */
+export default function ComboboxList($props: PartProps<ComboboxContentState>) {
+	const rest = $rest($props);
+	const combobox = useHandle($context, comboboxPrimitive)
+	const list = useHandlePart(combobox, "list")
+
+	@render {
+		<Part tag="div" part={list} props={rest} slots={$slots}>
+		@const state = $slot.state as ComboboxContentState
+		<slot state={state}>
+		  @if (combobox.state.items) {<ComboboxItems items={state.items} />}
+		</slot>
+		</Part>
+	}
+}

@@ -1,0 +1,38 @@
+import type {
+  dateInput,
+  DateInputSegmentData,
+  DateInputSegmentState,
+} from "@ui-sdk/core/date-input";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A segment: an input you type in, or a span for the text between segments.
+ */
+export default function Segment($props: PartProps<DateInputSegmentState> & {
+  primitive: typeof dateInput
+  segment: DateInputSegmentData
+}) {
+	const rest = $rest($props, "primitive", "segment");
+	// A segment's primitive and key, and so whether it's typed in, never change.
+	const part = usePart($context,
+	  $peek(() => $props.primitive),
+	  "segment",
+	  () => ({ segment: $props.segment, id: $props.segment.key })
+	)
+	const editable = $peek(() => $props.segment.editable)
+
+	@render {
+		@if (editable) {
+		  <Part tag="input" {part} props={rest} slots={$slots} />
+		} else {
+		  <Part tag="span" {part} props={rest} slots={$slots}>
+		@const state = $slot.state as DateInputSegmentState
+		<slot state={state}>
+		{state.text}
+		</slot>
+		</Part>
+		}
+	}
+}

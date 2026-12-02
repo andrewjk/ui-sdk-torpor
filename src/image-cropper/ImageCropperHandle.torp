@@ -1,0 +1,24 @@
+import {
+  imageCropper,
+  type ImageCropperHandleProps,
+  type ImageCropperHandleState,
+} from "@ui-sdk/core/image-cropper";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * An edge or corner of the selection, by its `position`, that resizes it in a box.
+ * @experimental
+ */
+export default function ImageCropperHandle($props: PartProps<ImageCropperHandleState> & ImageCropperHandleProps) {
+	const rest = $rest($props, "position");
+	const id = $id()
+	const handle = usePart($context, imageCropper, "handle", () => ({ id, position: $props.position }))
+
+	@render {
+		<Part tag="div" part={handle} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

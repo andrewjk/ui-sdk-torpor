@@ -1,0 +1,34 @@
+import {
+  select as selectPrimitive,
+  type SelectItemIndicatorProps,
+  type SelectItemIndicatorState,
+} from "@ui-sdk/core/select";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemKey, type ItemContext } from "./context.ts";
+
+/**
+ * The check inside a selected item. Rendered while it's selected, or always with `keepMounted`.
+ */
+export default function SelectItemIndicator($props: PartProps<SelectItemIndicatorState> & SelectItemIndicatorProps) {
+	const rest = $rest($props, "keepMounted");
+	const select = useHandle($context, selectPrimitive)
+	const item = ($context[ItemKey] as ItemContext | undefined)
+	if (!item) {
+	  throw new Error("<SelectItemIndicator> must be used inside <SelectItem>.")
+	}
+	const indicator = useHandlePart(select, "item-indicator", () => ({
+	  id: item().key,
+	  item: item().key,
+	  keepMounted: $props.keepMounted,
+	}))
+
+	@render {
+		@if (indicator.present) {
+		  <Part tag="span" part={indicator} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,22 @@
+import {
+  imageCropper,
+  type ImageCropperState,
+} from "@ui-sdk/core/image-cropper";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * The crop. A pointer drags it in a box; arrows move it, plus and minus
+ * zoom, and R turns the image.
+ * @experimental
+ */
+export default function ImageCropperSelection($props: PartProps<ImageCropperState>) {
+	const part = usePart($context, imageCropper, "selection")
+
+	@render {
+		<Part tag="div" {part} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

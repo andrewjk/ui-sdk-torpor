@@ -1,0 +1,26 @@
+import {
+  autocomplete as autocompletePrimitive,
+  type AutocompleteContentState,
+} from "@ui-sdk/core/autocomplete";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import AutocompleteItems from "./AutocompleteItems.torp";
+
+/**
+ * The listbox. Without children, it renders the autocomplete's `items`, filtered.
+ */
+export default function AutocompleteList($props: PartProps<AutocompleteContentState>) {
+	const rest = $rest($props);
+	const autocomplete = useHandle($context, autocompletePrimitive)
+	const list = useHandlePart(autocomplete, "list")
+
+	@render {
+		<Part tag="div" part={list} props={rest} slots={$slots}>
+		@const state = $slot.state as AutocompleteContentState
+		<slot state={state}>
+		  @if (autocomplete.state.items) {<AutocompleteItems items={state.items} />}
+		</slot>
+		</Part>
+	}
+}

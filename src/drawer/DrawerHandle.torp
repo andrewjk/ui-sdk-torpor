@@ -1,0 +1,17 @@
+import type { DrawerHandleState } from "@ui-sdk/core/drawer";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useDrawer } from "./context.ts";
+
+/**
+ * The grabber. Pressing it moves to the next snap point; arrow keys, Home and End step.
+ */
+export default function DrawerHandle($props: PartProps<DrawerHandleState>) {
+	const handle = useHandlePart(useDrawer($context).handle, "handle")
+
+	@render {
+		<Part tag="button" part={handle} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,15 @@
+import { ItemKey } from "./context.ts";
+
+export default function RatingItemScope($props: { index: number; step: () => number;
+}) {
+	$context[ItemKey] = {
+	  get index() {
+	    return $props.index
+	  },
+	  step: () => $props.step(),
+	}
+
+	@render {
+		<slot />
+	}
+}

@@ -1,0 +1,78 @@
+import {
+	select as selectPrimitive,
+	type SelectItemTextState,
+} from "@ui-sdk/core/select";
+import { useHandle } from "../instance.ts";
+import Part from "../part/Part.ts";
+import { memo, type PartProps, useHandlePart, wrapPart } from "../use-primitive.ts";
+import { type ItemContext, ItemKey } from "./context.ts";
+
+/**
+ * The item's text, with the part the search matched in `<mark>`. Without
+ * text content, it shows the item's label.
+ */
+export default function SelectItemText($props: PartProps<SelectItemTextState>) {
+	const select = useHandle($context, selectPrimitive);
+	const item = $context[ItemKey] as ItemContext | undefined;
+	if (!item) {
+		throw new Error("<SelectItemText> must be used inside <SelectItem>.");
+	}
+	// The text it marks, read from its content once it's in the page: content
+	// can't be read before it renders. Until then, and on the server, the
+	// content renders as it is. Content that holds elements stays as it is, and
+	// the item's label is what's marked.
+	const read = $watch({ text: undefined as string | undefined });
+	// A reused item takes a new key, maybe while a search shows the marked text
+	// in place of its content, so its text is read again.
+	$run(() => {
+		void item().key;
+		$peek(() => (read.text = undefined));
+	});
+	const part = useHandlePart(select, "item-text", () => ({
+		id: item().key,
+		text: read.text ?? item().label ?? "",
+	}));
+	// A reused item or a count in its label changes the content without new
+	// content, so only the page can tell.
+	const searching = memo(
+		() => read.text !== undefined && part.state.segments.some((segment) => segment.match),
+	);
+	const learn = (el: HTMLElement) => {
+		if (!$slots?._) {
+			return;
+		}
+		const update = () => {
+			if (searching()) {
+				return;
+			}
+			const nodes = [...el.childNodes];
+			read.text = nodes.some((node) => node.nodeType === Node.ELEMENT_NODE)
+				? undefined
+				: (el.textContent ?? "").replace(/\s+/g, " ").trim();
+		};
+		$run(() => {
+			$peek(update);
+			const observer = new MutationObserver(update);
+			observer.observe(el, { childList: true, characterData: true, subtree: true });
+			return () => observer.disconnect();
+		});
+	};
+
+	@render {
+		<Part tag="span" part={wrapPart(part, undefined, learn)} props={$props} slots={$slots}>
+			@if ($slots?._ && !searching()) {
+				<slot state={$slot.state} />
+			} else {
+				@const state = $slot.state as SelectItemTextState
+				@for (let [index, segment] of state.segments.entries()) {
+					@key = index
+					@if (segment.match) {
+						<mark>{segment.text}</mark>
+					} else {
+						<>{segment.text}</>
+					}
+				}
+			}
+		</Part>
+	}
+}

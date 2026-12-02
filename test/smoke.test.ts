@@ -1,31 +1,31 @@
 import { mount, unmount } from "@torpor/view";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import * as sdk from "../src/index.ts";
 
-// Every root a generated entry exports, read from the entries themselves.
-const src = join(import.meta.dirname, "../src");
-const roots = readdirSync(src)
-	.filter((file) => file.endsWith(".ts"))
-	.flatMap((file) =>
-		[
-			...readFileSync(join(src, file), "utf8").matchAll(
-				/export const (\w+): typeof parts\d+\.Root\b/g,
-			),
-		].map((match) => match[1]),
-	);
+// Components that need props of their own to render.
+const needProps = new Set(["Part", "MenuItems", "AutocompleteItems", "CommandItems", "TreeItems"]);
 
-test("the index exports the generated components", () => {
-	expect(roots.length).toBeGreaterThan(50);
-	for (const name of roots) {
-		expect(typeof (sdk as Record<string, unknown>)[name], name).toBe("function");
-	}
+// Every component the index exports.
+const components = Object.keys(sdk).filter(
+	(name) =>
+		/^[A-Z]/.test(name) &&
+		!needProps.has(name) &&
+		typeof (sdk as Record<string, unknown>)[name] === "function",
+);
+
+test("the index exports the components", () => {
+	expect(components.length).toBeGreaterThan(300);
 });
 
-test.each(roots)("%s mounts and unmounts on its own", (name) => {
+// A part outside its root says so; anything else is a bug.
+test.each(components)("%s mounts and unmounts on its own", (name) => {
 	const container = document.body.appendChild(document.createElement("div"));
-	mount(container, (sdk as Record<string, any>)[name], {});
-	unmount(container);
-	container.remove();
+	try {
+		mount(container, (sdk as Record<string, any>)[name], {});
+	} catch (error) {
+		expect((error as Error).message).toMatch(/inside|must be|needs|requires|provide/i);
+	} finally {
+		unmount(container);
+		container.remove();
+	}
 });

@@ -1,0 +1,23 @@
+import {
+  waterfall,
+  type WaterfallRowPartProps,
+  type WaterfallRowState,
+} from "@ui-sdk/core/waterfall";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useRow } from "./context.ts";
+
+/**
+ * The cell that names the span. Put the indicator and the span's label in it.
+ * @experimental
+ */
+export default function WaterfallRowHeader($props: PartProps<WaterfallRowState> & WaterfallRowPartProps) {
+	const part = usePart($context, waterfall, "row-header", useRow($context).partProps)
+
+	@render {
+		<Part tag="div" {part} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

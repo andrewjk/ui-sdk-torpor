@@ -1,0 +1,24 @@
+import {
+  colorPicker,
+  type ColorPickerSwatchItemProps,
+  type ColorPickerSwatchItemState,
+} from "@ui-sdk/core/color-picker";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A preset color, as `--color-picker-color`. Pressing it sets the value.
+ * @experimental
+ */
+export default function ColorPickerSwatchItem($props: PartProps<ColorPickerSwatchItemState> &
+  ColorPickerSwatchItemProps) {
+	const rest = $rest($props, "value");
+	const item = usePart($context, colorPicker, "swatch-item", () => ({ value: $props.value }))
+
+	@render {
+		<Part tag="button" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,21 @@
+import type { SwitchThumbState } from "@ui-sdk/core/switch";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { SwitchKey, type SwitchContext } from "./context.ts";
+
+/**
+ * The thumb that slides along the switch as it turns on or off.
+ */
+export default function SwitchThumb($props: PartProps<SwitchThumbState>) {
+	const control = ($context[SwitchKey] as SwitchContext | undefined)
+	if (!control) {
+	  throw new Error("SwitchThumb must be used inside <Switch>.")
+	}
+	const thumb = useHandlePart(control, "thumb")
+
+	@render {
+		<Part tag="span" part={thumb} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

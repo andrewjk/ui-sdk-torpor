@@ -1,0 +1,12 @@
+import { rating } from "@ui-sdk/core/rating";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+
+export default function RatingRadio($props: { value: string }) {
+	const radio = usePart($context, rating, "radio", () => ({ value: $props.value }))
+	const input = usePart($context, rating, "input", () => ({ value: $props.value }))
+
+	@render {
+		<Part tag="button" part={radio} props={{}} /><input {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)} />
+	}
+}

@@ -1,13 +1,12 @@
 // Helpers for building custom parts on the same primitives the components use.
-export { createParts, type CreatePartsOptions, type Parts } from "./create-parts.ts";
-export { default as Part } from "./Part.torp";
+export { createParts, type Parts } from "./create-parts.ts";
+export { default as Part } from "./part/Part.ts";
+export { usePart } from "./instance.ts";
 export {
-	type PartBinding,
-	plainPart,
-	type PrimitiveHandle,
-	provideInstance,
-	useHandle,
-	useHandlePart,
-	usePart,
 	usePrimitive,
-} from "./adapter.ts";
+	type Part as PartHandle,
+	type PartProps,
+	type PopupContainer,
+	type Portal,
+	type PrimitiveHandle,
+} from "./use-primitive.ts";

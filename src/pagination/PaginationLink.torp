@@ -1,0 +1,30 @@
+import type {
+  PaginationLinkProps,
+  PaginationLinkState,
+} from "@ui-sdk/core/pagination";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { usePagination } from "./context.ts";
+
+/**
+ * A page. The current one has `aria-current="page"`. Shows its number unless it has content.
+ */
+export default function PaginationLink($props: PartProps<PaginationLinkState> & PaginationLinkProps) {
+	const rest = $rest($props, "page");
+	const pagination = usePagination($context, "PaginationLink")
+	const link = useHandlePart(pagination, "link", () => ({
+	  page: $props.page,
+	  id: String($props.page),
+	}))
+
+	@render {
+		<Part
+		  tag={pagination.tag()}
+		  part={link}
+		  props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		{$props.page}
+		</slot>
+		</Part>
+	}
+}

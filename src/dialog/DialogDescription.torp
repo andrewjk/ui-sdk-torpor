@@ -1,0 +1,16 @@
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useDialog } from "./context.ts";
+
+/**
+ * Describes the dialog while it's rendered. A paragraph by default.
+ */
+export default function DialogDescription($props: PartProps) {
+	const description = useHandlePart(useDialog($context).handle, "description")
+
+	@render {
+		<Part tag="p" part={description} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

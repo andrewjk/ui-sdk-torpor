@@ -1,0 +1,94 @@
+import {
+  combobox as comboboxPrimitive,
+  type ComboboxContentProps,
+  type ComboboxContentState,
+} from "@ui-sdk/core/combobox";
+import { claimOwnPart } from "../own-part.ts";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import {
+  portalTo,
+  providePopupContainer,
+  usePopupContainer,
+  type PopupContainer,
+} from "../popup.ts";
+import { useSheetHeader } from "../sheet-header.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ContainerKey, OwnContentKey, type ContainerContext } from "./context.ts";
+import ComboboxList from "./ComboboxList.torp";
+
+/**
+ * The popup that holds the list, positioned against the input.
+ */
+export default function ComboboxContent($props: PartProps<ComboboxContentState> &
+  ComboboxContentProps & {
+    /** Renders the list into this element instead of in place. */
+    container?: PopupContainer
+    /** @internal The content a data combobox renders itself, which doesn't count as the app's. */
+    fromRoot?: boolean
+  }) {
+	const rest = $rest($props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "arrowPadding", "anchor", "keepMounted", "container", "fromRoot");
+	const combobox = useHandle($context, comboboxPrimitive)
+	// The root renders its own content when the app gives none, so one in the
+	// app's children says it's there.
+	if (!$peek(() => $props.fromRoot)) {
+	  claimOwnPart($context, OwnContentKey)
+	}
+	const inherited = ($context[ContainerKey] as ContainerContext | undefined)
+	const target = usePopupContainer($context, () => $props.container ?? inherited?.())
+	providePopupContainer($context, target)
+	// Presented as a sheet, the content sits in a full-screen viewport, which is
+	// what moves into the container and the top layer, with a header at its top
+	// that the input moves into.
+	const viewport = useHandlePart(
+	  combobox,
+	  "viewport",
+	  () => ({}),
+	  portalTo(target)
+	)
+	const header = useHandlePart(combobox, "header")
+	const recordHeader = useSheetHeader($context)
+	const content = useHandlePart(
+	  combobox,
+	  "content",
+	  () => ({
+	    side: $props.side,
+	    align: $props.align,
+	    sideOffset: $props.sideOffset,
+	    alignOffset: $props.alignOffset,
+	    collisionPadding: $props.collisionPadding,
+	    arrowPadding: $props.arrowPadding,
+	    anchor: $props.anchor,
+	    keepMounted: $props.keepMounted,
+	  }),
+	  portalTo(() => (viewport.present ? false : target()))
+	)
+
+	@render {
+		@// The sheet's header, then the content: yours, or the list of a data combobox.
+
+		@if (content.present) {
+		  @if (viewport.present) {
+		    <div {...viewport.slot()} onmount={(el: HTMLElement) => viewport.attach(el)}>  <Part tag="div" part={content} props={rest} slots={$slots}>
+		@const state = $slot.state as ComboboxContentState
+		  @if (header.present) {<div {...header.slot()} onmount={(el: HTMLElementTagNameMap["div"]) => { header.attach(el); $run(() => (recordHeader)(el)) }}></div>}
+		  @if ($slots?._) {
+		    <slot state={state} />
+		  } else if (combobox.state.items) {
+		    <ComboboxList />
+		  }
+		</Part></div>
+		  } else {
+		      <Part tag="div" part={content} props={rest} slots={$slots}>
+		@const state = $slot.state as ComboboxContentState
+		  @if (header.present) {<div {...header.slot()} onmount={(el: HTMLElementTagNameMap["div"]) => { header.attach(el); $run(() => (recordHeader)(el)) }}></div>}
+		  @if ($slots?._) {
+		    <slot state={state} />
+		  } else if (combobox.state.items) {
+		    <ComboboxList />
+		  }
+		</Part>
+		  }
+		}
+	}
+}

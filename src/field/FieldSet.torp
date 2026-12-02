@@ -1,0 +1,34 @@
+import {
+  fieldSet as fieldSetPrimitive,
+  type FieldSetState,
+} from "@ui-sdk/core/field";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+import { DescribedKey, FieldSetKey } from "./context.ts";
+
+/**
+ * A native <fieldset>, so `disabled` disables every control inside it.
+ */
+export default function FieldSet($props: PartProps<FieldSetState> & {
+  /** Disables every control inside the set. */
+  disabled?: boolean
+  /** Logs every state change with its reason. */
+  debug?: boolean
+}) {
+	const rest = $rest($props, "disabled", "debug");
+	const id = $id()
+	const set = usePrimitive(fieldSetPrimitive, () => ({ id, disabled: $props.disabled, debug: $props.debug }))
+	$context[FieldSetKey] = set
+	$context[DescribedKey] = set
+	const root = useHandlePart(set, "set")
+
+	@render {
+		<Part tag="fieldset" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

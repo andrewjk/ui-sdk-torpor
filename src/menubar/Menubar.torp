@@ -1,0 +1,52 @@
+import {
+  menubar as menubarPrimitive,
+  type MenubarController,
+  type MenubarOrientation,
+  type MenubarState,
+} from "@ui-sdk/core/menubar";
+import { MenubarKey, type MenubarContext } from "../menubar-context.ts";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+
+/**
+ * A row of menus, like a desktop app's: one tab stop, arrow keys between the
+ * triggers and between open menus. Each `Menu` inside joins it.
+ */
+export default function Menubar($props: PartProps<MenubarState> & {
+  /** Which arrow keys move between menus: left and right, or up and down. A vertical menubar opens its menus to the side. */
+  orientation?: MenubarOrientation
+  /** Whether arrow keys wrap from the last menu to the first, between triggers and between open menus. */
+  loop?: boolean
+  /** Stops every menu from opening. Triggers stay focusable with `aria-disabled`, so the menubar keeps its tab stop. */
+  disabled?: boolean
+  /** The `modal` setting of every menu in the menubar that doesn't set its own. */
+  modal?: boolean | "pointer"
+  /** Opens, closes and focuses the menubar from anywhere. Create one with `createMenubarController()`. */
+  controller?: MenubarController
+  /** Logs every state change. */
+  debug?: boolean
+}) {
+	const rest = $rest($props, "orientation", "loop", "disabled", "modal", "controller", "debug");
+	const id = $id()
+	const menubar = usePrimitive(menubarPrimitive, () => ({
+	  id,
+	  orientation: $props.orientation,
+	  loop: $props.loop,
+	  disabled: $props.disabled,
+	  modal: $props.modal,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	}))
+	$context[MenubarKey] = menubar satisfies MenubarContext
+	const root = useHandlePart(menubar, "root")
+
+	@render {
+		<Part tag="div" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

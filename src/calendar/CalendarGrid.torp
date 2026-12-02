@@ -1,0 +1,46 @@
+import type { CalendarGridState } from "@ui-sdk/core/calendar";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import CalendarWeekdays from "./CalendarWeekdays.torp";
+import CalendarWeeks from "./CalendarWeeks.torp";
+import {
+  CalendarGridKey,
+  useCalendar,
+  type CalendarGridContext,
+} from "./context.ts";
+
+/**
+ * One month's grid, a table. `offset` picks which of the months shown, from 0.
+ * Without content it renders its weekdays and weeks.
+ */
+export default function CalendarGrid($props: PartProps<CalendarGridState> & {
+  /** Which of the months shown it is, from 0. */
+  offset?: number
+}) {
+	const rest = $rest($props, "offset");
+	const grid = useHandlePart(useCalendar($context, "CalendarGrid"), "grid", () => ({
+	  offset: ($props.offset ?? 0),
+	  id: String(($props.offset ?? 0)),
+	}))
+	const context: CalendarGridContext = {
+	  get offset() {
+	    return ($props.offset ?? 0)
+	  },
+	  get state() {
+	    return grid.state
+	  },
+	}
+	$context[CalendarGridKey] = context
+
+	@render {
+		<Part
+		  tag="table"
+		  part={grid}
+		  props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		  <CalendarWeekdays />
+		  <CalendarWeeks />
+		</slot>
+		</Part>
+	}
+}

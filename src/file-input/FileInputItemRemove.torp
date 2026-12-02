@@ -1,0 +1,31 @@
+import {
+  fileInput,
+  type FileInputItemRemoveState,
+} from "@ui-sdk/core/file-input";
+import { fileKey } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useItemFile } from "./context.ts";
+
+/**
+ * Removes its item's file, or the `file` it's given. It's named "Remove
+ * <file name>" unless you name it.
+ */
+export default function FileInputItemRemove($props: PartProps<FileInputItemRemoveState> & {
+  /** The file to remove, outside an item. */
+  file?: File
+}) {
+	const rest = $rest($props, "file");
+	const fileOf = useItemFile($context, "FileInputItemRemove", () => $props.file)
+	const remove = usePart($context, fileInput, "item-remove", () => ({
+	  file: fileOf(),
+	  value: fileKey(fileOf()),
+	}))
+
+	@render {
+		<Part tag="button" part={remove} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

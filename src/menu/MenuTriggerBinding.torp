@@ -1,0 +1,42 @@
+import type { MenuTriggerProps } from "@ui-sdk/core/menu";
+import Part from "../part/Part.ts";
+import { useHandlePart } from "../use-primitive.ts";
+import type { Feature } from "@ui-sdk/core/renderer";
+import type { MenuContext } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+export default function MenuTriggerBinding($props: MenuTriggerProps & {
+  owner: MenuContext
+  // The feature that ships the part, like the context area's.
+  feature?: Feature
+  partName: "trigger" | "context-trigger"
+  tag: string
+
+  [attribute: string]: unknown
+}) {
+	const rest = $rest($props, "owner", "partName", "tag", "disabled", "focusableWhenDisabled", "payload", "shortcut", "feature");
+	// The bound part of a trigger, a button, or a context area, a div, once its
+	// menu is known. The public parts type the element's attributes; here they
+	// are whatever the user put on it. It follows `owner`, so a trigger given
+	// another controller keeps its element and focus. `partName` is read once.
+	const id = $id()
+	// Each menu the part binds to gets the feature that ships it, before the part reads its slot.
+	const menu = memo(() => {
+	  if ($props.feature) {
+	    $props.owner.instance.use($props.feature)
+	  }
+	  return $props.owner
+	})
+	// Both parts take the trigger's props. The context area ignores `shortcut`.
+	const trigger = useHandlePart(
+	  () => menu(),
+	  $peek(() => $props.partName) as "trigger",
+	  () => ({ id, disabled: $props.disabled, focusableWhenDisabled: $props.focusableWhenDisabled, payload: $props.payload, shortcut: $props.shortcut })
+	)
+
+	@render {
+		<Part tag={$props.tag} part={trigger} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

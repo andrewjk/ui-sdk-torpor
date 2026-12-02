@@ -1,0 +1,66 @@
+import {
+  navigationMenu,
+  type NavigationMenuContentProps,
+  type NavigationMenuContentState,
+} from "@ui-sdk/core/navigation-menu";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import {
+  portalTo,
+  providePopupContainer,
+  usePopupContainer,
+} from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ContainerKey, useItem, type ContainerContext } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * Renders into the viewport while its item is open, as its own popup without
+ * a viewport, and in place while closed and kept.
+ */
+export default function NavigationMenuContent($props: PartProps<NavigationMenuContentState> & NavigationMenuContentProps) {
+	const rest = $rest($props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "arrowPadding", "anchor", "keepMounted", "hiddenUntilFound", "container");
+	const menu = useHandle($context, navigationMenu)
+	const value = useItem($context, "Content")
+	const fromRoot = ($context[ContainerKey] as ContainerContext | undefined)
+	const target = usePopupContainer($context, () => $props.container ?? fromRoot?.())
+	providePopupContainer($context, target)
+	const content = useHandlePart(
+	  menu,
+	  "content",
+	  () => ({
+	    value: value(),
+	    side: $props.side,
+	    align: $props.align,
+	    sideOffset: $props.sideOffset,
+	    alignOffset: $props.alignOffset,
+	    collisionPadding: $props.collisionPadding,
+	    arrowPadding: $props.arrowPadding,
+	    anchor: $props.anchor,
+	    keepMounted: $props.keepMounted,
+	    hiddenUntilFound: $props.hiddenUntilFound,
+	  }),
+	  portalTo(() => destination())
+	)
+	// Where the content lives. Its attributes change whenever it moves between
+	// its item and the viewport, so they're read here, and the element moves
+	// and binds again only when the answer changes: a content animating out
+	// stays bound in the viewport.
+	const destination = memo(() => {
+	  content.attrs
+	  const viewport = menu.api.internal.viewportElement()
+	  if (viewport && menu.api.internal.inViewport(value())) {
+	    return viewport
+	  }
+	  // Kept in place next to a viewport, or its own popup without one.
+	  return menu.state.viewport ? false : target()
+	})
+
+	@render {
+		@if (content.present) {
+		  <Part tag="div" part={content} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,43 @@
+import {
+  combobox as comboboxPrimitive,
+  type ListData,
+} from "@ui-sdk/core/combobox";
+import { useHandle } from "../instance.ts";
+import ComboboxGroupLabel from "./ComboboxGroupLabel.torp";
+import ComboboxGroup from "./ComboboxGroup.torp";
+import ComboboxItem from "./ComboboxItem.torp";
+import Self from "./ComboboxItems.torp";
+import ComboboxSeparator from "./ComboboxSeparator.torp";
+
+/**
+ * Renders data items. Used by data comboboxes, and available for custom layouts.
+ */
+export default function ComboboxItems($props: { items: ListData<unknown> }) {
+	const combobox = useHandle($context, comboboxPrimitive)
+
+	@render {
+		@for (let [index, entry] of [...($props.items)].entries()) {
+		@key = typeof entry === "string" ? entry : "type" in entry ? `${entry.type}-${index}` : combobox.api.internal.keyOf(entry.value)
+		  @if (typeof entry === "string") {
+		    <ComboboxItem value={entry}>{entry}</ComboboxItem>
+		  } else if ("type" in entry && entry.type === "separator") {
+		    <ComboboxSeparator />
+		  } else if ("type" in entry && entry.type === "group") {
+		    <ComboboxGroup>
+		      @if (entry.label) {<ComboboxGroupLabel>{entry.label}</ComboboxGroupLabel
+		        >}
+		      <Self items={entry.items} />
+		    </ComboboxGroup>
+		  } else {
+		    <ComboboxItem
+		      value={entry.value}
+		      label={entry.label}
+		      keywords={entry.keywords}
+		      disabled={entry.disabled}
+		    >
+		      {entry.label}
+		    </ComboboxItem>
+		  }
+		}
+	}
+}

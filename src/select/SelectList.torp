@@ -1,0 +1,27 @@
+import {
+  select as selectPrimitive,
+  type SelectContentState,
+} from "@ui-sdk/core/select";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import SelectItems from "./SelectItems.torp";
+
+/**
+ * The listbox, when the content holds more than items, like a `SelectInput`.
+ * Without children, it renders the select's `items` that match.
+ */
+export default function SelectList($props: PartProps<SelectContentState>) {
+	const rest = $rest($props);
+	const select = useHandle($context, selectPrimitive)
+	const list = useHandlePart(select, "list")
+
+	@render {
+		<Part tag="div" part={list} props={rest} slots={$slots}>
+		@const state = $slot.state as SelectContentState
+		<slot state={state}>
+		  @if (select.state.items) {<SelectItems items={state.items} />}
+		</slot>
+		</Part>
+	}
+}

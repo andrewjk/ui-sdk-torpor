@@ -1,0 +1,34 @@
+import { carousel } from "@ui-sdk/core/carousel";
+import Part from "../part/Part.ts";
+import { provideInstance } from "../instance.ts";
+import { useHandlePart } from "../use-primitive.ts";
+import type { CarouselContext } from "./context.ts";
+
+export default function CarouselConnected($props: {
+  owner: CarouselContext
+  partName: "previous" | "next" | "indicator-group" | "play-toggle"
+  tag: string
+
+  [attribute: string]: unknown
+}) {
+	const rest = $rest($props, "owner", "partName", "tag");
+	// The bound part of a control that also works outside its carousel, once
+	// the carousel is known. `owner` and `partName` are read once: a control
+	// finds another carousel by rendering again. Indicators inside the group
+	// find the carousel through it. The element's attributes are typed by the
+	// control, so here they're anything.
+	provideInstance($context,
+	  carousel,
+	  $peek(() => $props.owner)
+	)
+	const part = useHandlePart(
+	  $peek(() => $props.owner),
+	  $peek(() => $props.partName)
+	)
+
+	@render {
+		<Part tag={$props.tag} {part} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

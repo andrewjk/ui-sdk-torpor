@@ -1,0 +1,25 @@
+import {
+  menu as menuPrimitive,
+  type MenuItemIconProps,
+  type MenuItemIconState,
+} from "@ui-sdk/core/menu";
+import { menuItemIcons } from "@ui-sdk/core/renderer";
+import { useHandle } from "../instance.ts";
+import ItemIcon from "../ItemIcon.torp";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * An icon inside an item or a submenu trigger. Screen readers and typeahead
+ * skip it, and `mirror` flips it in right-to-left text.
+ */
+export default function MenuItemIcon($props: PartProps<MenuItemIconState> & MenuItemIconProps) {
+	const rest = $rest($props);
+	const menu = useHandle($context, menuPrimitive)
+	menu.instance.use(menuItemIcons)
+
+	@render {
+		<ItemIcon owner={menu} partName="item-icon" {...rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

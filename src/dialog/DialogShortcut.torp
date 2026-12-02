@@ -1,0 +1,52 @@
+import type {
+  DialogShortcutProps,
+  DialogShortcutState,
+} from "@ui-sdk/core/dialog";
+import type { PartProps } from "../use-primitive.ts";
+import {
+  DialogKey,
+  TriggerKey,
+  type DialogContext,
+  type TriggerContext,
+} from "./context.ts";
+import ShortcutBinding from "./DialogShortcutBinding.torp";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * Shows a trigger's shortcut, like ⌘K, inside the trigger. Hidden from
+ * screen readers, which hear aria-keyshortcuts.
+ */
+export default function DialogShortcut($props: PartProps<DialogShortcutState> & DialogShortcutProps) {
+	const rest = $rest($props, "shortcut");
+	const context = ($context[DialogKey] as DialogContext | undefined)
+	const trigger = ($context[TriggerKey] as TriggerContext | undefined)
+	if (!context && !trigger) {
+	  throw new Error(
+	    "Dialog parts must be used inside <Dialog> or <AlertDialog>."
+	  )
+	}
+	// A trigger outside the dialog finds it through its controller only on the
+	// client. Until mounted, its shortcut renders nothing, as on the server, so
+	// hydration matches.
+	const mounted$ = $watch({ value: !!context })
+	$onmount(() => {
+		$run(() => {
+	  mounted$.value = true
+	});
+	})
+	const dialog = memo(() => context ?? (mounted$.value ? trigger?.dialog() : undefined))
+
+	@render {
+		@// Inside a trigger whose dialog hasn't mounted yet, there's no shortcut to show.
+
+		@if (dialog()) {
+		  <ShortcutBinding
+		    owner={dialog()!}
+		    shortcut={$props.shortcut ?? trigger?.shortcut()}
+		    {...rest} slots={$slots}
+		  />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,17 @@
+import { carousel, type CarouselViewportState } from "@ui-sdk/core/carousel";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * The scrolling window onto the slides. Touch, wheels and keys scroll it natively.
+ */
+export default function CarouselViewport($props: PartProps<CarouselViewportState>) {
+	const viewport = usePart($context, carousel, "viewport")
+
+	@render {
+		<Part tag="div" part={viewport} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

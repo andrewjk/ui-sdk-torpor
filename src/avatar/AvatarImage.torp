@@ -1,0 +1,21 @@
+import { avatar, type AvatarState } from "@ui-sdk/core/avatar";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A real <img>, hidden until it loads. Every image attribute passes through,
+ * like `crossorigin`, `referrerpolicy`, `srcset` and `sizes`.
+ */
+export default function AvatarImage($props: PartProps<AvatarState>) {
+	const rest = $rest($props, "src", "srcset");
+	const image = usePart($context, avatar, "image")
+
+	@render {
+		@// Attributes apply in order, and WebKit starts fetching as soon as `src` is set, so the sources go last, after `referrerpolicy` and `crossorigin`.
+
+		<Part tag="img" part={image} props={{ ...rest, srcset: $props.srcset, src: $props.src }} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

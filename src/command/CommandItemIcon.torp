@@ -1,0 +1,23 @@
+import {
+  command as commandPrimitive,
+  type CommandItemIconProps,
+  type CommandItemIconState,
+} from "@ui-sdk/core/command";
+import { useHandle } from "../instance.ts";
+import ItemIcon from "../ItemIcon.torp";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * An icon inside a command. Screen readers, typeahead and filtering skip
+ * it, and `mirror` flips it in right-to-left text.
+ */
+export default function CommandItemIcon($props: PartProps<CommandItemIconState> & CommandItemIconProps) {
+	const rest = $rest($props);
+	const command = useHandle($context, commandPrimitive)
+
+	@render {
+		<ItemIcon owner={command} partName="item-icon" {...rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

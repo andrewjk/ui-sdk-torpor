@@ -1,0 +1,74 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  accordion as accordionPrimitive,
+  type AccordionController,
+  type AccordionState,
+  type AccordionValueChangeReason,
+} from "@ui-sdk/core/accordion";
+import Part from "../part/Part.ts";
+import { provideInstance } from "../instance.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+
+type Details = ChangeDetails<AccordionValueChangeReason>
+
+/**
+ * A stack of items that each open a section of content. One item is open at a time unless `multiple` is set.
+ */
+export default function Accordion<T extends string = string>($props: PartProps<AccordionState> & {
+  /** The open items' values. Bind it with `bind:value` to control the accordion. */
+  value?: T[]
+  /** The items open at first, when uncontrolled. */
+  defaultValue?: T[]
+  /** Whether several items can be open at once. Otherwise opening one closes the others. */
+  multiple?: boolean
+  /** Whether the open item can close when only one may be open. With `false`, one item always stays open. */
+  collapsible?: boolean
+  /** Stops every item from opening or closing. Triggers stay focusable. */
+  disabled?: boolean
+  /** Whether closed panels stay in the page, hidden. */
+  keepMounted?: boolean
+  /** Keeps closed panels in the page as `hidden="until-found"`, so find in page can open them. */
+  hiddenUntilFound?: boolean
+  /** Opens and closes items from anywhere. Create one with `createAccordionController()`. */
+  controller?: AccordionController<T>
+  /** Logs every state change with its reason. */
+  debug?: boolean
+  /** Runs when items want to open or close. `details.reason` says why, and `details.cancel()` stops it. */
+  onValueChange?: (value: T[], details: Details) => void
+}) {
+	const rest = $rest($props, "value", "defaultValue", "multiple", "collapsible", "disabled", "keepMounted", "hiddenUntilFound", "controller", "debug", "onValueChange");
+	const id = $id()
+	const accordion = usePrimitive(accordionPrimitive, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  multiple: $props.multiple,
+	  collapsible: $props.collapsible,
+	  disabled: $props.disabled,
+	  keepMounted: $props.keepMounted,
+	  hiddenUntilFound: $props.hiddenUntilFound,
+	  controller: $props.controller as AccordionController | undefined,
+	  debug: $props.debug,
+	  onValueChange: (next: string[], details: Details) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next as T[], details)
+	    if (!details.canceled) {
+	      $props.value = next as T[]
+	    }
+	  },
+	}))
+	provideInstance($context, accordionPrimitive, accordion)
+	const root = useHandlePart(accordion, "root")
+
+	@render {
+		<Part tag="div" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

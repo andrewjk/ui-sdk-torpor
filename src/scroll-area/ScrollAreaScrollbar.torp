@@ -1,0 +1,27 @@
+import {
+  scrollArea,
+  type ScrollAreaScrollbarProps,
+  type ScrollAreaScrollbarState,
+} from "@ui-sdk/core/scroll-area";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { OrientationKey, type OrientationContext } from "./context.ts";
+
+/**
+ * A scrollbar for one axis, over the viewport's edge.
+ */
+export default function ScrollAreaScrollbar($props: PartProps<ScrollAreaScrollbarState> & ScrollAreaScrollbarProps) {
+	const rest = $rest($props, "orientation");
+	$context[OrientationKey] = (() => ($props.orientation ?? "vertical")) satisfies OrientationContext
+	const scrollbar = usePart($context, scrollArea, "scrollbar", () => ({
+	  id: ($props.orientation ?? "vertical"),
+	  orientation: ($props.orientation ?? "vertical"),
+	}))
+
+	@render {
+		<Part tag="div" part={scrollbar} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

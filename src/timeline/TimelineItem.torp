@@ -1,0 +1,35 @@
+import {
+  timeline as timelinePrimitive,
+  type TimelineItemProps,
+  type TimelineItemState,
+} from "@ui-sdk/core/timeline";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemKey, type ItemContext } from "./context.ts";
+
+/**
+ * One event. Arrow keys move between events, and links and buttons inside
+ * stay in the tab order.
+ * @experimental
+ */
+export default function TimelineItem($props: PartProps<TimelineItemState> & TimelineItemProps) {
+	const rest = $rest($props, "value", "status");
+	const timeline = useHandle($context, timelinePrimitive)
+	const generated = $id()
+	const itemValue = () => $props.value ?? generated
+	$context[ItemKey] = ({
+	  value: itemValue,
+	  status: () => $props.status,
+	}) satisfies ItemContext
+	const item = useHandlePart(timeline, "item", () => ({
+	  value: itemValue(),
+	  status: $props.status,
+	}))
+
+	@render {
+		<Part tag="div" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

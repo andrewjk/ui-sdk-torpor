@@ -1,0 +1,24 @@
+import { combobox as comboboxPrimitive } from "@ui-sdk/core/combobox";
+import { comboboxItemIcons } from "@ui-sdk/core/renderer";
+import type { PartProps } from "../use-primitive.ts";
+import ValueIcon from "../ValueIcon.torp";
+import type { ComboboxContext } from "./context.ts";
+import { findHandle } from "../instance.ts";
+
+/**
+ * The selected item's icon, copied from its `ComboboxItemIcon`, like next to
+ * the input. Rendered while one item is selected and it has an icon.
+ */
+export default function ComboboxValueIcon($props: PartProps) {
+	const rest = $rest($props);
+	const combobox = (findHandle($context, comboboxPrimitive) as ComboboxContext | undefined)
+	combobox?.instance.use(comboboxItemIcons)
+
+	@render {
+		@if (combobox) {
+		  <ValueIcon owner={combobox} {...rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

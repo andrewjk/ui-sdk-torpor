@@ -1,0 +1,30 @@
+import Part from "../part/Part.ts";
+import { useHandlePart } from "../use-primitive.ts";
+import CalendarWeekday from "./CalendarWeekday.torp";
+import { useCalendar, useCalendarGrid } from "./context.ts";
+
+/**
+ * The header row of weekday names, a weekday in each column. Its content can
+ * render a column's header from `$slot.index`, from 0, with a CalendarWeekday.
+ */
+export default function CalendarWeekdays($props: Record<string, any>) {
+	const grid = useCalendarGrid($context, "CalendarWeekdays");
+	const row = useHandlePart(useCalendar($context, "CalendarWeekdays"), "weekdays", () => ({
+		id: String(grid.offset),
+	}));
+
+	@render {
+		<thead {...$props}>
+			<Part tag="tr" part={row}>
+				@for (let [index, weekday] of grid.state.weekdays.entries()) {
+					@key = weekday
+					@if ($slots?._) {
+						<slot index={index} />
+					} else {
+						<CalendarWeekday index={index} />
+					}
+				}
+			</Part>
+		</thead>
+	}
+}

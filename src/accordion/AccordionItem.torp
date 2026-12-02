@@ -1,0 +1,37 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  accordion as accordionPrimitive,
+  type AccordionItemProps,
+  type AccordionItemState,
+  type AccordionValueChangeReason,
+} from "@ui-sdk/core/accordion";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemKey, type ItemContext } from "./context.ts";
+
+type Details = ChangeDetails<AccordionValueChangeReason>
+
+/**
+ * One item: a header with its trigger, and the panel the trigger opens.
+ */
+export default function AccordionItem($props: PartProps<AccordionItemState> & AccordionItemProps) {
+	const rest = $rest($props, "value", "disabled", "onOpenChange", "onOpenChangeComplete");
+	const accordion = useHandle($context, accordionPrimitive)
+	const generated = $id()
+	const itemValue = () => $props.value ?? generated
+	$context[ItemKey] = itemValue satisfies ItemContext
+	const item = useHandlePart(accordion, "item", () => ({
+	  value: itemValue(),
+	  disabled: $props.disabled,
+	  onOpenChange: (open: boolean, details: Details) =>
+	    $props.onOpenChange?.(open, details),
+	  onOpenChangeComplete: (open: boolean) => $props.onOpenChangeComplete?.(open),
+	}))
+
+	@render {
+		<Part tag="div" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,17 @@
+import type { NumberInputState } from "@ui-sdk/core/number-input";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useNumberInput } from "./context.ts";
+
+/**
+ * Holds the input and its buttons.
+ */
+export default function NumberInputGroup($props: PartProps<NumberInputState>) {
+	const group = useHandlePart(useNumberInput($context, "NumberInputGroup"), "group")
+
+	@render {
+		<Part tag="div" part={group} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

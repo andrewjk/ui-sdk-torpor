@@ -1,0 +1,44 @@
+import { formatShortcut } from "@ui-sdk/core";
+import {
+  menu as menuPrimitive,
+  type MenuItemProps,
+  type MenuItemState,
+} from "@ui-sdk/core/menu";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import MenuShortcut from "./MenuShortcut.torp";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * An action. Pressing it runs its `onSelect` and closes the menu, unless `closeOnSelect` is false.
+ */
+export default function MenuItem($props: PartProps<MenuItemState> & MenuItemProps) {
+	const rest = $rest($props, "value", "label", "disabled", "shortcut", "closeOnSelect", "destructive", "onSelect");
+	const menu = useHandle($context, menuPrimitive)
+	const id = $id()
+	const item = useHandlePart(menu, "item", () => ({
+	  id,
+	  value: $props.value,
+	  label: $props.label,
+	  disabled: $props.disabled,
+	  shortcut: $props.shortcut,
+	  closeOnSelect: $props.closeOnSelect,
+	  destructive: $props.destructive,
+	  onSelect: $props.onSelect,
+	}))
+	// The platform arrives after the first render, and a hint without `mod`
+	// changes no attribute, so nothing else renders the hint again.
+	const platform = $watch({ tick: 0 })
+	$onmount(() => menu.instance.subscribe(() => platform.tick++))
+	const apple = memo(() => (platform.tick, menu.state.apple))
+
+	@render {
+		<Part tag="div" part={item} props={rest} slots={$slots}>
+		@const state = $slot.state as MenuItemState
+		  <slot state={state} />
+		  @if ($props.shortcut) {<MenuShortcut>{formatShortcut($props.shortcut, apple())}</MenuShortcut
+		    >}
+		</Part>
+	}
+}

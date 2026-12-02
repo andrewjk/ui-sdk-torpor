@@ -1,0 +1,22 @@
+import {
+  tree,
+  type TreeItemPartProps,
+  type TreeItemState,
+} from "@ui-sdk/core/tree";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useItem } from "./context.ts";
+
+/**
+ * The item's text, which names it. Render it as a link to make the item one.
+ */
+export default function TreeItemLabel($props: PartProps<TreeItemState> & TreeItemPartProps) {
+	const label = usePart($context, tree, "label", useItem($context).partProps)
+
+	@render {
+		<Part tag="span" part={label} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

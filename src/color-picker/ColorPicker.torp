@@ -1,0 +1,105 @@
+import {
+  colorPicker,
+  type ColorFormat,
+  type ColorGamut,
+  type ColorPickerController,
+  type ColorPickerSpace,
+  type ColorPickerState,
+  type ColorPickerValueChangeDetails,
+  type ColorPickerValueCommitDetails,
+} from "@ui-sdk/core/color-picker";
+import { useFieldControl } from "../field/context.ts";
+import { provideInstance } from "../instance.ts";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+
+/**
+ * The root: a group around the picker's parts, and the hidden input the form submits.
+ * @experimental
+ */
+export default function ColorPicker($props: PartProps<ColorPickerState> & {
+  /** The value, as a CSS color. Bind it with `bind:value` to control it. */
+  value?: string
+  /** The value at first, when uncontrolled. A form reset returns to it. */
+  defaultValue?: string
+  /** The space the parts edit in, which decides their channels. */
+  space?: ColorPickerSpace
+  /** How the value is written: `"hex"`, or a space in its CSS syntax. */
+  format?: ColorFormat
+  /** The colors the value can hold: `"srgb"`, `"p3"`, or `false` for any. */
+  gamut?: ColorGamut | false
+  /** Disables every part: they can't be focused or changed, and the value isn't submitted. */
+  disabled?: boolean
+  /** Keeps the parts focusable and the value submitted, but stops changes. */
+  readOnly?: boolean
+  /** Marks it required, with `data-required`. */
+  required?: boolean
+  /** The name the value submits under. */
+  name?: string
+  /** The id of a form to belong to, when it isn't inside that form. */
+  form?: string
+  /** Sets the value from anywhere. Create one with `createColorPickerController()`. */
+  controller?: ColorPickerController
+  /** Logs every state change with its reason. */
+  debug?: boolean
+  /** Runs while the value changes. `details.cancel()` stops it. */
+  onValueChange?: (
+    value: string,
+    details: ColorPickerValueChangeDetails
+  ) => void
+  /** Runs once an interaction that changed the value ends. For saving. */
+  onValueCommit?: (
+    value: string,
+    details: ColorPickerValueCommitDetails
+  ) => void
+}) {
+	const rest = $rest($props, "value", "defaultValue", "space", "format", "gamut", "disabled", "readOnly", "required", "name", "form", "controller", "debug", "onValueChange", "onValueCommit");
+	const id = $id()
+	const field = useFieldControl($context)
+	const picker = usePrimitive(colorPicker, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  space: $props.space,
+	  format: $props.format,
+	  gamut: $props.gamut,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: $props.readOnly,
+	  required: $props.required,
+	  name: $props.name ?? field?.name(),
+	  form: $props.form,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onValueChange: (next: string, details: ColorPickerValueChangeDetails) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	  onValueCommit: $props.onValueCommit,
+	}))
+	provideInstance($context, colorPicker, picker)
+	const root = useHandlePart(picker, "root")
+	// The hidden input the form submits. Its value changes on every move.
+	const input = useHandlePart(picker, "hidden-input")
+	const fieldControl = field?.control(
+	  () => rest.id,
+	  () => rest["aria-describedby"]
+	)
+
+	@render {
+		<Part tag="div" part={wrapPart(root, fieldControl)} props={rest} slots={$slots} /><input
+		  {...input.slot()} onmount={(el: HTMLElement) => input.attach(el)}
+		/>
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

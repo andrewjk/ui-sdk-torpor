@@ -1,0 +1,59 @@
+import type { DialogTriggerState } from "@ui-sdk/core/dialog";
+import type { DrawerTriggerProps } from "@ui-sdk/core/drawer";
+import Part from "../part/Part.ts";
+import { useControllerTarget } from "../popup.ts";
+import { plainPart, type PartProps } from "../use-primitive.ts";
+import {
+  DrawerKey,
+  TriggerKey,
+  type DrawerContext,
+  type TriggerContext,
+} from "./context.ts";
+import TriggerBinding from "./DrawerTriggerBinding.torp";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * The button that opens the drawer. A trigger outside the drawer, like one per table row, connects through
+ * `controller`.
+ */
+export default function DrawerTrigger($props: PartProps<DialogTriggerState> & DrawerTriggerProps) {
+	const rest = $rest($props, "disabled", "focusableWhenDisabled", "payload", "shortcut", "controller");
+	const connected = useControllerTarget(
+	  () => $props.controller,
+	  ($context[DrawerKey] as DrawerContext | undefined)
+	)
+	const drawer = memo(() => connected())
+	$context[TriggerKey] = ({
+	  shortcut: () => $props.shortcut,
+	  drawer: () => drawer(),
+	}) satisfies TriggerContext
+
+	@render {
+		@if (drawer()) {
+		  <TriggerBinding
+		    owner={drawer()!}
+		    disabled={$props.disabled}
+		    focusableWhenDisabled={$props.focusableWhenDisabled}
+		    payload={$props.payload}
+		    shortcut={$props.shortcut}
+		    {...rest} slots={$slots}
+		  />
+		} else {
+		  @// Until the drawer it names mounts, a trigger outside the drawer is a plain button.
+
+		  <Part
+		    tag="button"
+		    part={plainPart(
+		      { open: false, disabled: !!$props.disabled },
+		      {
+		        type: "button",
+		        disabled: $props.disabled && !$props.focusableWhenDisabled,
+		        "aria-disabled": ($props.disabled && $props.focusableWhenDisabled) || undefined,
+		      }
+		    )}
+		    props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

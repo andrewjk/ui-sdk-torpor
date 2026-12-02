@@ -1,0 +1,31 @@
+import type { CalendarGridCell } from "@ui-sdk/core/calendar";
+import Part from "../part/Part.ts";
+import { useHandlePart } from "../use-primitive.ts";
+import CalendarDay from "./CalendarDay.torp";
+import { useCalendar, useCalendarGrid } from "./context.ts";
+
+/**
+ * A week's row, for CalendarWeeks, which renders one per week and forwards
+ * its content, which renders a cell's day from `$slot.cell`.
+ */
+export default function CalendarWeek($props: { week: CalendarGridCell[]; index: number }) {
+	const grid = useCalendarGrid($context, "CalendarWeeks");
+	const row = useHandlePart(useCalendar($context, "CalendarWeeks"), "week", () => ({
+		id: `${grid.offset}-${$props.index}`,
+	}));
+
+	@render {
+		<Part tag="tr" part={row}>
+			@for (let cell of $props.week) {
+				@key = cell.date
+				@if (cell.hidden) {
+					<td></td>
+				} else if ($slots?._) {
+					<slot cell={cell} />
+				} else {
+					<CalendarDay value={cell.date} />
+				}
+			}
+		</Part>
+	}
+}

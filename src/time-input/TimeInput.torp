@@ -1,0 +1,30 @@
+import type { dateInput } from "@ui-sdk/core/date-input";
+import {
+  timeInput,
+  type TimeInputOptions,
+  type TimeInputState,
+} from "@ui-sdk/core/time-input";
+import SegmentedInput from "../date-input/SegmentedInput.torp";
+import type { PartProps } from "../use-primitive.ts";
+import TimeInputSegment from "./TimeInputSegment.torp";
+
+/**
+ * The root: a group of segments, hours and minutes, with seconds and AM/PM
+ * when shown, and the hidden input the time submits with. Without children
+ * it renders every segment; its children snippet receives its state and can
+ * render `state.segments`.
+ */
+export default function TimeInput($props: PartProps<TimeInputState> &
+  Omit<TimeInputOptions, "value"> & {
+    /** The time, like `14:30`, or null while empty. Bind it with `bind:value` to control the input. */
+    value?: string | null
+  }) {
+	const rest = $rest($props, "value");
+	const primitive = timeInput as unknown as typeof dateInput
+
+	@render {
+		<SegmentedInput {primitive} Segment={TimeInputSegment} &value {...rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

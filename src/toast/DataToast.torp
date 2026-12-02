@@ -1,0 +1,27 @@
+import type { Toast as ToastData } from "@ui-sdk/core/toast";
+import Content from "./Content.torp";
+import type { ToastContent } from "./context.ts";
+import ToastAction from "./ToastAction.torp";
+import ToastClose from "./ToastClose.torp";
+import ToastDescription from "./ToastDescription.torp";
+import ToastTitle from "./ToastTitle.torp";
+import Toast from "./Toast.torp";
+
+export default function DataToast($props: { toast: ToastData<ToastContent> }) {
+	// A toast rendered from its data, with the parts.
+
+	@render {
+		<Toast>
+		  <div>
+		    @if ($props.toast.title != null) {<ToastTitle />}
+		    @if ($props.toast.description != null) {<ToastDescription />}
+		  </div>
+		  @if ($props.toast.action) {<ToastAction />}
+		  @if ($props.toast.cancel) {
+		    <ToastClose action={$props.toast.cancel.onCancel}>
+		      <Content content={$props.toast.cancel.label} />
+		    </ToastClose>
+		  }
+		</Toast>
+	}
+}

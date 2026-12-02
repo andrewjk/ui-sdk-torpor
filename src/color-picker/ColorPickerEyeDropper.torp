@@ -1,0 +1,19 @@
+import { colorPicker, type ColorPickerState } from "@ui-sdk/core/color-picker";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A button that picks a color from the screen, where the browser can.
+ * Elsewhere it's disabled, with `data-unsupported`.
+ * @experimental
+ */
+export default function ColorPickerEyeDropper($props: PartProps<ColorPickerState>) {
+	const part = usePart($context, colorPicker, "eye-dropper")
+
+	@render {
+		<Part tag="button" {part} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

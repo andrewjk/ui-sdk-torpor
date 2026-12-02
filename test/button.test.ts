@@ -23,14 +23,16 @@ test("a press hands the handler its event and how the button was pressed", () =>
 	cleanup();
 });
 
-test("`as` renders another element with the part's attributes", () => {
+test("a `render` fill renders another element with the part's attributes", () => {
 	const { container, cleanup } = render(LinkButtonApp);
 	const link = container.querySelector("a[href='/docs']")!;
 	expect(link).toHaveTextContent("Docs");
-	expect(link).toHaveAttribute("role", "button");
+	// A link stays a link: only other elements take the button role.
+	expect(link).not.toHaveAttribute("role");
+	expect(link).toHaveAttribute("data-slot", "button");
 	const tab = container.querySelector("a[href='#a']")!;
 	expect(tab).toHaveAttribute("role", "tab");
-	// Content receives the part's state as `$slot.state`.
+	// The fill receives the part's state as `$slot.state`.
 	expect(tab).toHaveTextContent("Selected");
 	// Props the parts take for themselves aren't attributes.
 	expect(tab).not.toHaveAttribute("value");

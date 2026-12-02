@@ -1,0 +1,28 @@
+import {
+  navigationMenu,
+  type NavigationMenuTriggerProps,
+  type NavigationMenuTriggerState,
+} from "@ui-sdk/core/navigation-menu";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useItem } from "./context.ts";
+
+/**
+ * The button that opens its item's content. Resting the pointer on it opens the content too.
+ */
+export default function NavigationMenuTrigger($props: PartProps<NavigationMenuTriggerState> &
+  NavigationMenuTriggerProps) {
+	const rest = $rest($props, "disabled");
+	const value = useItem($context, "Trigger")
+	const trigger = usePart($context, navigationMenu, "trigger", () => ({
+	  value: value(),
+	  disabled: $props.disabled,
+	}))
+
+	@render {
+		<Part tag="button" part={trigger} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

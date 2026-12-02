@@ -6,6 +6,11 @@ import DialogApp from "./components/DialogApp.torp";
 import PopoverApp from "./components/PopoverApp.torp";
 import { render } from "./helpers.ts";
 
+// jsdom has no top layer, so popups would move to the body. With
+// `showPopover`, they render in place, like in a browser.
+HTMLElement.prototype.showPopover ??= function () {};
+HTMLElement.prototype.hidePopover ??= function () {};
+
 test("a dialog opens from its trigger and closes from its close button", async () => {
 	const log: boolean[] = [];
 	const { container, cleanup } = render(DialogApp, { log: (open: boolean) => log.push(open) });

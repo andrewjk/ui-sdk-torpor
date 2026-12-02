@@ -1,0 +1,17 @@
+import { popover } from "@ui-sdk/core/popover";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * Describes the popover while it's rendered. A paragraph by default.
+ */
+export default function PopoverDescription($props: PartProps) {
+	const description = usePart($context, popover, "description")
+
+	@render {
+		<Part tag="p" part={description} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

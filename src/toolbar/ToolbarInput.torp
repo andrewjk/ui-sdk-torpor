@@ -1,0 +1,30 @@
+import type {
+  ToolbarInputProps,
+  ToolbarInputState,
+} from "@ui-sdk/core/toolbar";
+import Part from "../part/Part.ts";
+import { ToolbarGroupKey } from "../toolbar-context.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useToolbar } from "./context.ts";
+
+/**
+ * A text field. Arrows move its caret, and leave it only from the end they point at.
+ */
+export default function ToolbarInput($props: PartProps<ToolbarInputState> & ToolbarInputProps) {
+	const rest = $rest($props, "disabled", "focusableWhenDisabled");
+	const id = $id()
+	const groupDisabled =
+	  ($context[ToolbarGroupKey] as (() => boolean) | undefined) ?? (() => false)
+	const input = useHandlePart(useToolbar($context), "input", () => ({
+	  id,
+	  disabled: $props.disabled,
+	  focusableWhenDisabled: $props.focusableWhenDisabled,
+	  groupDisabled: groupDisabled(),
+	}))
+
+	@render {
+		<Part tag="input" part={input} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

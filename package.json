@@ -8,7 +8,6 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./accordion": "./src/accordion.ts",
-		"./adapter": "./src/adapter.ts",
 		"./agent": "./src/agent.ts",
 		"./alert-dialog": "./src/alert-dialog.ts",
 		"./async-options": "./src/async-options.ts",
@@ -51,6 +50,7 @@
 		"./pagination": "./src/pagination.ts",
 		"./password-input": "./src/password-input.ts",
 		"./popover": "./src/popover.ts",
+		"./preferences": "./src/preferences.ts",
 		"./primitive": "./src/primitive.ts",
 		"./progress": "./src/progress.ts",
 		"./radio": "./src/radio.ts",

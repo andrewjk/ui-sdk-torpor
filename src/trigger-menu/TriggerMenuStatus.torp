@@ -1,0 +1,21 @@
+import {
+  triggerMenu,
+  type TriggerMenuStatusState,
+} from "@ui-sdk/core/trigger-menu";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A polite status, outside the popup. Without children, it says the count and the keys once typing pauses.
+ */
+export default function TriggerMenuStatus($props: PartProps<TriggerMenuStatusState>) {
+	const rest = $rest($props);
+	const status = usePart($context, triggerMenu, "status", () => ({ text: !$slots?._ }))
+
+	@render {
+		<Part tag="div" part={status} props={{ ...rest, children: $slots?._ }} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

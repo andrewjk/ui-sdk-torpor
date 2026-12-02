@@ -1,0 +1,33 @@
+import {
+  combobox as comboboxPrimitive,
+  type ComboboxChipProps,
+  type ComboboxChipState,
+} from "@ui-sdk/core/combobox";
+import { comboboxChips } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ChipKey, type ChipContext } from "./context.ts";
+
+/**
+ * One selected value. Without children, it shows the value's label.
+ */
+export default function ComboboxChip($props: PartProps<ComboboxChipState> & ComboboxChipProps<any>) {
+	const rest = $rest($props, "value");
+	const combobox = useHandle($context, comboboxPrimitive)
+	combobox.instance.use(comboboxChips)
+	$context[ChipKey] = (() => $props.value) satisfies ChipContext
+	const chip = useHandlePart(combobox, "chip", () => ({
+	  id: combobox.api.internal.keyOf($props.value),
+	  value: $props.value,
+	}))
+
+	@render {
+		<Part tag="div" part={chip} props={rest} slots={$slots}>
+		@const state = $slot.state as ComboboxChipState
+		<slot state={state}>
+		{state.label}
+		</slot>
+		</Part>
+	}
+}

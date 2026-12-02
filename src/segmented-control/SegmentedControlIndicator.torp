@@ -1,0 +1,27 @@
+import {
+  segmentedControl,
+  type SegmentedControlIndicatorProps,
+  type SegmentedControlIndicatorState,
+} from "@ui-sdk/core/segmented-control";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * Sits behind the checked item. Its box comes from the
+ * `--segmented-control-indicator-*` variables, measured from the root.
+ * @experimental
+ */
+export default function SegmentedControlIndicator($props: PartProps<SegmentedControlIndicatorState> &
+  SegmentedControlIndicatorProps) {
+	const rest = $rest($props, "followHover");
+	const indicator = usePart($context, segmentedControl, "indicator", () => ({
+	  followHover: $props.followHover,
+	}))
+
+	@render {
+		<Part tag="span" part={indicator} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

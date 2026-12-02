@@ -1,0 +1,31 @@
+import {
+  resizable,
+  type ResizablePanelProps,
+  type ResizablePanelState,
+} from "@ui-sdk/core/resizable";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A panel. Its size is written to `--resizable-panel-size` on every frame of a
+ * drag, so it never renders for a resize unless its snippet reads `size`.
+ */
+export default function ResizablePanel($props: PartProps<ResizablePanelState> & ResizablePanelProps) {
+	const rest = $rest($props, "id", "defaultSize", "minSize", "maxSize", "collapsible", "collapsedSize");
+	const generated = $id()
+	const panel = usePart($context, resizable, "panel", () => ({
+	  id: $props.id ?? generated,
+	  defaultSize: $props.defaultSize,
+	  minSize: $props.minSize,
+	  maxSize: $props.maxSize,
+	  collapsible: $props.collapsible,
+	  collapsedSize: $props.collapsedSize,
+	}))
+
+	@render {
+		<Part tag="div" part={panel} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

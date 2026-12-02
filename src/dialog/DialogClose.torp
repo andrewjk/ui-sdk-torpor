@@ -1,0 +1,25 @@
+import type { DialogCloseProps, DialogCloseState } from "@ui-sdk/core/dialog";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useDialog } from "./context.ts";
+
+/**
+ * A button that closes the dialog. An `action` runs first, and a Promise it returns keeps the dialog open
+ * until it settles.
+ */
+export default function DialogClose($props: PartProps<DialogCloseState> & DialogCloseProps) {
+	const rest = $rest($props, "value", "action");
+	// Keyed by its own id, so several Close parts stay apart.
+	const id = $id()
+	const close = useHandlePart(useDialog($context).handle, "close", () => ({
+	  id,
+	  value: $props.value,
+	  action: $props.action,
+	}))
+
+	@render {
+		<Part tag="button" part={close} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

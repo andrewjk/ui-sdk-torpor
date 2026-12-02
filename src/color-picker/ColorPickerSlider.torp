@@ -1,0 +1,27 @@
+import {
+  colorPicker,
+  type ColorPickerSliderProps,
+  type ColorPickerSliderState,
+} from "@ui-sdk/core/color-picker";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { provideSlider } from "./context.ts";
+
+/**
+ * A track for one `channel`, drawn by `--color-slider-background`.
+ * @experimental
+ */
+export default function ColorPickerSlider($props: PartProps<ColorPickerSliderState> & ColorPickerSliderProps) {
+	const rest = $rest($props, "channel", "orientation");
+	const id = $id()
+	const channels = () => ({ id, channel: $props.channel, orientation: $props.orientation })
+	provideSlider($context, channels)
+	const slider = usePart($context, colorPicker, "slider", channels)
+
+	@render {
+		<Part tag="div" part={slider} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

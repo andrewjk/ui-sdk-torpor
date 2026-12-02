@@ -1,0 +1,86 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  radioGroup as radioGroupPrimitive,
+  type RadioGroupController,
+  type RadioGroupState,
+  type RadioGroupValueChangeReason,
+} from "@ui-sdk/core/radio";
+import { useField, useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import { readOnlyOf } from "../text-control.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+import { GroupFieldKey, RadioGroupKey } from "./context.ts";
+
+type Details = ChangeDetails<RadioGroupValueChangeReason>
+
+/**
+ * Radios that share one value, with one tab stop and arrow keys between them.
+ */
+export default function RadioGroup<T extends string = string>($props: PartProps<RadioGroupState> & {
+  /** The checked value, or null. Bind it with `bind:value` to control the group. */
+  value?: T | null
+  /** The checked value at first, when uncontrolled. A form reset returns to it. */
+  defaultValue?: T | null
+  /** Disables every radio in the group. */
+  disabled?: boolean
+  /** Keeps the radios focusable and submitted, but stops changes. */
+  readOnly?: boolean
+  /** Blocks form submission until a radio is checked. */
+  required?: boolean
+  /** The name the value submits under. */
+  name?: string
+  /** The id of a form to belong to, when it isn't inside that form. */
+  form?: string
+  /** Whether arrow keys wrap around at the ends. */
+  loop?: boolean
+  /** Drives the group from anywhere. Create one with `createRadioGroupController()`. */
+  controller?: RadioGroupController<T>
+  /** Logs every state change with its reason. */
+  debug?: boolean
+  /** Runs when a radio or a form reset wants to change the value. `details.cancel()` stops it. */
+  onValueChange?: (value: T | null, details: Details) => void
+}) {
+	const rest = $rest($props, "value", "defaultValue", "disabled", "readOnly", "required", "name", "form", "loop", "controller", "debug", "onValueChange");
+	const id = $id()
+	$context[GroupFieldKey] = useField($context)
+	const field = useFieldControl($context)
+	const group = usePrimitive(radioGroupPrimitive, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: readOnlyOf($props.readOnly, rest),
+	  required: $props.required,
+	  name: $props.name ?? field?.name(),
+	  form: $props.form,
+	  loop: $props.loop,
+	  controller: $props.controller as RadioGroupController | undefined,
+	  debug: $props.debug,
+	  onValueChange: (next: string | null, details: Details) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next as T | null, details)
+	    if (!details.canceled) {
+	      $props.value = next as T | null
+	    }
+	  },
+	}))
+	$context[RadioGroupKey] = group
+	const root = useHandlePart(group, "group")
+	const control = field?.control(
+	  () => rest.id,
+	  () => rest["aria-describedby"]
+	)
+
+	@render {
+		<Part tag="div" part={wrapPart(root, control)} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,24 @@
+import type { CalendarHeadingState } from "@ui-sdk/core/calendar";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { useCalendar } from "./context.ts";
+
+/**
+ * The months shown, like "October 2026". Screen readers hear it change.
+ */
+export default function CalendarHeading($props: PartProps<CalendarHeadingState>) {
+	const rest = $rest($props);
+	const heading = useHandlePart(useCalendar($context, "CalendarHeading"), "heading")
+
+	@render {
+		<Part
+		  tag="h2"
+		  part={heading}
+		  props={rest} slots={$slots}>
+		@const state = $slot.state as CalendarHeadingState
+		<slot state={state}>
+		{state.label}
+		</slot>
+		</Part>
+	}
+}

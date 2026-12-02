@@ -1,0 +1,43 @@
+import type { SliderThumbProps, SliderThumbState } from "@ui-sdk/core/slider";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps, wrapPart } from "../use-primitive.ts";
+import { useSlider } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * A thumb, with the native range input that takes focus inside it. Its
+ * `aria-label`, `aria-labelledby` and `aria-describedby` go to that input.
+ */
+export default function SliderThumb($props: PartProps<SliderThumbState> & SliderThumbProps) {
+	const rest = $rest($props, "index", "aria-label", "aria-labelledby", "aria-describedby");
+	const slider = useSlider($context, "SliderThumb")
+	const thumb = useHandlePart(slider, "thumb", () => ({
+	  index: ($props.index ?? 0),
+	  id: String(($props.index ?? 0)),
+	}))
+	// The input's range ends at its neighbours, so it hears their moves and its
+	// own, and the thumb and its content don't.
+	const input = useHandlePart(slider, "thumb-input", () => ({
+	  index: ($props.index ?? 0),
+	  id: String(($props.index ?? 0)),
+	}))
+	const field = slider.field()
+	const control = field?.control(
+	  () => input.attrs.id,
+	  () => $props["aria-describedby"]
+	)
+	const bound = wrapPart(input, control)
+	const named = memo(() => ({
+	  "aria-label": $props["aria-label"],
+	  "aria-labelledby": $props["aria-labelledby"],
+	  "aria-describedby": $props["aria-describedby"],
+	}))
+
+	@render {
+		<Part tag="div" part={thumb} props={rest} slots={$slots}>
+		@const state = $slot.state as SliderThumbState
+		  <slot state={state} />
+		  <input {...bound.slot(named())} onmount={(el: HTMLElement) => bound.attach(el)} />
+		</Part>
+	}
+}

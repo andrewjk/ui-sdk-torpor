@@ -1,0 +1,89 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  pagination as paginationPrimitive,
+  type PaginationController,
+  type PaginationPageChangeReason,
+  type PaginationState,
+} from "@ui-sdk/core/pagination";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+import { PaginationKey, type PaginationContext } from "./context.ts";
+
+type Details = ChangeDetails<PaginationPageChangeReason>
+
+/**
+ * A navigation landmark around the page links. Name it with `aria-label`.
+ */
+export default function Pagination($props: PartProps<PaginationState> & {
+  /** The current page, from 1. Bind it with `bind:page` to control the pagination. */
+  page?: number
+  /** The page it starts on, when uncontrolled. */
+  defaultPage?: number
+  /** How many pages there are. Or pass `total` and `pageSize`. */
+  pageCount?: number
+  /** How many items there are, for `pageCount` from `pageSize`. */
+  total?: number
+  /** How many items fit on a page, with `total`. */
+  pageSize?: number
+  /** How many pages show on each side of the current one. */
+  siblings?: number
+  /** How many pages always show at each end. */
+  boundaries?: number
+  /** The URL of a page. With it, parts are links that work before JavaScript loads. Without it, they're buttons. */
+  getHref?: (page: number) => string
+  /** Whether every page and step does nothing, like a step at its end. A controller still pages it. */
+  disabled?: boolean
+  /** Pages it from anywhere. Create one with `createPaginationController()`. */
+  controller?: PaginationController
+  /** Logs every change with its reason. */
+  debug?: boolean
+  /** Runs when the page wants to change. `details.cancel()` keeps the page, and stops a link from navigating. */
+  onPageChange?: (page: number, details: Details) => void
+}) {
+	const rest = $rest($props, "page", "defaultPage", "pageCount", "total", "pageSize", "siblings", "boundaries", "getHref", "disabled", "controller", "debug", "onPageChange");
+	const id = $id()
+	const pagination = usePrimitive(paginationPrimitive, () => ({
+	  id,
+	  get page() {
+	    return $props.page
+	  },
+	  defaultPage: $props.defaultPage,
+	  pageCount: $props.pageCount,
+	  total: $props.total,
+	  pageSize: $props.pageSize,
+	  siblings: $props.siblings,
+	  boundaries: $props.boundaries,
+	  getHref: $props.getHref,
+	  disabled: $props.disabled,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onPageChange: (next: number, details: Details) => {
+	    // The callback runs first, so canceling there also keeps a bound `page` as it was.
+	    $props.onPageChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.page = next
+	    }
+	  },
+	}))
+	const context: PaginationContext = {
+	  instance: pagination.instance,
+	  api: pagination.api,
+	  controls: pagination.controls,
+	  get state() {
+	    return pagination.state
+	  },
+	  tag: () => ($props.getHref ? "a" : "button"),
+	}
+	$context[PaginationKey] = context
+	const root = useHandlePart(pagination, "root")
+
+	@render {
+		<Part tag="nav" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

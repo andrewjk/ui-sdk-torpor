@@ -1,0 +1,27 @@
+import type {
+  PopoverShortcutProps,
+  PopoverShortcutState,
+} from "@ui-sdk/core/popover";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import type { PopoverContext } from "./context.ts";
+
+export default function PopoverShortcutBinding($props: PartProps<PopoverShortcutState> &
+  PopoverShortcutProps & { owner: PopoverContext }) {
+	const rest = $rest($props, "owner", "shortcut");
+	// The bound part of a shortcut, once its popover is known. It follows `owner`.
+	const part = useHandlePart(
+	  () => $props.owner,
+	  "shortcut",
+	  () => ({ shortcut: $props.shortcut })
+	)
+
+	@render {
+		<Part tag="span" {part} props={rest} slots={$slots}>
+		@const state = $slot.state as PopoverShortcutState
+		<slot state={state}>
+		{state.text}
+		</slot>
+		</Part>
+	}
+}

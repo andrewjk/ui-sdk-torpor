@@ -1,0 +1,36 @@
+import type { FieldErrorProps, FieldErrorState } from "@ui-sdk/core/field";
+import { fieldOutsideErrorShown } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { outsidePart, useField } from "./context.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * Shows while the field shows as invalid. Without content, it shows the
+ * browser's message for the current problem.
+ */
+export default function FieldError($props: PartProps<FieldErrorState> & FieldErrorProps) {
+	const rest = $rest($props, "match");
+	const field = useField($context)
+	const uid = $id()
+	// Each error is its own part, keyed by a made value. Core gives the first one
+	// that shows the id the control points at before the field binds.
+	const error = field
+	  ? useHandlePart(field, "error", () => ({ id: rest.id, value: uid, match: $props.match }))
+	  : undefined
+	const shown = memo(() =>
+	  error ? error.present : fieldOutsideErrorShown({ match: $props.match })
+	)
+	const part = error ?? outsidePart("error")
+
+	@render {
+		@if (shown()) {
+		  <Part tag="div" {part} props={rest} slots={$slots}>
+		@const state = $slot.state as FieldErrorState
+		<slot state={state}>
+		{state.message}
+		</slot>
+		</Part>
+		}
+	}
+}

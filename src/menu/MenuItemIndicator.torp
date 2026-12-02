@@ -1,0 +1,40 @@
+import {
+  menu as menuPrimitive,
+  type MenuItemIndicatorProps,
+  type MenuItemIndicatorState,
+} from "@ui-sdk/core/menu";
+import { menuCheckable } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ItemKey, type ItemContext } from "./context.ts";
+
+/**
+ * The check or dot inside a checkbox or radio item. Rendered while the item
+ * is checked, or always with `keepMounted`.
+ */
+export default function MenuItemIndicator($props: PartProps<MenuItemIndicatorState> & MenuItemIndicatorProps) {
+	const rest = $rest($props, "keepMounted");
+	const menu = useHandle($context, menuPrimitive)
+	menu.instance.use(menuCheckable)
+	const id = $id()
+	const item = ($context[ItemKey] as ItemContext | undefined)
+	if (!item) {
+	  throw new Error(
+	    "<MenuItemIndicator> must be used inside a checkbox or radio item."
+	  )
+	}
+	const indicator = useHandlePart(menu, "item-indicator", () => ({
+	  id,
+	  ...item(),
+	  keepMounted: $props.keepMounted,
+	}))
+
+	@render {
+		@if (indicator.present) {
+		  <Part tag="span" part={indicator} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

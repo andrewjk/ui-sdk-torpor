@@ -1,0 +1,26 @@
+import type {
+  HoverCardTriggerProps,
+  HoverCardTriggerState,
+} from "@ui-sdk/core/hover-card";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import type { HoverCardContext } from "./context.ts";
+
+export default function HoverCardTriggerBinding($props: PartProps<HoverCardTriggerState> &
+  HoverCardTriggerProps & { owner: HoverCardContext }) {
+	const rest = $rest($props, "owner", "payload");
+	// The bound part of a trigger, once its card is known. It follows `owner`, so a
+	// trigger given another controller keeps its element and focus.
+	const id = $id()
+	const trigger = useHandlePart(
+	  () => $props.owner,
+	  "trigger",
+	  () => ({ id, payload: $props.payload })
+	)
+
+	@render {
+		<Part tag="a" part={trigger} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

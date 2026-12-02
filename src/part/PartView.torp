@@ -1,0 +1,62 @@
+import type { PartBinding, SlotAttributes } from "../use-primitive.ts";
+
+// Boolean attributes the core writes as "", which a `render` fill's
+// component reads as options.
+const booleans = ["hidden", "disabled", "readonly", "required", "inert", "multiple"];
+
+function renderProps(attributes: SlotAttributes) {
+	let result: SlotAttributes | undefined;
+	for (const name of booleans) {
+		if (attributes[name] === "") {
+			result ??= { ...attributes };
+			result[name] = true;
+		}
+	}
+	return result ?? attributes;
+}
+
+// The slots a component forwards in its props, which `<Part>` renders, aren't
+// attributes.
+function attributesOf(props: Record<string, unknown> | undefined) {
+	if (!props || !("slots" in props)) {
+		return props;
+	}
+	const { slots: _, ...rest } = props;
+	return rest;
+}
+
+/**
+ * Renders a part: the `render` fill with its props, state and `attach`, or
+ * the tag with the part's attributes merged with the user's props, bound to
+ * the part as it mounts. The default slot receives the state.
+ */
+export default function PartView($props: {
+	tag: string;
+	part: PartBinding<any>;
+	props?: Record<string, unknown>;
+}) {
+	@render {
+		@if ($slots?.render) {
+			<slot
+				name="render"
+				props={renderProps($props.part.slot(attributesOf($props.props)))}
+				attach={$props.part.attach}
+				state={$props.part.state}
+			/>
+		} else if ($slots?._) {
+			<@element
+				self={$props.tag}
+				{...$props.part.slot(attributesOf($props.props))}
+				onmount={(el: HTMLElement) => $props.part.attach(el)}
+			>
+				<slot state={$props.part.state} />
+			</@element>
+		} else {
+			<@element
+				self={$props.tag}
+				{...$props.part.slot(attributesOf($props.props))}
+				onmount={(el: HTMLElement) => $props.part.attach(el)}
+			/>
+		}
+	}
+}

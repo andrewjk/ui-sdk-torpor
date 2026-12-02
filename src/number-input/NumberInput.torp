@@ -1,0 +1,78 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  numberInput as numberInputPrimitive,
+  type NumberInputOptions,
+  type NumberInputState,
+  type NumberInputValueChangeReason,
+} from "@ui-sdk/core/number-input";
+import { useControllerEntry } from "../controller-target.ts";
+import { useFieldControl, useFieldControlId } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import { readOnlyOf } from "../text-control.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+import { NumberInputKey, type NumberInputContext } from "./context.ts";
+
+type Value = number | null
+
+/**
+ * The root, and the hidden input that submits the number as is.
+ */
+export default function NumberInput($props: PartProps<NumberInputState> &
+  Omit<NumberInputOptions, "value"> & {
+    /** The value, or null for an empty field. Bind it with `bind:value` to control the field. */
+    value?: Value
+  }) {
+	const rest = $rest($props, "value", "defaultValue", "min", "max", "step", "largeStep", "smallStep", "format", "locale", "wheel", "disabled", "readOnly", "required", "name", "form", "controller", "debug", "onValueChange", "onValueCommit");
+	const id = $id()
+	const field = useFieldControl($context)
+	const controlId = useFieldControlId($context)
+	const numberInput = usePrimitive(numberInputPrimitive, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  min: $props.min,
+	  max: $props.max,
+	  step: $props.step,
+	  largeStep: $props.largeStep,
+	  smallStep: $props.smallStep,
+	  format: $props.format,
+	  locale: $props.locale,
+	  wheel: $props.wheel,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: readOnlyOf($props.readOnly, rest),
+	  required: $props.required,
+	  name: $props.name ?? field?.name(),
+	  form: $props.form,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  controlId,
+	  onValueChange: (
+	    next: Value,
+	    details: ChangeDetails<NumberInputValueChangeReason>
+	  ) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	  onValueCommit: $props.onValueCommit,
+	}))
+	const context: NumberInputContext = { ...numberInput, field }
+	$context[NumberInputKey] = context
+	useControllerEntry(() => $props.controller, context)
+	const root = useHandlePart(numberInput, "root")
+	const hidden = useHandlePart(numberInput, "hidden-input")
+
+	@render {
+		<Part tag="div" part={root} props={rest} slots={$slots} /><input {...hidden.slot()} onmount={(el: HTMLElement) => hidden.attach(el)} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

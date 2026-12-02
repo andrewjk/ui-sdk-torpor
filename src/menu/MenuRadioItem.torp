@@ -1,0 +1,44 @@
+import {
+  menu as menuPrimitive,
+  type MenuRadioItemProps,
+  type MenuRadioItemState,
+} from "@ui-sdk/core/menu";
+import { menuCheckable } from "@ui-sdk/core/renderer";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import {
+  ItemKey,
+  RadioGroupKey,
+  type ItemContext,
+  type RadioGroupContext,
+} from "./context.ts";
+
+/**
+ * An item in a `MenuRadioGroup`. Pressing it checks its value.
+ */
+export default function MenuRadioItem($props: PartProps<MenuRadioItemState> & MenuRadioItemProps) {
+	const rest = $rest($props, "value", "label", "disabled", "closeOnSelect");
+	const menu = useHandle($context, menuPrimitive)
+	menu.instance.use(menuCheckable)
+	const radioGroup = ($context[RadioGroupKey] as RadioGroupContext | undefined)
+	if (!radioGroup) {
+	  throw new Error("<MenuRadioItem> must be used inside <MenuRadioGroup>.")
+	}
+	const group = radioGroup.name
+	// Whether the item is checked follows the group's controlled value, which
+	// the core reads from the group's props, so the item and its indicator
+	// read it here to render again when it changes.
+	$context[ItemKey] = (() => (radioGroup.value(), { item: "radio-item", itemKey: $props.value, group })) satisfies ItemContext
+	const item = useHandlePart(
+	  menu,
+	  "radio-item",
+	  () => (radioGroup.value(), { group, value: $props.value, label: $props.label, disabled: $props.disabled, closeOnSelect: $props.closeOnSelect })
+	)
+
+	@render {
+		<Part tag="div" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

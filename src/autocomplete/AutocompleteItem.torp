@@ -1,0 +1,37 @@
+import {
+  autocomplete as autocompletePrimitive,
+  type AutocompleteItemProps,
+  type AutocompleteItemState,
+} from "@ui-sdk/core/autocomplete";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { GroupKey, ItemKey, type ItemContext } from "./context.ts";
+
+/**
+ * A suggestion. Choosing it fills the field in with its text.
+ */
+export default function AutocompleteItem($props: PartProps<AutocompleteItemState> & AutocompleteItemProps) {
+	const rest = $rest($props, "value", "label", "keywords", "disabled", "index");
+	const autocomplete = useHandle($context, autocompletePrimitive)
+	const group = ($context[GroupKey] as string | undefined)
+	$context[ItemKey] = (() => ({
+	  key: $props.value,
+	  label: $props.label ?? $props.value,
+	})) satisfies ItemContext
+	const item = useHandlePart(autocomplete, "item", () => ({
+	  id: $props.value,
+	  value: $props.value,
+	  label: $props.label,
+	  keywords: $props.keywords,
+	  disabled: $props.disabled,
+	  index: $props.index,
+	  group,
+	}))
+
+	@render {
+		<Part tag="div" part={item} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

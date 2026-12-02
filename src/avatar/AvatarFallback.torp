@@ -1,0 +1,24 @@
+import {
+  avatar,
+  type AvatarFallbackProps,
+  type AvatarState,
+} from "@ui-sdk/core/avatar";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * Shown while there's no loaded image, after its `delay`.
+ */
+export default function AvatarFallback($props: PartProps<AvatarState> & AvatarFallbackProps) {
+	const rest = $rest($props, "delay");
+	const fallback = usePart($context, avatar, "fallback", () => ({ delay: $props.delay }))
+
+	@render {
+		@if (fallback.present) {
+		  <Part tag="span" part={fallback} props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

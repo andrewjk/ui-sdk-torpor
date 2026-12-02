@@ -1,0 +1,28 @@
+import {
+  waterfall,
+  type WaterfallRowPartProps,
+  type WaterfallRowState,
+} from "@ui-sdk/core/waterfall";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useRow } from "./context.ts";
+
+/**
+ * A cell of your own, like a status or a size.
+ * @experimental
+ */
+export default function WaterfallCell($props: PartProps<WaterfallRowState> & WaterfallRowPartProps) {
+	const id = $id()
+	const row = useRow($context)
+	const part = usePart($context, waterfall, "cell", () => ({
+	  ...row.partProps(),
+	  id: $props.id ?? id,
+	}))
+
+	@render {
+		<Part tag="div" {part} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

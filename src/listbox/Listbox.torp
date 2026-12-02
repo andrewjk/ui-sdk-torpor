@@ -1,0 +1,144 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  listbox as listboxPrimitive,
+  type ListData,
+  type ListHighlightDetails,
+  type ListboxController,
+  type ListboxState,
+  type ListboxValueChangeReason,
+} from "@ui-sdk/core/listbox";
+import { useFieldControl } from "../field/context.ts";
+import Part from "../part/Part.ts";
+import { provideInstance } from "../instance.ts";
+import { readOnlyOf } from "../text-control.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  wrapPart,
+  type PartProps,
+} from "../use-primitive.ts";
+import ValueInput from "../ValueInput.torp";
+import ListboxItems from "./ListboxItems.torp";
+import { memo } from "../use-primitive.ts";
+
+type Details = ChangeDetails<ListboxValueChangeReason>
+
+/**
+ * An always-visible list to choose one option from, or several with `multiple`.
+ */
+export default function Listbox($props: PartProps<ListboxState> & {
+  /** The selected value. Bind it with `bind:value` to control the listbox. `null` selects nothing, and with `multiple` it's a list. */
+  value?: unknown
+  /** The value selected at first, when uncontrolled. A form reset returns to it. */
+  defaultValue?: unknown
+  /** Whether several items can be selected. */
+  multiple?: boolean
+  /** Whether the selection follows focus. */
+  activation?: "automatic" | "manual"
+  /** Whether pressing the selected item of a single listbox unselects it. */
+  deselectable?: boolean
+  /** Which arrow keys move between items. */
+  orientation?: "horizontal" | "vertical"
+  /** Whether arrow keys wrap from the last item to the first. */
+  loop?: boolean
+  /** Keeps focus on the list, which points at the highlighted option with `aria-activedescendant`. */
+  virtualFocus?: boolean
+  /** Whether the list scrolls the option keys move to into view, and the selected option when it first shows. */
+  keepInView?: boolean
+  /** The items as data. Renders them for you. */
+  items?: ListData<any>
+  /** The string an item's value submits as and is identified by, for object values. */
+  itemToValue?: (value: any) => string
+  /** Whether an item's value is the selected value, for object values that aren't the same object. */
+  isItemEqualToValue?: (itemValue: any, value: any) => boolean
+  /** Disables the listbox like a native control. */
+  disabled?: boolean
+  /** Keeps the listbox focusable and its value submitted, but stops changes. */
+  readOnly?: boolean
+  /** Blocks form submission until a value is selected. */
+  required?: boolean
+  /** The name the value submits under. */
+  name?: string
+  /** The id of a form to belong to, when the listbox isn't inside that form. */
+  form?: string
+  /** Reads and sets the listbox from anywhere. Create one with `createListboxController()`. */
+  controller?: ListboxController<any, any>
+  /** Logs every state change with its reason. */
+  debug?: boolean
+  /** Runs when a user, a form reset or a controller wants to change the value. `details.cancel()` stops it. */
+  onValueChange?: (value: any, details: Details) => void
+  /** Runs when focus moves to another item. */
+  onHighlight?: (value: any, details: ListHighlightDetails) => void
+}) {
+	const rest = $rest($props, "value", "defaultValue", "multiple", "activation", "deselectable", "orientation", "loop", "virtualFocus", "keepInView", "items", "itemToValue", "isItemEqualToValue", "disabled", "readOnly", "required", "name", "form", "controller", "debug", "onValueChange", "onHighlight");
+	const id = $id()
+	const field = useFieldControl($context)
+	const listbox = usePrimitive(listboxPrimitive, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  multiple: $props.multiple,
+	  activation: $props.activation,
+	  deselectable: $props.deselectable,
+	  orientation: $props.orientation,
+	  loop: $props.loop,
+	  virtualFocus: $props.virtualFocus,
+	  keepInView: $props.keepInView,
+	  items: $props.items,
+	  itemToValue: $props.itemToValue,
+	  isItemEqualToValue: $props.isItemEqualToValue,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: readOnlyOf($props.readOnly, rest),
+	  required: $props.required,
+	  name: $props.name ?? field?.name(),
+	  form: $props.form,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onValueChange: (next: unknown, details: Details) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	  onHighlight: $props.onHighlight,
+	}))
+	provideInstance($context, listboxPrimitive, listbox)
+	const root = useHandlePart(listbox, "root")
+	const control = field?.control(
+	  () => rest.id as string | undefined,
+	  () => rest["aria-describedby"]
+	)
+	// The hidden inputs that take part in a form: one for the value, or one
+	// more per value with `multiple`. The input's attributes change with the
+	// value, so reading them keeps the list of values current.
+	const formInput = useHandlePart(listbox, "form-input")
+	// A textarea's value is its text, which the server renders too.
+	const form = memo(() => {
+	  const { value, ...attrs } = formInput.slot()
+	  return { value, attrs }
+	})
+	const values = memo(() =>
+	  (formInput.attrs,
+	  listbox.state.multiple ? listbox.api.internal.serialized() : [])
+	)
+
+	@render {
+		@// Without content, a data listbox renders its items.
+
+		<Part
+		  tag="div"
+		  part={wrapPart(root, control)}
+		  props={rest} slots={$slots}>
+		<slot state={$slot.state}>
+		@const state = $slot.state as ListboxState
+		  @if ($props.items) {<ListboxItems items={state.items} />}
+		</slot>
+		</Part><textarea {...form().attrs} onmount={(el: HTMLElement) => formInput.attach(el)}>{form().value}</textarea>@for (let key of values()) {
+		@key = key
+		  <ValueInput owner={listbox} value={key} />
+		}
+	}
+}

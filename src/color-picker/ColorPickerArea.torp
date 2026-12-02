@@ -1,0 +1,27 @@
+import {
+  colorPicker,
+  type ColorPickerAreaProps,
+  type ColorPickerState,
+} from "@ui-sdk/core/color-picker";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { provideArea } from "./context.ts";
+
+/**
+ * A surface for two channels, `x` and `y`. Its background comes from
+ * `--color-area-background` where gradients draw it, or a `ColorPickerAreaCanvas`.
+ * @experimental
+ */
+export default function ColorPickerArea($props: PartProps<ColorPickerState> & ColorPickerAreaProps) {
+	const rest = $rest($props, "x", "y");
+	const channels = () => ({ x: $props.x, y: $props.y })
+	provideArea($context, channels)
+	const area = usePart($context, colorPicker, "area", channels)
+
+	@render {
+		<Part tag="div" part={area} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

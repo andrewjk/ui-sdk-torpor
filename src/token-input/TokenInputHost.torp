@@ -1,0 +1,11 @@
+import type { Token } from "@ui-sdk/core/token-input";
+
+/**
+ * A token's content, mounted into its host inside the editor. `token` is the
+ * live token, and the `token` fill the input's.
+ */
+export default function TokenInputHost($props: { token: Token }) {
+	@render {
+		<slot name="token" token={$props.token} />
+	}
+}

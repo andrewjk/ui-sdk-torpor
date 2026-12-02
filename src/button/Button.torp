@@ -1,56 +1,48 @@
-import type { ButtonActionDetails } from "@ui-sdk/core/button";
-import { button as buttonPrimitive } from "@ui-sdk/core/button";
-import Part from "../Part.torp";
-import { useHandlePart, usePrimitive } from "../adapter.ts";
+import {
+  button as buttonPrimitive,
+  type ButtonActionDetails,
+  type ButtonOptions,
+  type ButtonState,
+} from "@ui-sdk/core/button";
+import Part from "../part/Part.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
 
 /**
- * A button, or a link or any element that acts as one through `as`.
+ * A button, or a link or any element that acts as one through `render`.
  */
-export default function Button($props: {
-	disabled?: boolean;
-	focusableWhenDisabled?: boolean;
-	type?: "button" | "submit" | "reset";
-	pendingAnnouncement?: string;
-	debug?: boolean;
-	/**
-	 * Runs when the button is pressed. Return a Promise to make the button
-	 * pending until it settles.
-	 */
-	onclick?: (event: MouseEvent, details: ButtonActionDetails) => unknown;
-	as?: string;
-	[attribute: string]: unknown;
-}) {
-	const id = $id();
+export default function Button($props: PartProps<ButtonState, "type" | "onclick"> &
+  ButtonOptions & {
+    /**
+     * Runs when the button is pressed. Return a Promise to make the button
+     * pending until it settles: it gets `aria-busy`, `aria-disabled` and
+     * `data-pending`, keeps focus, ignores presses meanwhile, so a form can't
+     * submit twice, and says `pendingAnnouncement` after a second.
+     * The event's element is whatever `render` renders, like a link.
+     * `details.source` says how it was pressed, for changes made after an `await`.
+     */
+    onclick?: (event: MouseEvent, details: ButtonActionDetails) => unknown
+  }) {
+	const rest = $rest($props, "disabled", "focusableWhenDisabled", "type", "pendingAnnouncement", "debug", "onclick");
+	const id = $id()
 	const button = usePrimitive(buttonPrimitive, () => ({
-		id,
-		disabled: $props.disabled,
-		focusableWhenDisabled: $props.focusableWhenDisabled,
-		type: $props.type,
-		pendingAnnouncement: $props.pendingAnnouncement,
-		debug: $props.debug,
-		// The press runs the handler itself, so the button gets its Promise.
-		action: (event: Event | undefined, details: ButtonActionDetails) =>
-			$props.onclick?.(event as MouseEvent, details),
-	}));
-	const root = useHandlePart(button, "root", () => ({}));
-	// The props the button doesn't take for itself, which go on its element.
-	const attributes = $rest(
-		$props,
-		"disabled",
-		"focusableWhenDisabled",
-		"type",
-		"pendingAnnouncement",
-		"debug",
-		"onclick",
-	);
+	  id,
+	  disabled: $props.disabled,
+	  focusableWhenDisabled: $props.focusableWhenDisabled,
+	  type: $props.type,
+	  pendingAnnouncement: $props.pendingAnnouncement,
+	  debug: $props.debug,
+	  // The press runs the handler itself, so the button gets its Promise.
+	  action: (event, details) => $props.onclick?.(event as MouseEvent, details),
+	}))
+	const root = useHandlePart(button, "root")
 
 	@render {
-		<Part
-			tag="button"
-			part={root}
-			props={attributes}
-		>
-			<slot />
-		</Part>
+		<Part tag="button" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
 	}
 }

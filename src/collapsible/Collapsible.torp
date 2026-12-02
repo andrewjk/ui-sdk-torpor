@@ -1,0 +1,65 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  collapsible as collapsiblePrimitive,
+  type CollapsibleController,
+  type CollapsibleOpenChangeReason,
+  type CollapsibleState,
+} from "@ui-sdk/core/collapsible";
+import Part from "../part/Part.ts";
+import { provideInstance } from "../instance.ts";
+import {
+  useHandlePart,
+  usePrimitive,
+  type PartProps,
+} from "../use-primitive.ts";
+
+type Details = ChangeDetails<CollapsibleOpenChangeReason>
+
+/**
+ * A panel of content that a button shows and hides. Put its trigger and panel inside.
+ */
+export default function Collapsible($props: PartProps<CollapsibleState> & {
+  /** Whether the panel is open. Bind it with `bind:open` to control the collapsible. */
+  open?: boolean
+  /** Whether the panel is open at first, when uncontrolled. */
+  defaultOpen?: boolean
+  /** Stops the trigger from opening or closing the panel. The trigger stays focusable. */
+  disabled?: boolean
+  /** Opens and closes the panel from anywhere. Create one with `createCollapsibleController()`. */
+  controller?: CollapsibleController
+  /** Logs every state change with its reason. */
+  debug?: boolean
+  /** Runs when the panel wants to open or close. `details.cancel()` stops it. */
+  onOpenChange?: (open: boolean, details: Details) => void
+  /** Runs once the panel has finished opening or closing, after any animation. */
+  onOpenChangeComplete?: (open: boolean) => void
+}) {
+	const rest = $rest($props, "open", "defaultOpen", "disabled", "controller", "debug", "onOpenChange", "onOpenChangeComplete");
+	const id = $id()
+	const collapsible = usePrimitive(collapsiblePrimitive, () => ({
+	  id,
+	  get open() {
+	    return $props.open
+	  },
+	  defaultOpen: $props.defaultOpen,
+	  disabled: $props.disabled,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onOpenChange: (next: boolean, details: Details) => {
+	    // The callback runs first, so canceling there also keeps a bound `open` as it was.
+	    $props.onOpenChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.open = next
+	    }
+	  },
+	  onOpenChangeComplete: $props.onOpenChangeComplete,
+	}))
+	provideInstance($context, collapsiblePrimitive, collapsible)
+	const root = useHandlePart(collapsible, "root")
+
+	@render {
+		<Part tag="div" part={root} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

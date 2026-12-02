@@ -1,0 +1,17 @@
+import { select } from "@ui-sdk/core/select";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A visible label for the select. Pressing it focuses the trigger, like a native select's label.
+ */
+export default function SelectLabel($props: PartProps) {
+	const label = usePart($context, select, "label")
+
+	@render {
+		<Part tag="div" part={label} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

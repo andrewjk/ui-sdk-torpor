@@ -1,0 +1,22 @@
+import {
+  tabs,
+  type TabsTabIconProps,
+  type TabsTabIconState,
+} from "@ui-sdk/core/tabs";
+import ItemIcon from "../ItemIcon.torp";
+import { useHandle } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * An icon inside a tab. A tab with only an icon needs an `aria-label`.
+ * Screen readers skip it, and `mirror` flips it in right-to-left text.
+ */
+export default function TabsTabIcon($props: PartProps<TabsTabIconState> & TabsTabIconProps) {
+	const owner = useHandle($context, tabs)
+
+	@render {
+		<ItemIcon {owner} partName="tab-icon" {...$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

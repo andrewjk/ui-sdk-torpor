@@ -1,4 +1,5 @@
-// The core's exports for date-input. Its Svelte components and hooks aren't ported yet: see the README.
+export { default as DateInput } from "./date-input/DateInput.torp";
+export { default as DateInputSegment } from "./date-input/DateInputSegment.torp";
 export { createDateInputController } from "@ui-sdk/core/date-input";
 export type {
 	DateInputApi,

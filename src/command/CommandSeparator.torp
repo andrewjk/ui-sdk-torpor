@@ -1,0 +1,17 @@
+import { command } from "@ui-sdk/core/command";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A line between groups. Composed separators hide while the list is filtered.
+ */
+export default function CommandSeparator($props: PartProps) {
+	const separator = usePart($context, command, "separator")
+
+	@render {
+		<Part tag="div" part={separator} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

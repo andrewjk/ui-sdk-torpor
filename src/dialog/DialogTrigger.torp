@@ -1,0 +1,67 @@
+import type {
+  AlertDialogController,
+  DialogController,
+  DialogTriggerProps,
+  DialogTriggerState,
+} from "@ui-sdk/core/dialog";
+import Part from "../part/Part.ts";
+import { useControllerTarget } from "../popup.ts";
+import { plainPart, type PartProps } from "../use-primitive.ts";
+import {
+  DialogKey,
+  TriggerKey,
+  type DialogContext,
+  type TriggerContext,
+} from "./context.ts";
+import TriggerBinding from "./DialogTriggerBinding.torp";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * The button that opens the dialog. A trigger outside the dialog, like one per table row, connects through
+ * `controller`.
+ */
+export default function DialogTrigger($props: PartProps<DialogTriggerState> &
+  Omit<DialogTriggerProps, "controller"> & {
+    /** Connects a trigger outside the dialog to the dialog with this controller. */
+    controller?: DialogController<any, any> | AlertDialogController<any, any>
+  }) {
+	const rest = $rest($props, "disabled", "focusableWhenDisabled", "payload", "shortcut", "controller");
+	const connected = useControllerTarget(
+	  () => $props.controller,
+	  ($context[DialogKey] as DialogContext | undefined)
+	)
+	const dialog = memo(() => connected())
+	$context[TriggerKey] = ({
+	  shortcut: () => $props.shortcut,
+	  dialog: () => dialog(),
+	}) satisfies TriggerContext
+
+	@render {
+		@if (dialog()) {
+		  <TriggerBinding
+		    owner={dialog()!}
+		    disabled={$props.disabled}
+		    focusableWhenDisabled={$props.focusableWhenDisabled}
+		    payload={$props.payload}
+		    shortcut={$props.shortcut}
+		    {...rest} slots={$slots}
+		  />
+		} else {
+		  @// Until the dialog it names mounts, a trigger outside the dialog is a plain button.
+
+		  <Part
+		    tag="button"
+		    part={plainPart(
+		      { open: false, disabled: !!$props.disabled },
+		      {
+		        type: "button",
+		        disabled: $props.disabled && !$props.focusableWhenDisabled,
+		        "aria-disabled": ($props.disabled && $props.focusableWhenDisabled) || undefined,
+		      }
+		    )}
+		    props={rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

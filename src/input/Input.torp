@@ -1,0 +1,73 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  input as inputPrimitive,
+  type InputState,
+  type InputValueChangeReason,
+} from "@ui-sdk/core/input";
+import { useFieldControl } from "../field/context.ts";
+import NativeInput from "../NativeInput.torp";
+import {
+  controlProps,
+  elementProps,
+  type TextControlProps,
+  type TextPartProps,
+} from "../text-control.ts";
+import { useHandlePart, usePrimitive, wrapPart } from "../use-primitive.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * A native <input>, wired to the Field it's in.
+ */
+export default function Input($props: TextPartProps<InputState> & TextControlProps) {
+	const rest = $rest($props, "value", "defaultValue", "disabled", "readOnly", "required", "controller", "debug", "onValueChange");
+	const id = $id()
+	const field = useFieldControl($context)
+	const input = usePrimitive(inputPrimitive, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onValueChange: (
+	    next: string,
+	    details: ChangeDetails<InputValueChangeReason>
+	  ) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	}))
+	// Controlled from the start, or once the parent sets it, like `bind:value` to a variable that starts empty.
+	const controlled = memo(() => input.controls("value"))
+	const states = () => ({ disabled: $props.disabled, readOnly: $props.readOnly, required: $props.required })
+	const root = useHandlePart(input, "root", () =>
+	  controlProps(states(), field, rest)
+	)
+	const control = field?.control(
+	  () => rest.id as string | undefined,
+	  () => rest["aria-describedby"]
+	)
+	// A controlled value is the DOM property, which the spread writes on every
+	// change. A default is the `value` attribute, which a form reset returns to,
+	// and which the server renders.
+	const element = () => ({
+	  ...elementProps(states(), field, rest),
+	  ...(controlled() ? { value: $props.value } : { defaultValue: $props.defaultValue }),
+	})
+	const bound = wrapPart(root, control)
+
+	@render {
+		<NativeInput
+		  props={bound.slot(element())}
+		  state={bound.state}
+		  attach={bound.attach}
+		  slots={$slots}
+		/>
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

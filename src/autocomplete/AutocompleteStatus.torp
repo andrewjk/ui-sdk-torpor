@@ -1,0 +1,20 @@
+import {
+  autocomplete,
+  type AutocompleteStatusState,
+} from "@ui-sdk/core/autocomplete";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A polite live region for loading and result counts. Its content is yours, from its children's state.
+ */
+export default function AutocompleteStatus($props: PartProps<AutocompleteStatusState>) {
+	const status = usePart($context, autocomplete, "status")
+
+	@render {
+		<Part tag="div" part={status} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

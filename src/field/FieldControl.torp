@@ -1,0 +1,23 @@
+import type { FieldState } from "@ui-sdk/core/field";
+import Part from "../part/Part.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { outsidePart, useField } from "./context.ts";
+
+/**
+ * A native control: an <input> by default, or anything through `render`.
+ */
+export default function FieldControl($props: PartProps<FieldState>) {
+	const field = useField($context)
+	const control = field
+	  ? useHandlePart(field, "control", () => ({
+	      id: $props.id,
+	      describedBy: $props["aria-describedby"] ?? undefined,
+	    }))
+	  : outsidePart("control")
+
+	@render {
+		<Part tag="input" part={control} props={{ name: field?.name(), ...$props }} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

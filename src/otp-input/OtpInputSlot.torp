@@ -1,0 +1,28 @@
+import {
+  otpInput,
+  type OTPInputSlotProps,
+  type OTPInputSlotState,
+} from "@ui-sdk/core/otp-input";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * One character of the code. Without content, it shows the character.
+ */
+export default function OtpInputSlot($props: PartProps<OTPInputSlotState> & OTPInputSlotProps) {
+	const rest = $rest($props, "index");
+	// Keyed by its index, so each slot is its own element to the core.
+	const slotProps = memo(() => ({ index: $props.index, id: String($props.index) }))
+	const slot = usePart($context, otpInput, "slot", () => slotProps())
+
+	@render {
+		<Part tag="div" part={slot} props={rest} slots={$slots}>
+		@const state = $slot.state as OTPInputSlotState
+		<slot state={state}>
+		{state.char}
+		</slot>
+		</Part>
+	}
+}

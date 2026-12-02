@@ -1,0 +1,33 @@
+import {
+  dateInput,
+  type DateInputOptions,
+  type DateInputState,
+} from "@ui-sdk/core/date-input";
+import type { PartProps } from "../use-primitive.ts";
+import DateInputSegment from "./DateInputSegment.torp";
+import SegmentedInput from "./SegmentedInput.torp";
+
+/**
+ * The root: a group of segments the locale orders, like month, day and year,
+ * and the hidden input the ISO value submits with. Without children it
+ * renders every segment; its children snippet receives its state and can
+ * render `state.segments`.
+ */
+export default function DateInput($props: PartProps<DateInputState> &
+  Omit<DateInputOptions, "value"> & {
+    /** The ISO date, or date and time, or null while empty. Bind it with `bind:value` to control the input. */
+    value?: string | null
+  }) {
+	const rest = $rest($props, "value");
+
+	@render {
+		<SegmentedInput
+		  primitive={dateInput}
+		  Segment={DateInputSegment}
+		  &value
+		  {...rest} slots={$slots}
+		/>
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

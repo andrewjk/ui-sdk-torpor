@@ -1,0 +1,29 @@
+import {
+  colorPicker,
+  type ColorPickerSliderProps,
+  type ColorPickerSliderState,
+} from "@ui-sdk/core/color-picker";
+import { usePart } from "../instance.ts";
+import Part from "../part/Part.ts";
+import type { PartProps } from "../use-primitive.ts";
+import { useSlider } from "./context.ts";
+
+/**
+ * The slider's thumb, at `--color-slider-thumb-position`.
+ * @experimental
+ */
+export default function ColorPickerSliderThumb($props: PartProps<ColorPickerSliderState> & ColorPickerSliderProps) {
+	const rest = $rest($props, "channel", "orientation");
+	const slider = useSlider($context)
+	const thumb = usePart($context, colorPicker, "slider-thumb", () => ({
+	  id: slider().id,
+	  channel: $props.channel ?? slider().channel,
+	  orientation: $props.orientation ?? slider().orientation,
+	}))
+
+	@render {
+		<Part tag="div" part={thumb} props={rest} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

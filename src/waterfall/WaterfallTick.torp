@@ -1,0 +1,26 @@
+import {
+  waterfall,
+  type WaterfallTimeProps,
+  type WaterfallTimeState,
+} from "@ui-sdk/core/waterfall";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * One time on the axis, placed by `--waterfall-tick`. Without children, it shows the time.
+ * @experimental
+ */
+export default function WaterfallTick($props: PartProps<WaterfallTimeState> & WaterfallTimeProps) {
+	const rest = $rest($props, "time");
+	const tick = usePart($context, waterfall, "tick", () => ({ time: $props.time }))
+
+	@render {
+		<Part tag="span" part={tick} props={rest} slots={$slots}>
+		@const state = $slot.state as WaterfallTimeState
+		<slot state={state}>
+		{state.label}
+		</slot>
+		</Part>
+	}
+}

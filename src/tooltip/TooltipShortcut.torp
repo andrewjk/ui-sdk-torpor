@@ -1,0 +1,46 @@
+import {
+  tooltip as tooltipPrimitive,
+  type TooltipShortcutProps,
+  type TooltipShortcutState,
+} from "@ui-sdk/core/tooltip";
+import type { PartProps } from "../use-primitive.ts";
+import {
+  TriggerKey,
+  type TooltipContext,
+  type TriggerContext,
+} from "./context.ts";
+import ShortcutBinding from "./TooltipShortcutBinding.torp";
+import { findHandle } from "../instance.ts";
+import { memo } from "../use-primitive.ts";
+
+/**
+ * Shows the tooltip's shortcut, like ⌘S, formatted for the platform.
+ */
+export default function TooltipShortcut($props: PartProps<TooltipShortcutState> & TooltipShortcutProps) {
+	const rest = $rest($props, "shortcut");
+	const context = (findHandle($context, tooltipPrimitive) as TooltipContext | undefined)
+	const trigger = ($context[TriggerKey] as TriggerContext | undefined)
+	if (!context && !trigger) {
+	  throw new Error("Tooltip parts must be used inside <Tooltip>.")
+	}
+	// A trigger outside the tooltip finds it through its controller only on the
+	// client. Until mounted, its shortcut renders nothing, as on the server, so
+	// hydration matches.
+	const mounted$ = $watch({ value: !!context })
+	$onmount(() => {
+		$run(() => {
+	  mounted$.value = true
+	});
+	})
+	const tooltip = memo(() => context ?? (mounted$.value ? trigger?.() : undefined))
+
+	@render {
+		@// Inside a trigger whose tooltip hasn't mounted yet, there's no shortcut to show.
+
+		@if (tooltip()) {
+		  <ShortcutBinding owner={tooltip()!} shortcut={$props.shortcut} {...rest} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

@@ -1,0 +1,168 @@
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  tokenInput as tokenInputPrimitive,
+  type UndoStackOptions,
+  type Token,
+  type TokenCodec,
+  type TokenDeletion,
+  type TokenInputController,
+  type TokenInputSubmitDetails,
+  type TokenInputValue,
+  type TokenInputValueChangeReason,
+} from "@ui-sdk/core/token-input";
+import { renderVersion } from "@ui-sdk/core/renderer";
+import { EditorKey, type EditorContext } from "../editor-context.ts";
+import { useFieldControl } from "../field/context.ts";
+import { provideInstance } from "../instance.ts";
+import { useHandlePart, usePrimitive } from "../use-primitive.ts";
+import { TokenKey } from "./context.ts";
+import TokenInputHost from "./TokenInputHost.torp";
+import { mount, type SlotRender as Fill, unmount } from "@torpor/view";
+import { memo } from "../use-primitive.ts";
+
+type ValueDetails = ChangeDetails<TokenInputValueChangeReason> & {
+  inputType?: string
+  removed: Token[]
+}
+
+/**
+ * A text field with atomic tokens. A TriggerMenu inside it suggests into
+ * it. The `token` snippet renders each token's content.
+ */
+export default function TokenInput($props: {
+  /** The value. Bind it with `bind:value` to control the input. */
+  value?: TokenInputValue
+  /** The value at first, when uncontrolled. A form reset returns to it. */
+  defaultValue?: TokenInputValue
+  /** Which keys submit: `"enter"`, with Shift+Enter for a new line, or `"mod+enter"`, with Enter for a new line. */
+  submitShortcut?: "enter" | "mod+enter"
+  /** How Backspace and Delete treat a token next to the caret: `"whole"`, `"select"` or `"revert"`. */
+  tokenDeletion?: TokenDeletion
+  /** What copying writes as plain text: `"codec"` keeps tokens through any app that pastes text, `"label"` writes what people read. */
+  copy?: "codec" | "label"
+  /** How tokens become text and back, for the clipboard and forms. */
+  codec?: TokenCodec
+  /** What a token says to screen readers besides its label, like its kind and status. */
+  getTokenDescription?: (token: Token) => string
+  /** Undo history: how many steps it keeps, and how long a typing pause starts a new step. */
+  history?: UndoStackOptions
+  /** Disables the input: it can't be focused or changed, and isn't submitted. */
+  disabled?: boolean
+  /** Keeps the input focusable and submitted, but stops changes. */
+  readOnly?: boolean
+  /** Blocks form submission while the input is empty. */
+  required?: boolean
+  /** The name the codec text submits under. Without one, the input submits nothing. */
+  name?: string
+  /** The id of a form to belong to, when the input isn't inside it. */
+  form?: string
+  /** Reads, edits and focuses the input from anywhere. Create one with `createTokenInputController()`. */
+  controller?: TokenInputController
+  /** Logs every state change with its reason. */
+  debug?: boolean
+  /** Runs on the submit shortcut. Without it, the shortcut submits the form the input is in. */
+  onSubmit?: (
+    value: TokenInputValue,
+    details: TokenInputSubmitDetails
+  ) => void
+  /** Runs when typing, pasting, a menu, undo or a controller wants to change the value. `details.cancel()` stops it. */
+  onValueChange?: (value: TokenInputValue, details: ValueDetails) => void
+}) {
+	const id = $id()
+	const field = useFieldControl($context)
+	const input = usePrimitive(tokenInputPrimitive, () => ({
+	  id,
+	  get value() {
+	    return $props.value
+	  },
+	  defaultValue: $props.defaultValue,
+	  submitShortcut: $props.submitShortcut,
+	  tokenDeletion: $props.tokenDeletion,
+	  copy: $props.copy,
+	  codec: $props.codec,
+	  getTokenDescription: $props.getTokenDescription,
+	  history: $props.history,
+	  disabled: $props.disabled || field?.disabled(),
+	  readOnly: $props.readOnly,
+	  required: $props.required,
+	  name: $props.name ?? field?.name(),
+	  form: $props.form,
+	  controller: $props.controller,
+	  debug: $props.debug,
+	  onSubmit: $props.onSubmit,
+	  onValueChange: (next: TokenInputValue, details: ValueDetails) => {
+	    // The callback runs first, so canceling there also keeps a bound `value` as it was.
+	    $props.onValueChange?.(next, details)
+	    if (!details.canceled) {
+	      $props.value = next
+	    }
+	  },
+	}))
+	provideInstance($context, tokenInputPrimitive, input)
+	$context[EditorKey] = (() => input.api.editor) satisfies EditorContext
+	// Whether tokens get content from the snippet, which the editor's view
+	// knows before it binds, since this runs at init.
+	$run(() => input.api.internal.setCustom(!!$slots?.token))
+
+	// The hidden textarea that takes part in a form. Its attributes change
+	// with the value, so reading them keeps the codec text current.
+	const formInput = useHandlePart(input, "form-input")
+
+	// Each token's content, from the `token` fill, which receives
+	// `$slot.token`, mounted into the host the core keeps for it in the editor.
+	// Every host gets a component of its own, with this component's contexts
+	// and the token's id. It leaves when its host does, or with this component.
+	const render = $slots?.token
+	const mounted = new Map<string, { host: Element; update: (token: Token) => void }>()
+	const mountHost = (key: string, host: Element, first: Token, fill: Fill) => {
+	  const props = $watch({ token: first }, { shallow: true })
+	  const context = Object.create($context)
+	  context[TokenKey] = key
+	  mount(host, TokenInputHost, props, { token: fill }, context)
+	  return { host, update: (next: Token) => (props.token = next) }
+	}
+	const sync = (fill: Fill | undefined) => {
+	  const seen = new Set<string>()
+	  if (fill) {
+	    for (const { id: key, token, host } of input.api.internal.hosts()) {
+	      seen.add(key)
+	      const entry = mounted.get(key)
+	      if (entry?.host === host) {
+	        entry.update(token)
+	        continue
+	      }
+	      if (entry) {
+	        unmount(entry.host)
+	      }
+	      mounted.set(key, mountHost(key, host, token, fill))
+	    }
+	  }
+	  for (const [key, entry] of mounted) {
+	    if (!seen.has(key)) {
+	      unmount(entry.host)
+	      mounted.delete(key)
+	    }
+	  }
+	}
+	// Runs again when hosts come and go, and when tokens change.
+	const version = $watch({ value: 0 })
+	$onmount(() => input.instance.subscribe(() => (version.value = renderVersion(input.instance))))
+	$onmount(() => {
+	  $run(() => {
+	    version.value
+	    $peek(() => sync(render))
+	  })
+	})
+	$run(() => () => sync(undefined))
+	const form = memo(() => {
+	  const { value, ...attrs } = formInput.slot()
+	  return { value, attrs }
+	})
+
+	@render {
+		<slot />
+		@if (formInput.attrs.name) {
+			<textarea {...form().attrs} onmount={(el: HTMLElement) => formInput.attach(el)}>{form().value}</textarea>
+		}
+	}
+}

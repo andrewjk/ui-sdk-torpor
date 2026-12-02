@@ -1,0 +1,22 @@
+import {
+  autocomplete,
+  type AutocompleteEmptyState,
+} from "@ui-sdk/core/autocomplete";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * Shown while no suggestion matches. Its message is announced when it appears.
+ */
+export default function AutocompleteEmpty($props: PartProps<AutocompleteEmptyState>) {
+	const rest = $rest($props);
+	const empty = usePart($context, autocomplete, "empty")
+
+	@render {
+		<Part tag="div" part={empty} props={rest} slots={$slots}>
+		@const state = $slot.state as AutocompleteEmptyState
+		  @if (state.empty) {<slot state={state} />}
+		</Part>
+	}
+}

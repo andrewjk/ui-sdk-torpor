@@ -1,0 +1,58 @@
+import {
+  hoverCard as hoverCardPrimitive,
+  type HoverCardContentProps,
+  type HoverCardContentState,
+} from "@ui-sdk/core/hover-card";
+import Part from "../part/Part.ts";
+import { useHandle } from "../instance.ts";
+import {
+  portalTo,
+  providePopupContainer,
+  usePopupContainer,
+  type PopupContainer,
+} from "../popup.ts";
+import { useHandlePart, type PartProps } from "../use-primitive.ts";
+import { ContainerKey, type ContainerContext } from "./context.ts";
+
+/**
+ * The card itself, positioned against its trigger.
+ */
+export default function HoverCardContent<Payload = unknown>($props: PartProps<HoverCardContentState<Payload>> &
+  HoverCardContentProps & {
+    /** Renders the popup into this element instead of in place. */
+    container?: PopupContainer
+  }) {
+	const rest = $rest($props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "arrowPadding", "anchor", "keepMounted", "container");
+	const hoverCard = useHandle($context, hoverCardPrimitive)
+	const fromRoot = ($context[ContainerKey] as ContainerContext | undefined)
+	const target = usePopupContainer($context, () => $props.container ?? fromRoot?.())
+	providePopupContainer($context, target)
+	const content = useHandlePart(
+	  hoverCard,
+	  "content",
+	  () => ({
+	    side: $props.side,
+	    align: $props.align,
+	    sideOffset: $props.sideOffset,
+	    alignOffset: $props.alignOffset,
+	    collisionPadding: $props.collisionPadding,
+	    arrowPadding: $props.arrowPadding,
+	    anchor: $props.anchor,
+	    keepMounted: $props.keepMounted,
+	  }),
+	  portalTo(target)
+	)
+
+	@render {
+		@if (content.present) {
+		  @// The payload's type is the app's, from `Payload`; the part hands its state on as it is.
+
+		  <Part
+		    tag="div"
+		    part={content}
+		    props={rest as PartProps<HoverCardContentState>} slots={$slots} />
+		}
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}

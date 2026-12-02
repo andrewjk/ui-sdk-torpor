@@ -1,0 +1,17 @@
+import { autocomplete } from "@ui-sdk/core/autocomplete";
+import Part from "../part/Part.ts";
+import { usePart } from "../instance.ts";
+import type { PartProps } from "../use-primitive.ts";
+
+/**
+ * A visible label for the field.
+ */
+export default function AutocompleteLabel($props: PartProps) {
+	const label = usePart($context, autocomplete, "label")
+
+	@render {
+		<Part tag="label" part={label} props={$props} slots={$slots} />
+		@// HACK: Torpor declares $slots only beside a <slot>
+		@if ($slots?.__never) { <slot /> }
+	}
+}
