@@ -16,9 +16,9 @@ export default defineConfig({
 		setupFiles: ["./test/setup.ts"],
 	},
 	/**
-	 * `.torp` component files are copied to the output folder as-is, and their
-	 * imports are kept external so that consumers compile them with
-	 * @torpor/unplugin, as @torpor/ui does.
+	 * `.torp` component imports are kept external so that consumers compile
+	 * them with @torpor/unplugin, as @torpor/ui does. `torp-check --emit`
+	 * copies them into dist after the pack, with their declarations.
 	 */
 	pack: {
 		entry: {
@@ -30,10 +30,8 @@ export default defineConfig({
 		platform: "neutral",
 		sourcemap: true,
 		exports: false,
-		dts: false,
+		dts: true,
 		deps: { neverBundle: [/\.torp$/, /^@ui-sdk\/core/, /^@torpor\/view/] },
-		copy: [{ from: ["src/**/*.torp"], flatten: false }],
-		onSuccess: "node scripts/postbuild.mjs",
 	},
 	fmt: {
 		useTabs: true,

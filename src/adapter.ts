@@ -3,11 +3,12 @@
  * `use-primitive.svelte.ts` and `instance.ts` do, written for Torpor's
  * reactivity (`$watch`, `$run`, `$peek`) and `$context`.
  *
- * Torpor has no spread attributes, so a part's attributes can't be written
- * in a template. `<Part>` renders its element and hands it to `attach`, which
- * binds it to the core and writes the merged attributes with the core's own
- * `applyAttrs`, again whenever the part's attributes or the user's props
- * change.
+ * `<Part>` spreads a part's merged attributes on the server, so they're in
+ * the server's HTML. On the client it hands the element to `attach`, which
+ * binds it to the core and writes them with the core's own `applyAttrs`,
+ * again whenever the part's attributes or the user's props change: a spread
+ * there would replace the whole `style`, which the core's own channels write
+ * too.
  */
 import type {
 	Attrs,
@@ -62,6 +63,15 @@ type PartBinding<State = unknown> = {
 	/** The part's state. Reading it tracks it. */
 	readonly state: State;
 	/**
+	 * The part's attributes merged with the user's props, for `<Part>` to
+	 * spread on the server. On the client it's `undefined`, since `attach`
+	 * writes them.
+	 */
+	serverAttrs: (
+		user: Record<string, unknown> | undefined,
+		omit?: readonly string[],
+	) => Attrs | undefined;
+	/**
 	 * Binds an element to the part: the core's ref and listeners, with the
 	 * user's props merged in, written now and whenever they change. Returns the
 	 * cleanup. `<Part>` calls it from its element's `onmount`.
@@ -76,6 +86,7 @@ type PartBinding<State = unknown> = {
 const emptyObject: Record<string, unknown> = Object.freeze({});
 const emptyProps = () => emptyObject;
 const noop = () => {};
+const onServer = typeof document === "undefined";
 // The framework attaches every listener, so the user's can run first and
 // `preventDefault()` the built-in behavior, as in the Svelte renderer.
 const refOptions = { by: "framework", attaches: "all" } as const;
@@ -106,16 +117,6 @@ function keyOf(keys: WeakMap<Primitive, symbol>, primitive: Primitive, label: st
 		keys.set(primitive, key);
 	}
 	return key;
-}
-
-let nextId = 0;
-
-/**
- * An id for a component instance, like Svelte's `$props.id()`. Torpor has no
- * id that matches between the server and the client, so it counts.
- */
-function useId(): string {
-	return `t${(nextId++).toString(36)}`;
 }
 
 /**
@@ -326,6 +327,13 @@ function useHandlePart<P extends Primitive, S extends SlotName<P>>(
 			const part = current();
 			return $peek(() => partState(part)) as StateOf<P, S>;
 		},
+		serverAttrs(user, omit) {
+			if (!onServer) {
+				return undefined;
+			}
+			const part = $peek(partOf);
+			return $peek(() => mergeAttrs(readUser(user, omit), partAttrs(part)));
+		},
 		attach(el, user, omit) {
 			// The user's props from the last render, for the listeners.
 			let latest: Record<string, unknown> = emptyObject;
@@ -518,6 +526,7 @@ function plainPart<State>(state: State): PartBinding<State> {
 		present: true,
 		attrs: {},
 		state,
+		serverAttrs: (user, omit) => (onServer ? mergeAttrs(readUser(user, omit), {}) : undefined),
 		attach(el, user, omit) {
 			// The element's region owns the effect, so it stops when the element goes.
 			$run(() => {
@@ -548,7 +557,6 @@ export {
 	provideInstance,
 	useHandle,
 	useHandlePart,
-	useId,
 	usePart,
 	usePrimitive,
 };

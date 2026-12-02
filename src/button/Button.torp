@@ -1,7 +1,7 @@
 import type { ButtonActionDetails } from "@ui-sdk/core/button";
 import { button as buttonPrimitive } from "@ui-sdk/core/button";
 import Part from "../Part.torp";
-import { useHandlePart, useId, usePrimitive } from "../adapter.ts";
+import { useHandlePart, usePrimitive } from "../adapter.ts";
 
 /**
  * A button, or a link or any element that acts as one through `as`.
@@ -20,7 +20,7 @@ export default function Button($props: {
 	as?: string;
 	[attribute: string]: unknown;
 }) {
-	const id = useId();
+	const id = $id();
 	const button = usePrimitive(buttonPrimitive, () => ({
 		id,
 		disabled: $props.disabled,

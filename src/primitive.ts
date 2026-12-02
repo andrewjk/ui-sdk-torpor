@@ -8,7 +8,6 @@ export {
 	provideInstance,
 	useHandle,
 	useHandlePart,
-	useId,
 	usePart,
 	usePrimitive,
 } from "./adapter.ts";

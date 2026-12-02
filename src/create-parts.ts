@@ -1,4 +1,4 @@
-import type { Primitive, SlotName } from "@ui-sdk/core";
+import type { OptionsOf, Primitive, PropsOf, SlotName } from "@ui-sdk/core";
 import { schemaOf } from "@ui-sdk/core/renderer";
 import type { Component } from "@torpor/view";
 import { aroundKeyOf } from "./adapter.ts";
@@ -15,17 +15,25 @@ type Pascal<Name extends string> = Name extends `${infer Head}-${infer Tail}`
 	: Capitalize<Name>;
 
 /**
+ * The props a part takes: its slot's props, and any attributes, which go on
+ * its element.
+ */
+type PartProps<P extends Primitive, S extends string> = (S extends SlotName<P>
+	? PropsOf<P, S>
+	: {}) &
+	Record<string, unknown>;
+
+/**
  * The components `createParts` makes: `Root`, and one per tagged slot, named
- * in Pascal case. Torpor types every component as `Component`, so their props
- * aren't checked.
+ * in Pascal case. `Root` also takes the primitive's options.
  */
 type Parts<P extends Primitive, Tags extends { [S in SlotName<P>]?: string }> = {
-	Root: Component;
+	Root: Component<Partial<OptionsOf<P>> & PartProps<P, "root">>;
 } & {
-	[S in Exclude<keyof Tags, "root"> & string as Pascal<S>]: Component;
+	[S in Exclude<keyof Tags, "root"> & string as Pascal<S>]: Component<PartProps<P, S>>;
 } & {
 	/** A `root` part, when `rootSlot` names another slot for `Root`. */
-	RootPart: Component;
+	RootPart: Component<PartProps<P, "root">>;
 };
 
 /** How `createParts` renders parts beyond those named in `tags`. */
@@ -125,19 +133,12 @@ function createParts<P extends Primitive, const Tags extends { [S in SlotName<P>
 			forward: extras.forward?.[slot],
 			link: owns ? options.link : undefined,
 		};
-		// A Torpor component is a function of where it renders, its props, its
-		// context and its slots. This one hands them on to the generic part,
-		// with the props untouched, so a binding still writes back to them.
-		// HACK: on the server a component takes (props, context, slots), so a
-		// first argument that isn't a node is the props.
-		parts[name] = ((...args: any[]) => {
-			if (args[0] && typeof args[0] === "object" && "nodeType" in args[0]) {
-				const [parent, anchor, props, context, slots] = args;
-				return SchemaPart(parent, anchor, { config, props: props ?? {} }, context, slots);
-			}
-			const [props, context, slots] = args;
-			return (SchemaPart as any)({ config, props: props ?? {} }, context, slots);
-		}) as Component;
+		// A Torpor component takes its props, context and slots, and on the
+		// client where it renders, in that order on the client and the server.
+		// This one hands them on to the generic part, with the props
+		// untouched, so a binding still writes back to them.
+		parts[name] = ((props: Record<string, any> | undefined, ...rest: any[]) =>
+			(SchemaPart as any)({ config, props: props ?? {} }, ...rest)) as Component;
 	}
 	return parts as Parts<P, Tags>;
 }

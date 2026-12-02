@@ -6,7 +6,8 @@ import type { PartBinding } from "./adapter.ts";
  * and `omit` the names it took for itself, which aren't attributes. An `as`
  * prop renders another tag, like a link for a button, in place of Svelte's
  * `render` snippet. The content goes in the default slot, which receives the
- * part's state as `$slot.state`.
+ * part's state as `$slot.state`. On the server the part's attributes are
+ * spread, so they're in the HTML; on the client `attach` writes them.
  */
 export default function Part($props: {
 	tag: string;
@@ -14,10 +15,15 @@ export default function Part($props: {
 	props?: Record<string, any>;
 	omit?: readonly string[];
 }) {
+	// The part's attributes, for the server's HTML. A function, since a
+	// spread can't have spaces in it until @torpor/view 1.5.1.
+	const serverAttrs = () => $props.part.serverAttrs($props.props, $props.omit);
+
 	@render {
 		@if ($props.part.present) {
 			<@element
 				self={$props.props?.as ?? $props.tag}
+				{...serverAttrs()}
 				onmount={(el: HTMLElement) =>
 					$props.part.attach(el, () => $props.props, $props.omit)}
 			>

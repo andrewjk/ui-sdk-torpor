@@ -1,6 +1,6 @@
 import type { Primitive } from "@ui-sdk/core";
 import Part from "../Part.torp";
-import { findHandle, provideInstance, useHandle, useHandlePart, useId, usePrimitive } from "../adapter.ts";
+import { findHandle, provideInstance, useHandle, useHandlePart, usePrimitive } from "../adapter.ts";
 import { type PartConfig, ownNames, rootOptions, slotPropsOf } from "./schema.ts";
 
 /**
@@ -13,7 +13,7 @@ import { type PartConfig, ownNames, rootOptions, slotPropsOf } from "./schema.ts
 export default function SchemaPart($props: { config: PartConfig; props: Record<string, any> }) {
 	const config = $props.config;
 	const own = $props.props;
-	const id = useId();
+	const id = $id();
 	const options = config.owns ? config.schema.options : {};
 	if (config.owns) {
 		// Options that take another instance's API, like a toggle's `group`,

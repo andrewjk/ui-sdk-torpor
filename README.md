@@ -33,9 +33,10 @@ export default function Settings() {
 
 ## Commands
 
-- `pnpm build`: type checks (`tsgo`, `torp-check`) and packs `dist` with `vp pack`,
-  copying the `.torp` files as they are for consumers to compile with
-  `@torpor/unplugin`, as `@torpor/ui` does
+- `pnpm build`: type checks (`tsgo`, `torp-check`), packs `dist` with `vp pack`
+  (with `.d.ts` files), then runs `torp-check --emit src dist`, which copies
+  the `.torp` files for consumers to compile with `@torpor/unplugin`, as
+  `@torpor/ui` does, each with a `.d.torp.ts` declaration of its props
 - `pnpm check`: `tsgo --noEmit && torp-check`
 - `pnpm test`: vitest with jsdom
 - `pnpm format`: `vp fmt`
@@ -63,7 +64,8 @@ The equivalent of Svelte's `use-primitive.svelte.ts`, `instance.ts` and
 - `<Part>` renders a part's element while it's present, binds it with the
   core's `ref`, attaches the core's listeners after the user's (so a user
   `onclick` can `preventDefault()` the built-in behavior), and writes the merged
-  attributes with the core's `applyAttrs`.
+  attributes with the core's `applyAttrs`. On the server it spreads them
+  instead, so they're in the HTML.
 
 ### `createParts` (`src/create-parts.ts`)
 
@@ -117,31 +119,33 @@ rest of the renderer for custom parts.
 ### Tests
 
 The upstream tests are written against Svelte (`mount`, `flushSync`, Svelte
-apps and SSR output), so they were rewritten, not ported: 79 vitest/jsdom
+apps and SSR output), so they were rewritten, not ported: 81 vitest
 tests over the renderer and representative families (button, tabs, accordion,
 collapsible, switch, checkbox, radio group, toggle and checkbox groups, dialog,
 popover, progress, slider), covering roles and ARIA wiring, keyboard
 behavior, two-way `&` bindings, controlled values, hidden form inputs and
-group membership, the `as` prop and `$slot.state`, plus a smoke test that mounts and unmounts every root.
+group membership, the `as` prop and `$slot.state`, plus a smoke test that
+mounts and unmounts every root and a server render of tabs.
 
 ## How it differs from the Svelte version
 
-- **Attributes are written on the client.** Torpor has no spread attributes, so
-  a part's attributes can't go in a template. `<Part>` writes them onto its
-  element after it mounts, and again when they change. Server rendering
-  produces the elements and content but none of the parts' attributes (roles,
-  ids, ARIA), and there's no hydration-specific handling. None of the
-  upstream `*-ssr` tests apply.
-- **Ids aren't stable between the server and the client.** Svelte uses
-  `$props.id()`; Torpor has no equivalent, so `useId()` counts.
+- **Attributes are spread only on the server.** The server's HTML has the
+  parts' attributes (roles, ids, ARIA), spread by `<Part>`. On the client,
+  `<Part>` writes them after its element mounts, and again when they change,
+  with the core's `applyAttrs`: a spread would replace the whole `style`
+  attribute, which the core's own channels write too. Hydration isn't tested,
+  and the upstream `*-ssr` tests weren't ported.
+- **Ids come from Torpor's `$id()`** in place of Svelte's `$props.id()`, so
+  they match between the server and the client.
 - **`render` snippets are `as`.** Svelte parts take a `render` snippet to
   render your own element; here `as="a"` renders another tag, and the
   attributes and listeners go on it the same way. There's no way to receive the
   merged props and spread them yourself.
 - **Content receives state as `$slot.state`**, not as a snippet argument.
-- **Generated components are typed as `Component`**, so `torp-check` doesn't
-  check their props. Hand-written `.torp` components (`Button`) are typed from
-  their `$props`.
+- **Generated components' props are typed loosely.** Each part takes its
+  slot's props (a tab's required `value`), `Root` also takes the primitive's
+  options, and any other prop is allowed as an attribute, so `torp-check`
+  catches wrong types and missing required props but not misspelled names.
 - **Popups render in place.** Svelte moves popup content into a container
   (`portalTo`, the `container` prop); here it stays where it's written, which
   the core's `popover` top-layer handling makes work for dialogs, popovers,
@@ -177,7 +181,6 @@ group membership, the `as` prop and `$slot.state`, plus a smoke test that mounts
   and drawers.
 - Svelte's dev-mode check that no state is written while options are handed
   over (`relays` in its test setup).
-- Typed props for generated components, and `.d.ts` output for `dist`.
 
 Torpor shortcomings found while porting are recorded in
 `~/Source/torpor/FOLLOWUP.md`.
