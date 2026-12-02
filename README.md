@@ -1,4 +1,4 @@
-# @ui-sdk/torpor
+# ui-sdk-torpor
 
 [UI SDK](https://ui-sdk.dev) for [Torpor](https://github.com/andrewjk/torpor). A library of behaviors for agents to build and drive the next generation of user interfaces.
 
@@ -11,7 +11,7 @@ Keyboard navigation, focus, selection, dismissal, popups, drag and drop and the 
 UI SDK is in beta. Install core and the Torpor adapter:
 
 ```bash
-npm install @ui-sdk/torpor @ui-sdk/core
+npm install ui-sdk-torpor @ui-sdk/core
 ```
 
 The components ship as `.torp` files, which your app compiles with Torpor's bundler plugin, like its own components:
@@ -37,7 +37,7 @@ npx skills@latest add vercel-labs/ui --skill ui-sdk
 Each family of components has its own entry, with the same names as the other adapters:
 
 ```torp
-import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/torpor/tabs";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "ui-sdk-torpor/tabs";
 
 export default function Settings() {
 	let $state = $watch({ tab: "account" });
@@ -96,7 +96,7 @@ Then make its parts with `createParts`. The parts are the same in every framewor
 
 ```ts
 // search-field-parts.ts
-import { createParts } from "@ui-sdk/torpor/primitive";
+import { createParts } from "ui-sdk-torpor/primitive";
 import { searchField } from "./search-field";
 
 const parts = createParts(searchField, { input: "input", clear: "button" });
