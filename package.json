@@ -1,6 +1,6 @@
 {
 	"name": "ui-sdk-torpor",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "UI SDK for Torpor: a port of @ui-sdk/svelte.",
 	"type": "module",
 	"torpor": true,
